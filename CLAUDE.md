@@ -1,0 +1,19 @@
+# quality-engineering
+
+Agentic QA system built with Claude Code: QA skills and agents that turn requirements into test
+cases (with pairwise testing), recommend unit and integration tests, run cases in Chrome (Claude in
+Chrome), and generate Playwright specs. The system under test is a TestRail-like app in the sibling
+repo `test-case-repo`.
+
+- **Design (canonical, editable):** https://claude.ai/artifact/NfWkA8gxSfxjTz8oxJmtQE
+  (tabs: Design, Requirements, TestRail reference). Read it with the Claude Docs connector.
+- Repo copies: [docs/architecture.md](docs/architecture.md),
+  [requirements/tcm-requirements.md](requirements/tcm-requirements.md),
+  [docs/testrail-reference.md](docs/testrail-reference.md). Keep them in step with the doc.
+- Tracking: GitHub Project https://github.com/users/sewellje3/projects/1 (needs `gh auth refresh -s project`).
+
+## Conventions
+- Requirement IDs `REQ-xxx`, acceptance criteria `REQ-xxx.ACn`; every test case `refs` them.
+- Test cases follow the JSON contract in the design (Steps template + optional `do`/`check` ops).
+- Skills go in `.claude/skills/<name>/SKILL.md` (`qa-*` here, `dev-*` for the app); agents in `.claude/agents/`.
+- Windows machine: PowerShell primary; Node.js LTS installed via winget; no Python.
