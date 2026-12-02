@@ -14,10 +14,19 @@ repo `test-case-repo`.
   (Playwright + Allure framework, REQ-1xx),
   [requirements/cicd-requirements.md](requirements/cicd-requirements.md)
   (GitHub Actions build and test pipeline, REQ-2xx). Keep them in step with the doc.
+- **Testing principles (owner's, source of truth):** [docs/testing-principles.md](docs/testing-principles.md);
+  how this project applies them: [docs/testing-principles-bindings.md](docs/testing-principles-bindings.md);
+  personas: [personas/tcm-personas.md](personas/tcm-personas.md). Skills and agents cite them as `TP §n`;
+  on conflict TP wins. Do not edit testing-principles.md to fit tooling; record deviations in the bindings.
 - Tracking: GitHub Project https://github.com/users/sewellje3/projects/1 (needs `gh auth refresh -s project`).
 
 ## Conventions
 - Requirement IDs `REQ-xxx`, acceptance criteria `REQ-xxx.ACn`; every test case `refs` them.
-- Test cases follow the JSON contract in the design (Steps template + optional `do`/`check` ops).
-- Skills go in `.claude/skills/<name>/SKILL.md` (`qa-*` here, `dev-*` for the app); agents in `.claude/agents/`.
+- Test cases follow the JSON contract in the design: persona, layer L1–L4, risk, why_layer, Given/When/Then;
+  `steps` (+ optional `do`/`check` ops) for L4 and browser-run cases.
+- Skills go in `.claude/skills/<name>/SKILL.md` (`req-*` requirements, `sdlc-*` orchestration,
+  `qa-*` QA here; `dev-*` for the app); agents in `.claude/agents/`.
+- Tickets go through `sdlc-refine-ticket` before build: author ↔ adversary rounds, human sign-off,
+  test cases first. No dev work until `node scripts/ready-check.mjs REQ-xxx` exits 0.
+- Only a person signs off (`ready-check --signoff "<name>"` after their explicit approval in chat).
 - Windows machine: PowerShell primary; Node.js LTS installed via winget; no Python.
