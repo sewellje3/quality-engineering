@@ -9,7 +9,9 @@ repo `test-case-repo`.
   (tabs: Design, Requirements, TestRail reference). Read it with the Claude Docs connector.
 - Repo copies: [docs/architecture.md](docs/architecture.md),
   [requirements/tcm-requirements.md](requirements/tcm-requirements.md),
-  [docs/testrail-reference.md](docs/testrail-reference.md). Keep them in step with the doc.
+  [docs/testrail-reference.md](docs/testrail-reference.md),
+  [requirements/e2e-framework-requirements.md](requirements/e2e-framework-requirements.md)
+  (Playwright + Allure framework, REQ-1xx). Keep them in step with the doc.
 - Tracking: GitHub Project https://github.com/users/sewellje3/projects/1 (needs `gh auth refresh -s project`).
 
 ## Conventions

@@ -29,6 +29,7 @@ quality-engineering/
 ├─ CLAUDE.md
 ├─ docs/            architecture.md, testrail-reference.md
 ├─ requirements/    tcm-requirements.md            ← source artifacts (REQ-xxx)
+│                   e2e-framework-requirements.md  ← Playwright + Allure framework (REQ-1xx)
 ├─ schemas/         test-case.schema.json, param-model.schema.json, test-strategy.schema.json
 ├─ scripts/         pairwise.mjs, gen-playwright.mjs, sync-tcm.mjs, gh-project.mjs
 ├─ artifacts/       (generated, committed)
@@ -77,7 +78,7 @@ The GitHub Project board mirrors the flow: each REQ is an issue; status columns
 | `qa-test-strategy` | analysis + cases | `strategy/test-strategy.md` | Places each AC at the lowest effective level: **unit** (pure logic: estimate parser, status roll-up, validation), **integration** (API + DB via Supertest, permission matrix), **E2E** (critical user journeys only). Outputs concrete test names + file paths for the dev agent |
 | `qa-tcm-sync` | cases JSON | cases in the app | Uses the app's `/api/v2` (`add_section`, `add_case`, `update_case`) idempotently by `custom_key` |
 | `qa-browser-execution` | run ID or cases JSON + base URL | results JSON, screenshots/GIF, results posted via `add_result_for_case` | Drives **Claude in Chrome**: one tab per run, follows steps literally, compares each expected result, marks step status, records evidence. Never guesses: unclear step → Blocked with comment |
-| `qa-playwright-gen` | cases JSON | `test-case-repo/e2e/<area>/*.spec.ts` | Deterministic for structured steps (`scripts/gen-playwright.mjs`), Claude fills the rest. Uses Page Objects, `getByTestId`/`getByRole`, test title prefixed `C<id>` for result mapping |
+| `qa-playwright-gen` | cases JSON | `test-case-repo/e2e/<area>/*.spec.ts` | Deterministic for structured steps (`scripts/gen-playwright.mjs`), Claude fills the rest. Uses Page Objects, `getByTestId`/`getByRole`, test title prefixed `C<id>` for result mapping. Framework contract: [e2e-framework-requirements.md](../requirements/e2e-framework-requirements.md) |
 | `qa-github-project` | REQ list, artifacts | issues + Project 1 items/status | `gh issue create`, `gh project item-add`, `gh project item-edit` |
 
 ### Build skills (used in `test-case-repo`)
@@ -215,7 +216,8 @@ at integration level with the full pairwise role × action matrix, and only samp
 2. **M1 QA core** — schemas, `pairwise.mjs` (+ its own unit tests), analysis/test-design/strategy skills.
 3. **M2 App walking skeleton** — auth, projects, sections, cases (Steps), API keys, CI.
 4. **M3 Execution** — milestones, runs, results, reporting, import_junit.
-5. **M4 Automation** — gen-playwright, browser-execution skill, tcm-sync.
+5. **M4 Automation** — Playwright framework per [e2e-framework-requirements.md](../requirements/e2e-framework-requirements.md)
+   (fixtures, POM, HTML/JUnit/Allure/TCM reporters, CI), gen-playwright, browser-execution skill, tcm-sync.
 6. **M5 Demo** — run the §9 script, record GIFs, write-up.
 
 ## 11. Open decisions / risks
@@ -225,6 +227,8 @@ at integration level with the full pairwise role × action matrix, and only samp
 - Pairwise generator: build our own (no dependency, deterministic) vs `pict` (Windows binary).
   Decision: own IPOG implementation in Node, validated against PICT-style examples.
 - `gh` token needs `project` scope before board automation works.
+- Playwright lists Windows 11+/Server 2019+/WSL as supported; this machine is Windows 10 — verify
+  local runs early, fall back to WSL (CI runs on Linux).
 - Out of scope for v1: test plans with configurations, Exploratory and BDD templates, multiple
   suites, cross-project dashboards.
 
