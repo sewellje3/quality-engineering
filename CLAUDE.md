@@ -11,7 +11,9 @@ repo `test-case-repo`.
   [requirements/tcm-requirements.md](requirements/tcm-requirements.md),
   [docs/testrail-reference.md](docs/testrail-reference.md),
   [requirements/e2e-framework-requirements.md](requirements/e2e-framework-requirements.md)
-  (Playwright + Allure framework, REQ-1xx). Keep them in step with the doc.
+  (Playwright + Allure framework, REQ-1xx),
+  [requirements/cicd-requirements.md](requirements/cicd-requirements.md)
+  (GitHub Actions build and test pipeline, REQ-2xx). Keep them in step with the doc.
 - Tracking: GitHub Project https://github.com/users/sewellje3/projects/1 (needs `gh auth refresh -s project`).
 
 ## Conventions
