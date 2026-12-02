@@ -27,29 +27,64 @@ Local layout: sibling folders `Documents\quality-engineering` and `Documents\tes
 ```
 quality-engineering/
 ├─ CLAUDE.md
-├─ docs/            architecture.md, testrail-reference.md
+├─ docs/            architecture.md, testrail-reference.md,
+│                   testing-principles.md (owner's, source of truth) + testing-principles-bindings.md
+├─ personas/        tcm-personas.md                ← persona library PER-001…006 (TP §5)
 ├─ requirements/    tcm-requirements.md            ← source artifacts (REQ-xxx)
 │                   e2e-framework-requirements.md  ← Playwright + Allure framework (REQ-1xx)
+│                   cicd-requirements.md           ← GitHub Actions pipeline (REQ-2xx)
 ├─ schemas/         test-case.schema.json, param-model.schema.json, test-strategy.schema.json
-├─ scripts/         pairwise.mjs, gen-playwright.mjs, sync-tcm.mjs, gh-project.mjs
+├─ scripts/         ready-check.mjs (Definition-of-Ready gate), pairwise.mjs, gen-playwright.mjs,
+│                   sync-tcm.mjs, gh-project.mjs
 ├─ artifacts/       (generated, committed)
-│  ├─ analysis/     REQ-xxx.analysis.md            ← testability review
-│  ├─ cases/        REQ-xxx.cases.json             ← test cases (TestRail Steps shape)
+│  ├─ refinement/   REQ-xxx/ticket.md, review-<n>.md, review-cases-<n>.md ← refinement record
+│  ├─ cases/        REQ-xxx.cases.json + .coverage.md ← test cases (TestRail Steps shape)
 │  ├─ pairwise/     <feature>.model.json + .pairs.json
 │  ├─ strategy/     test-strategy.md               ← unit/integration/E2E recommendations
-│  └─ runs/         <date>-<run>.results.json      ← browser-agent results + evidence
+│  └─ runs/         <run-id>/results.json, report.md, evidence/ ← browser results + screenshots
 └─ .claude/
-   ├─ skills/       qa-* and dev-* skills (below)
-   └─ agents/       qa-analyst, qa-browser-tester, qa-automation-engineer, software-engineer
+   ├─ skills/       req-*, sdlc-*, qa-* skills here; dev-* in test-case-repo (below)
+   └─ agents/       requirements-author, qa-adversary, qa-browser-tester, software-engineer,
+                    qa-analyst, qa-automation-engineer
 ```
 
 ## 3. Pipeline
+
+### 3.1 Ticket refinement (Definition of Ready) — `sdlc-refine-ticket`
+No dev work starts until a ticket's requirement is refined, its test cases exist, and a human
+signed both off. `scripts/ready-check.mjs` enforces this and the `software-engineer` agent runs it first.
+
+```
+ idea / GitHub issue / REQ-xxx
+        ▼
+ [requirements-author · req-author] ──► requirements/*.md + refinement/REQ-xxx/ticket.md
+        ▼                                      ▲
+ [qa-adversary · qa-adversarial-review] ──► review-<n>.md: READY / NOT READY,
+        │  NOT READY: author fixes, logs each finding ─┘   (max 3 rounds, then escalate)
+        ▼
+ ◆ H1 human answers open questions / disputed findings (only when there are any)
+        ▼  READY
+ [qa-adversary · qa-test-design] ──► cases/REQ-xxx.cases.json  (+ coverage review by a fresh adversary)
+        ▼
+ ◆ H2 human sign-off: REQ + assumptions + cases + coverage ──► ready-check --signoff (hashes REQ + cases)
+        ▼
+ [software-engineer] ready-check ✔ → unit/integration cases as failing tests → implement
+        ▼
+ [qa-browser-tester · qa-browser-execution] Chrome run, screenshots ──► runs/<run-id>/report.md
+        ▼
+ ◆ H3 human reviews failures ──► bug issues (only confirmed ones)
+```
+Editing the REQ or its cases after sign-off changes the hash, so `ready-check` fails again and the
+ticket goes back to review. A dev who finds a gap adds an Open question (Blocker) to the ticket,
+which also fails the gate.
+
+### 3.2 QA artifact flow
 
 ```
  requirements/*.md ─┐
  GitHub issues ─────┤
                     ▼
-     [qa-requirements-analysis] ──► analysis.md (ambiguities, testable ACs, risks)
+     [qa-adversarial-review] ──► refinement/REQ-xxx/review-<n>.md (findings, test-design notes, risk)
                     ▼
      [qa-test-design] ◄── [qa-pairwise] (param models → all-pairs rows)
                     ▼
@@ -65,19 +100,26 @@ quality-engineering/
 ```
 
 The GitHub Project board mirrors the flow: each REQ is an issue; status columns
-`Backlog → Analyzed → Cases designed → Automated → Executed → Done`.
+`Backlog → Refining → Awaiting sign-off → Ready for dev → In dev → In test → Automated → Done`
+(ticket statuses `draft/in-review/needs-human → awaiting-signoff → ready → in-dev → in-test → done`).
 
 ## 4. Skills (`.claude/skills/<name>/SKILL.md`)
+
+### Requirements and orchestration skills
+| Skill | Input | Output | Notes |
+|---|---|---|---|
+| `req-author` | idea, issue, or REQ + review | `requirements/*.md`, ticket Assumptions/Questions/Findings log | REQ template, ID blocks (0xx app, 1xx E2E, 2xx CI/CD, next hundred for a new doc), AC rules (one observable behavior, exact values, banned vague words), never invents business rules silently |
+| `sdlc-refine-ticket` | REQ / issue / idea | refined ticket signed off, then dev + browser verification | Main-session orchestrator of §3.1; owns human gates H1–H3; optional GitHub label/board sync |
 
 ### QA skills
 | Skill | Input | Output | Notes |
 |---|---|---|---|
-| `qa-requirements-analysis` | requirement doc / issue | `analysis/REQ-xxx.analysis.md` | INVEST + testability checklist; flags ambiguities as questions; lists params & equivalence classes; risk score (impact × likelihood) |
-| `qa-test-design` | analysis + pairwise rows | `cases/REQ-xxx.cases.json` | Techniques: equivalence partitioning, boundary values, decision tables, state transitions, error guessing, pairwise. Every case has `refs` → REQ/AC |
+| `qa-adversarial-review` | REQ (+ previous review) | `refinement/REQ-xxx/review-<n>.md` | The adversary: not ready until proven ready; Blocker/Major/Minor findings with quote, failure mode and paste-ready fix; checklist (roles, inputs, outputs, state, errors, data, API/UI parity, NFR, consistency); test-design notes; risk score. Also reviews cases for coverage gaps. Replaces the planned `qa-requirements-analysis` |
+| `qa-test-design` | REQ + review test-design notes (+ pairwise rows) | `cases/REQ-xxx.cases.json` + `.coverage.md` | Written before dev, per [testing-principles.md](testing-principles.md): layer by TP §3.1 (L1–L4, L4 only for named journeys), persona by ID, Given/When/Then, one condition per test, tool-generated pairwise for 3+ independent parameters (3-way for high risk). Techniques: equivalence partitioning, boundary values, decision tables, state transitions, permission matrix, error guessing, pairwise. Every AC covered; every case has `refs` → REQ/AC and a `level` |
 | `qa-pairwise` | `param-model.json` | `.pairs.json` + table | Deterministic IPOG-style generator (`scripts/pairwise.mjs`), supports constraints (`if`/`then` exclusions) and seeds (must-have rows). Reports pair coverage % |
 | `qa-test-strategy` | analysis + cases | `strategy/test-strategy.md` | Places each AC at the lowest effective level: **unit** (pure logic: estimate parser, status roll-up, validation), **integration** (API + DB via Supertest, permission matrix), **E2E** (critical user journeys only). Outputs concrete test names + file paths for the dev agent |
 | `qa-tcm-sync` | cases JSON | cases in the app | Uses the app's `/api/v2` (`add_section`, `add_case`, `update_case`) idempotently by `custom_key` |
-| `qa-browser-execution` | run ID or cases JSON + base URL | results JSON, screenshots/GIF, results posted via `add_result_for_case` | Drives **Claude in Chrome**: one tab per run, follows steps literally, compares each expected result, marks step status, records evidence. Never guesses: unclear step → Blocked with comment |
+| `qa-browser-execution` | cases JSON or keys + base URL | `runs/<run-id>/results.json`, `report.md`, `evidence/` screenshots (optional GIF), optional `add_result_for_case` | Drives **Claude in Chrome** in its own tab: test hosts only, signs in per role with seeded test accounts, follows steps literally, checks expected results from page text, screenshot per checked step and every failure. Never guesses: unclear step → Blocked. No bug issues without human review |
 | `qa-playwright-gen` | cases JSON | `test-case-repo/e2e/<area>/*.spec.ts` | Deterministic for structured steps (`scripts/gen-playwright.mjs`), Claude fills the rest. Uses Page Objects, `getByTestId`/`getByRole`, test title prefixed `C<id>` for result mapping. Framework contract: [e2e-framework-requirements.md](../requirements/e2e-framework-requirements.md) |
 | `qa-github-project` | REQ list, artifacts | issues + Project 1 items/status | `gh issue create`, `gh project item-add`, `gh project item-edit` |
 
@@ -92,46 +134,61 @@ The GitHub Project board mirrors the flow: each REQ is an issue; status columns
 ## 5. Agents (`.claude/agents/*.md`)
 | Agent | Skills | Tools |
 |---|---|---|
-| `qa-analyst` | requirements-analysis, test-design, pairwise, test-strategy, tcm-sync, github-project | Read/Write, Bash(node, gh) |
+| `requirements-author` | req-author | Read/Write/Edit, Bash · writes requirements + ticket, never signs off |
+| `qa-adversary` | adversarial-review, test-design | Read/Write, Bash · never edits requirements or decisions |
+| `qa-analyst` | pairwise, test-strategy, tcm-sync, github-project | Read/Write, Bash(node, gh) |
 | `qa-browser-tester` | browser-execution | `mcp__claude-in-chrome__*`, Read/Write, Bash(curl/node) |
 | `qa-automation-engineer` | playwright-gen | Read/Write/Edit, Bash(npx playwright) |
-| `software-engineer` | dev-* | full edit + Bash(npm, git, gh) |
+| `software-engineer` | dev-* | full edit + Bash(npm, git, gh) · runs `ready-check` first, stops if not ready |
 
-Orchestration: the main session (or a `/qe-pipeline` command) runs them in order per REQ; analyst
-and software-engineer can run in parallel once cases exist.
+Orchestration: the main session runs `sdlc-refine-ticket` per REQ. Author and adversary always
+run as separate subagents (fresh context) so the review stays independent. Humans: H1 answers
+questions, H2 signs off (Definition of Ready), H3 confirms defects before bug issues are filed.
+Several tickets can be refined in parallel; dev on a ticket starts only after its H2.
 
 ## 6. Data contracts
 
-### 6.1 Test case (`schemas/test-case.schema.json`) — mirrors TestRail Steps template
+### 6.1 Test case (`schemas/test-case.schema.json`) — testing-principles pattern + TestRail Steps
+Fields follow [testing-principles.md](testing-principles.md) §6 as mapped in
+[testing-principles-bindings.md](testing-principles-bindings.md) §6: persona by ID, layer L1–L4,
+risk tier, a one-line `why_layer`, and Given/When/Then at every layer. `steps` are added for L4
+journey cases and any case the browser agent runs.
 ```json
 {
-  "key": "REQ-021-TC-003",
-  "title": "Create run with selected cases rejects empty selection",
+  "key": "REQ-021-TC-004",
+  "title": "Lead creates a run from two selected cases (journey J3)",
   "section": "Execution/Test runs",
-  "template": "steps",
-  "type": "Functional",
-  "priority": "High",
-  "refs": ["REQ-021", "REQ-021.AC3"],
-  "technique": ["boundary", "negative"],
-  "level": "e2e",
-  "preconditions": "Signed in as Lead; project 'Demo' has ≥1 case",
-  "data": { "project": "Demo" },
+  "persona": "PER-002",
+  "layer": "L4",
+  "journey": "J3",
+  "risk": "Standard",
+  "refs": ["REQ-021", "REQ-021.AC1", "REQ-021.AC2"],
+  "technique": ["Single"],
+  "why_layer": "J3 is a critical journey; L3 cases cover the rules, this proves the UI path end to end.",
+  "scenario": {
+    "given": ["PER-002 Test Lead signed in", "project 'Demo' with cases C1 and C2"],
+    "when": "the Lead creates run 'Sprint 12' with only C1 and C2 selected",
+    "then": ["run 'Sprint 12' shows 2 tests, both Untested"] },
   "steps": [
     { "action": "Open project 'Demo' and click 'Add Test Run'",
       "expected": "Add Test Run form is shown",
       "do": [ {"op":"goto","path":"/projects/{{projectId}}"},
               {"op":"click","target":{"testid":"add-run"}} ],
       "check": [ {"op":"visible","target":{"testid":"run-form"}} ] },
-    { "action": "Choose 'Select specific cases', select none, click 'Add Run'",
-      "expected": "Error 'Select at least one test case'; no run created",
-      "do": [ {"op":"check","target":{"testid":"run-selection-specific"}},
+    { "action": "Enter name 'Sprint 12', choose 'Select specific cases', tick C1 and C2, click 'Add Run'",
+      "expected": "Run 'Sprint 12' lists 2 tests, both Untested",
+      "do": [ {"op":"fill","target":{"label":"Name"},"value":"Sprint 12"},
+              {"op":"check","target":{"testid":"run-selection-specific"}},
               {"op":"click","target":{"role":"button","name":"Add Run"}} ],
-      "check": [ {"op":"text","target":{"testid":"form-error"},"value":"Select at least one test case"} ] }
+      "check": [ {"op":"count","target":{"testid":"test-row"},"value":2} ] }
   ],
   "automation": "planned",
+  "status": "draft",
   "tcm_id": null
 }
 ```
+The negative rule (zero cases selected → "Select at least one test case", REQ-021.AC3) is an L3
+case against `add_run`, with a `scenario` and no `steps` (lowest layer that gives confidence).
 `action`/`expected` are for humans and the browser agent; optional `do`/`check` (ops: `goto`,
 `click`, `fill`, `select`, `check`, `press`, `visible`, `hidden`, `text`, `url`, `count`) let the
 Playwright generator emit code deterministically. Targets prefer `testid`, then `role`+`name`,
@@ -187,25 +244,31 @@ Milestones · Add run (case picker) · Run view (status chart, tests list) · Te
 permission matrix, run snapshotting, filter query builder, JUnit mapper, pagination.
 
 ## 8. Test strategy for the app (initial recommendations)
-| Level | Targets (examples) | Approx. count |
-|---|---|---|
-| Unit (Vitest) | `parseEstimate` boundaries; `rollupStatus` precedence; `can(role, action)` full matrix; JUnit name → case-id mapper; title/name validators; Steps→Text conversion | ~120 |
-| Integration (Supertest + SQLite) | every `/api/v2` endpoint happy/400/401/403; run snapshot immutability (REQ-021 AC5); bulk results atomicity (REQ-030 AC4); lockout after 5 failures; pagination contract | ~90 |
-| E2E (Playwright, generated) | sign-in; author Steps case; filter cases; create run (pairwise rows); execute run with Pass & Next; close run; view report | ~25 + pairwise rows |
-| Manual / agent (Claude in Chrome) | exploratory sessions, usability, a11y spot checks, and first execution of every new case before it is automated | per release |
+Layers and rules come from [testing-principles.md](testing-principles.md) §3; how they map onto
+this stack is in [testing-principles-bindings.md](testing-principles-bindings.md) §1.
 
-Rule of thumb in `qa-test-strategy`: push each AC to the **lowest level that can observe the
-behavior**; E2E only for journeys and UI-only behavior; permissions enforced at API are tested
-at integration level with the full pairwise role × action matrix, and only sampled in E2E.
+| Layer | Targets (examples) | Approx. count |
+|---|---|---|
+| L1 Unit (Vitest) | `parseEstimate` boundaries; `rollupStatus` precedence; `can(role, action)` full matrix; JUnit name → case-id mapper; title/name validators; Steps→Text conversion | ~120 |
+| L2 Integration / Contract | Drizzle repositories and migrations on SQLite; JUnit XML parsing; API JSON shape contract consumed by `qa-tcm-sync` and the Playwright TCM reporter | ~30 |
+| L3 API (Supertest + in-memory SQLite) | every `/api/v2` endpoint happy/400/401/403; run snapshot immutability (REQ-021 AC5); bulk results atomicity (REQ-030 AC4); lockout after 5 failures; pagination; permissions as a 3-way persona × action × resource-state matrix | ~90 |
+| L4 E2E Journey (Playwright) | the named journeys J1–J5 only (bindings §2) | ~10 |
+| Agent-run (Claude in Chrome) | L4 journey cases, and the first run of every new UI case before it is automated | per release |
+| Exploratory (human) | usability, design, a11y judgement; findings become tests at the lowest layer | per release |
+
+Rule: push each behaviour to the **lowest layer that gives confidence** (TP §3.1). L4 is only for
+named critical journeys, and an inverted pyramid is a defect in the suite (TP §2.2).
 
 ## 9. End-to-end demo script
 1. `qa-github-project`: create REQ issues, add to Project 1 (Backlog).
-2. `software-engineer` builds the app slice for Epic A–C with `dev-*` skills (unit +
-   integration tests from §8 written first). Seed users: admin/lead/tester/viewer.
-3. `qa-analyst` analyses `requirements/` → analysis, pairwise models, cases, strategy; moves
-   issues to *Cases designed*; `qa-tcm-sync` loads cases into the running app (dogfooding).
+2. `sdlc-refine-ticket` per REQ: `requirements-author` ↔ `qa-adversary` rounds, human answers,
+   `qa-adversary` drafts cases (with `qa-pairwise` models), `qa-analyst` adds the strategy, human
+   signs off → issues move to *Ready for dev*.
+3. `software-engineer` builds the app slice for Epic A–C with `dev-*` skills, only for REQs where
+   `ready-check` passes (unit + integration cases written first as failing tests). Seed users:
+   admin/lead/tester/viewer. `qa-tcm-sync` then loads the cases into the running app (dogfooding).
 4. Lead creates a run in the app; `qa-browser-tester` executes it in Chrome, records per-step
-   results + GIF evidence; failures become GitHub bug issues.
+   results with screenshot evidence; failures a human confirms become GitHub bug issues.
 5. `qa-automation-engineer` generates Playwright specs from the same cases; CI runs them on 3
    browsers and imports JUnit into a new run in the app.
 6. Run report in the app shows manual vs automated results side by side; Project board shows all
@@ -214,7 +277,8 @@ at integration level with the full pairwise role × action matrix, and only samp
 ## 10. Milestones (build order)
 1. **M0 Setup** — Node LTS (done), `gh auth refresh -s project`, create `test-case-repo`, CLAUDE.md
    in both repos, board columns.
-2. **M1 QA core** — schemas, `pairwise.mjs` (+ its own unit tests), analysis/test-design/strategy skills.
+2. **M1 QA core** — schemas, `pairwise.mjs` (+ its own unit tests), refinement skills (req-author, adversarial-review, test-design, sdlc-refine-ticket, ready-check;
+   done 2026-12-02), strategy skill.
 3. **M2 App walking skeleton** — auth, projects, sections, cases (Steps), API keys, CI.
 4. **M3 Execution** — milestones, runs, results, reporting, import_junit.
 5. **M4 Automation** — Playwright framework per [e2e-framework-requirements.md](../requirements/e2e-framework-requirements.md)
