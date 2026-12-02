@@ -242,6 +242,8 @@ test-case-repo/e2e/
   patterns (`--%` or `"@smoke|@a11y"` quoting).
 
 ### REQ-143 CI (GitHub Actions, `test-case-repo`)
+The pipeline around these jobs (triggers, job graph, required checks, build, unit and integration stages) is
+specified in [cicd-requirements.md](cicd-requirements.md) (REQ-2xx). This requirement covers only the E2E jobs.
 - AC1 Linux runner, Node LTS, `npm ci`, cached Playwright browsers, and
   `npx playwright install --with-deps <browsers>` for the needed browsers only.
 - AC2 PR workflow: lint, typecheck, then `@smoke` on Chromium.

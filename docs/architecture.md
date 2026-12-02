@@ -166,7 +166,8 @@ tcm_case_id, status_id, steps:[{status_id, actual}], comment, elapsed, evidence:
 TanStack Query · `apps/api` Express + zod + better-sqlite3 (Drizzle ORM, migrations, seed) ·
 Vitest (unit) · Vitest + Supertest against an in-memory SQLite (integration) · Playwright (E2E,
 Chromium/Firefox/WebKit) · GitHub Actions CI (lint, typecheck, unit, integration, E2E, upload
-JUnit to the app's own `import_junit`).
+JUnit to the app's own `import_junit`). Pipeline contract:
+[cicd-requirements.md](../requirements/cicd-requirements.md).
 
 **Domain (single-repository mode):** `users(role, api_key_hash)`, `projects`, `sections(parent_id,
 display_order)`, `cases(template, priority, type, refs, estimate, preconditions, steps_json,
