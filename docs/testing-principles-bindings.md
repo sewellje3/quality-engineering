@@ -13,7 +13,7 @@ Do not edit it to fit the tooling. When this project departs from it, record the
 |---|---|---|
 | L1 Unit | Vitest; pure logic in `packages/core`, React components with no network | `parseEstimate` boundaries, `rollupStatus` precedence, `can(role, action)`, JUnit name → case-id mapper, validators |
 | L2 Integration / Contract | Vitest against one integration point: Drizzle repositories on SQLite, JUnit XML parsing from a file, API JSON serialization; contract tests for the TestRail-compatible API shape that `qa-tcm-sync` and the Playwright TCM reporter consume | repository queries, migrations, `_links` pagination shape |
-| L3 API / Subcutaneous | Supertest against the Express app with real wiring and an in-memory SQLite database (the same engine as production) | every `/api/v2` endpoint 200/400/401/403, run snapshot immutability (REQ-021.AC5), bulk-result atomicity (REQ-030.AC4), lockout (REQ-001.AC4) |
+| L3 API | Supertest against the Express app with real wiring and an in-memory SQLite database (the same engine as production) | every `/api/v2` endpoint 200/400/401/403, run snapshot immutability (REQ-021.AC5), bulk-result atomicity (REQ-030.AC4), lockout (REQ-001.AC4) |
 | L4 E2E Journey | Playwright through the UI, **named critical journeys only** (§2) | J1–J6 |
 | Exploratory | Human, unscripted sessions | usability, design, a11y judgement |
 

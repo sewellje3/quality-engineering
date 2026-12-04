@@ -30,8 +30,10 @@ This project uses **four layers**. Names are fixed so every agent means the same
 |---|---|---|---|---|---|
 | L1 | **Unit** | One function or class through its public interface. No DB, file system or network. | ms | Allowed for collaborators; prefer real collaborators when cheap ("sociable") | Majority |
 | L2 | **Integration / Contract** | One integration point at a time: DB access, queue, file write, outbound/inbound HTTP, serialization. Includes consumer-driven contract tests between services or teams. | sub-second to seconds | Replace everything except the point under test | Fewer |
-| L3 | **API / Subcutaneous** | A feature through the service's API or just beneath the UI, with real internal wiring and stubbed external systems. | seconds | External systems only | Few |
+| L3 | **API** | A whole feature, tested by calling the service's API directly instead of clicking through the UI. All internal parts are real and wired together; only external systems are stubbed. | seconds | External systems only | Few |
 | L4 | **E2E Journey** | The deployed system through the real UI (browser) for a critical user journey. | tens of seconds | None | Very few |
+
+**L2 vs L3 in one line:** L2 checks *one connection* to something outside the code (a query, a message format). L3 checks that *your own parts work together* to deliver a feature. Example: L1 tests the discount rule and the shipping rule on their own; L3 sends a checkout request to the API and checks that the total is right when pricing, shipping and promotions all run together. L3 is not called "integration" so that it can't be confused with L2.
 
 Exploratory testing (human, unscripted) sits beside the pyramid. It finds what automation misses, such as usability and design problems. Its findings feed back into automated tests (principle 9).
 
