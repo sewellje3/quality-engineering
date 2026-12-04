@@ -85,6 +85,24 @@ JSON fields in `artifacts/cases/REQ-xxx.cases.json`, mapped to the TP §6.1 temp
 - Before dev: `node scripts/ready-check.mjs REQ-xxx` exits 0. Before merge: the `ci-ok` check
   (REQ-201.AC3). Flaky tests are detected per REQ-144 and quarantined the day they are found (TP §8).
 
+## 9. Harnesses and lower environments (TP §3.2) — *Accepted 2026-12-04*
+The app calls no third-party services, and CI v1 has no hosted environment (CI/CD requirements, out of
+scope). Here the lower environment is a **throwaway Test Case Manager**: the app started locally or in a
+CI job on a fresh SQLite database, with seeded test accounts and API keys (REQ-114). That running app is
+the harness for the tools that talk to the TCM over HTTP:
+
+| Integration | Stub or contract coverage (L2) | Lower-environment test through the harness |
+|---|---|---|
+| `qa-tcm-sync` → `/api/v2` | API JSON shape contract (§1) | Sync a small cases file twice; the second run changes nothing (idempotent by `custom_key`) |
+| Playwright TCM reporter (REQ-132) | Same contract | Report a tiny suite with `TCM_REPORT=1`; statuses and step results land on the run. With the TCM stopped, the suite still passes and the payload is saved for resend (REQ-132.AC5) |
+| JUnit import in CI (REQ-131) | JUnit XML parsing (§1) | Post a merged JUnit file to `import_junit/{run_id}`; unmapped tests are reported (REQ-031.AC2) |
+
+- These tests run in their own CI stage, after the L1–L3 stages.
+- Never point them at a shared or long-lived TCM. Credentials come from the `tcm` environment or
+  Actions secrets (REQ-222.AC2).
+- If the throwaway TCM fails to start, report an environment problem, not a product defect.
+- Add a row when a new outside integration appears, such as a hosted preview per PR (CI/CD open item).
+
 ## Deviations
 | Principle | This project | Why |
 |---|---|---|

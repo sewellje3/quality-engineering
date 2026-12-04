@@ -41,18 +41,22 @@ Exploratory testing (human, unscripted) sits beside the pyramid. It finds what a
 
 Ask in order and stop at the first "yes":
 
-1. Can this behavior be verified by calling one unit with no I/O? → **L1**
+1. Can this behavior be verified by calling one function or class on its own, without touching a database, files or the network? → **L1**
 2. Is the risk in how we talk to something external (serialization, query, protocol, contract)? → **L2**
 3. Is the risk in the feature's behavior across internal components, reachable through the API? → **L3**
 4. Is this a critical user journey that only has value end to end? → **L4**
 
 L4 is reserved for a short, named list of critical journeys. An agent may not add an L4 test without naming the journey it protects and confirming no lower layer can cover the same risk.
 
-### 3.2 Test doubles and contracts
+### 3.2 Test doubles, harnesses and contracts
 
 - Stub or fake what you do not own or cannot run cheaply; never point automated tests at production.
 - A stub is only as good as its fidelity to the real service. Where a stub stands in for another team's service, back it with a **consumer-driven contract test** so provider changes that break consumers are caught early.
 - In-memory substitutes (such as an in-memory database) are faster but can differ from production. Run at least the critical L2 tests against the real engine.
+- A **test harness** is the setup that lets a test reach an integration safely: it connects to the system, sends it inputs and records what comes back. Examples are a provider's sandbox (such as a payment provider's test mode), a simulator, a local container running the real service, or another team's test environment.
+- Some problems only show up against the real integration, such as sign-in and access keys, network settings, rate limits, or data the stub gets wrong. For those, run L2 tests through a harness against the integration's **lower environment** (dev, QA, staging or sandbox) instead of a stub. Use test data only.
+- Keep lower-environment tests few and run them in their own pipeline stage, because shared environments are slower and less reliable. When one fails because the environment is down, report it as an environment problem, not a product defect.
+- In short: stubs and fakes for most tests, contract tests to keep the stubs honest, and lower-environment tests through a harness for the few risks only the real integration can show.
 
 ## 4. Pairwise testing
 

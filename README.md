@@ -13,6 +13,8 @@ skills and agents that:
 
 The system under test is a TestRail-like test case manager in the sibling repo `test-case-repo`.
 
+**New here?** Start with the one-page [Agentic SDLC executive summary](docs/agentic-sdlc.md).
+
 ## How it works
 
 Each ticket goes through a refinement pipeline before any code is written:
@@ -30,7 +32,7 @@ Each ticket goes through a refinement pipeline before any code is written:
 | --- | --- |
 | `.claude/skills/` | Skills: `req-*` (requirements), `qa-*` (QA), `sdlc-*` (orchestration) |
 | `.claude/agents/` | Agent roles: requirements author, QA adversary, software engineer, browser tester |
-| `docs/` | Architecture, testing principles and how this project applies them, TestRail reference |
+| `docs/` | Executive summary, architecture, testing principles and how this project applies them, TestRail reference |
 | `requirements/` | Requirements for the test case manager, the Playwright E2E framework and CI/CD |
 | `personas/` | User personas referenced by test cases |
 | `scripts/` | Tooling, such as the Definition-of-Ready check |
