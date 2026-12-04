@@ -24,7 +24,7 @@ contract the developer builds to and the script the browser agent runs.
 1. **Identify the behaviours** each AC introduces, including error and boundary behaviours. One
    behaviour → one case → one condition (TP §2.4, §6.3).
 2. **Choose the layer** for each behaviour with TP §3.1. Ask in order and stop at the first yes:
-   - L1: one unit, no I/O.
+   - L1: one function or class on its own, without touching a database, files or the network.
    - L2: the risk is in talking to something external, such as a query, serialization or contract.
    - L3: the behaviour runs across internal components and is reachable through the API.
    - L4: a critical journey from bindings §2 that only has value end to end.

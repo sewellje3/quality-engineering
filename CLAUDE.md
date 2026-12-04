@@ -5,6 +5,7 @@ cases (with pairwise testing), recommend unit and integration tests, run cases i
 Chrome), and generate Playwright specs. The system under test is a TestRail-like app in the sibling
 repo `test-case-repo`.
 
+- **Executive summary:** [docs/agentic-sdlc.md](docs/agentic-sdlc.md) (one page, for stakeholders).
 - **Design (canonical, editable):** https://claude.ai/artifact/NfWkA8gxSfxjTz8oxJmtQE
   (tabs: Design, Requirements, TestRail reference). Read it with the Claude Docs connector.
 - Repo copies: [docs/architecture.md](docs/architecture.md),

@@ -13,7 +13,7 @@ Do not edit it to fit the tooling. When this project departs from it, record the
 |---|---|---|
 | L1 Unit | Vitest; pure logic in `packages/core`, React components with no network | `parseEstimate` boundaries, `rollupStatus` precedence, `can(role, action)`, JUnit name → case-id mapper, validators |
 | L2 Integration / Contract | Vitest against one integration point: Drizzle repositories on SQLite, JUnit XML parsing from a file, API JSON serialization; contract tests for the TestRail-compatible API shape that `qa-tcm-sync` and the Playwright TCM reporter consume | repository queries, migrations, `_links` pagination shape |
-| L3 API / Subcutaneous | Supertest against the Express app with real wiring and an in-memory SQLite database (the same engine as production) | every `/api/v2` endpoint 200/400/401/403, run snapshot immutability (REQ-021.AC5), bulk-result atomicity (REQ-030.AC4), lockout (REQ-001.AC4) |
+| L3 API | Supertest against the Express app with real wiring and an in-memory SQLite database (the same engine as production) | every `/api/v2` endpoint 200/400/401/403, run snapshot immutability (REQ-021.AC5), bulk-result atomicity (REQ-030.AC4), lockout (REQ-001.AC4) |
 | L4 E2E Journey | Playwright through the UI, **named critical journeys only** (§2) | J1–J6 |
 | Exploratory | Human, unscripted sessions | usability, design, a11y judgement |
 
@@ -84,6 +84,24 @@ JSON fields in `artifacts/cases/REQ-xxx.cases.json`, mapped to the TP §6.1 temp
   framework). There is no production data.
 - Before dev: `node scripts/ready-check.mjs REQ-xxx` exits 0. Before merge: the `ci-ok` check
   (REQ-201.AC3). Flaky tests are detected per REQ-144 and quarantined the day they are found (TP §8).
+
+## 9. Harnesses and lower environments (TP §3.2) — *Accepted 2026-12-04*
+The app calls no third-party services, and CI v1 has no hosted environment (CI/CD requirements, out of
+scope). Here the lower environment is a **throwaway Test Case Manager**: the app started locally or in a
+CI job on a fresh SQLite database, with seeded test accounts and API keys (REQ-114). That running app is
+the harness for the tools that talk to the TCM over HTTP:
+
+| Integration | Stub or contract coverage (L2) | Lower-environment test through the harness |
+|---|---|---|
+| `qa-tcm-sync` → `/api/v2` | API JSON shape contract (§1) | Sync a small cases file twice; the second run changes nothing (idempotent by `custom_key`) |
+| Playwright TCM reporter (REQ-132) | Same contract | Report a tiny suite with `TCM_REPORT=1`; statuses and step results land on the run. With the TCM stopped, the suite still passes and the payload is saved for resend (REQ-132.AC5) |
+| JUnit import in CI (REQ-131) | JUnit XML parsing (§1) | Post a merged JUnit file to `import_junit/{run_id}`; unmapped tests are reported (REQ-031.AC2) |
+
+- These tests run in their own CI stage, after the L1–L3 stages.
+- Never point them at a shared or long-lived TCM. Credentials come from the `tcm` environment or
+  Actions secrets (REQ-222.AC2).
+- If the throwaway TCM fails to start, report an environment problem, not a product defect.
+- Add a row when a new outside integration appears, such as a hosted preview per PR (CI/CD open item).
 
 ## Deviations
 | Principle | This project | Why |
