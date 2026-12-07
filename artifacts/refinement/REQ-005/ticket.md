@@ -7,6 +7,7 @@ issue:
 ---
 ## Source
 split from REQ-001 (Decision Q1, 2026-12-07). Origin: review-1 F2, F3, F7 of artifacts/refinement/REQ-001/review-1.md; requirements/tcm-requirements.md (Epic A).
+Moved in from REQ-001 by Decision Q3 (Jeff Sewell, 2026-12-07; REQ-001 review-3 F23, F29): REQ-005.AC11 (a token the sign-in request carried that matched no live session is still not signed in; was the last clause of REQ-001.AC12), AC12 (a successful sign-in ends a live session the request carried; was REQ-001.AC13), AC13 (any non-200 sign-in response leaves that session unchanged; new, review-3 F29), AC14 (signed-in user opening Sign in goes to the Projects dashboard; was REQ-001.AC14, so the ticked question below now applies to REQ-005.AC14). Their assumptions are still tracked in the REQ-001 ticket. REQ-005 now has 14 ACs, which bears on the open AC-count question below. Also added for review-3 F28: `GET /api/auth/me` has the same value types and values as REQ-001.AC3. REQ-005 now also depends on REQ-004 for AC13's 429 case.
 
 ## Assumptions
 - [ ] **Major** Assumption: Session expiry boundary: a request at sign-in + 7:59:59 is authenticated; at or after + 8:00:00 it is not. Expiry is computed from an injectable clock (TP §6.3, no sleeps) (REQ-005.AC1). (REQ-001 F2, Decision 2)
@@ -19,7 +20,7 @@ split from REQ-001 (Decision Q1, 2026-12-07). Origin: review-1 F2, F3, F7 of art
 
 ## Open questions
 - [ ] **Minor** Q: REQ-005 has 10 ACs, above the ~8 guideline, because Decision Q2 added AC8–AC10 (unsaved-work recovery). Keep them here or move them to a new REQ-007 "Restore unsaved work after re-sign-in"? (options: A — keep in REQ-005, as Decision Q2 says / B — split into REQ-007, built after REQ-005; recommended: A, because Decision Q2 places it in REQ-005 and the three ACs are client-side and small; choose B if the PR for REQ-005 grows too large.)
-- [x] **Minor** Q: What does a signed-in user see when opening the Sign in page by URL? (options: A — redirected to the Projects dashboard / B — Sign in page is shown and signing in replaces the session; recommended: A, because it avoids a second session and is what most apps do.) — decided, see Decisions (option A, copied from REQ-001). Applied in REQ-001.AC14 (the Sign in page's own behaviour), so REQ-005 needs no AC for it.
+- [x] **Minor** Q: What does a signed-in user see when opening the Sign in page by URL? (options: A — redirected to the Projects dashboard / B — Sign in page is shown and signing in replaces the session; recommended: A, because it avoids a second session and is what most apps do.) — decided, see Decisions (option A, copied from REQ-001). Applied in REQ-005.AC14 (moved by Decision Q3).
 - [ ] **Minor** Q (seam from REQ-001 review-2 F21): Does the return target survive a failed sign-in, a validation error or a locked response? (options: A — yes: after a failed sign-in (REQ-001.AC4), a validation error (REQ-001.AC8–AC10) or a locked response (REQ-004.AC4) the Sign in URL keeps its `returnTo`, and the next successful sign-in follows REQ-005.AC5/AC6; add this as one AC in REQ-005 / B — no: the return target is dropped after any unsuccessful attempt; recommended: A, because otherwise a user who mistypes once lands on the dashboard instead of the page they asked for, and the rule is REQ-005's return-target rule, so it is stated once here.)
 
 ## Decisions

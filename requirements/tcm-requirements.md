@@ -13,7 +13,9 @@ Glossary: see [../docs/testrail-reference.md](../docs/testrail-reference.md).
 ### REQ-001 Sign in
 A user of any REQ-002 role (PER-001 to PER-004) signs in on the Sign in page with email and
 password to reach the app. Split from the original REQ-001 (owner decision 2026-12-07): lockout is
-REQ-004, sessions and protected pages REQ-005, sign-out REQ-006; credential handling is NFR-5.
+REQ-004, sessions and protected pages REQ-005, sign-out REQ-006; credential handling is NFR-5. What a
+successful or unsuccessful sign-in does to a session the request already carries, and what a
+signed-in user sees on opening Sign in, are REQ-005.AC11–AC14 (owner decision Q3, 2026-12-07).
 Fields:
 - Email: required; trimmed; 1–254 chars after trimming; matched after lower-casing (Unicode default
   lower-case). An email of only spaces is empty after trimming. The *normalised email* is the
@@ -34,24 +36,28 @@ Form: the inputs have the visible labels "Email" and "Password" and the `data-te
 `signin-email` and `signin-password`; the button "Sign in" is `signin-submit`; the alert above the
 form is `signin-alert`; the field messages are `signin-email-error` and `signin-password-error`, each
 linked to its input by `aria-describedby` (NFR-2, NFR-3). Enter in either input submits the form. The
-UI shows the message under every invalid field at once (AC8, AC9). While a sign-in request is in
-flight the "Sign in" button is disabled, so a second submit sends no second request.
+UI shows the message under every invalid field at once (AC8, AC9). Each submit first removes the
+alert and the field messages from the previous submit. A sign-in request is *in flight* from submit
+until its response arrives or the 30-second timeout aborts it (AC17); while it is in flight the
+"Sign in" button is disabled, so a second submit sends no second request, and when it ends without a
+successful sign-in the button is enabled again.
 
 Sign-in API (session-based, outside `/api/v2`): `POST /api/auth/login` with JSON `{ "email", "password" }`.
-Unknown extra fields in the body are ignored. Checks run in this order and the first failing one
-decides the response: (1) body is a JSON object (AC16), (2) email required, (3) email too long,
-(4) password required, (5) password too long (AC8, AC9, AC15), (6) lock (REQ-004.AC4),
-(7) credentials (AC5).
+Unknown extra fields in the body are ignored. A request body over 16 KB (16,384 bytes) is rejected
+before any other check (AC15). Checks run in this order and the first failing one decides the
+response: (1) body is a JSON object (AC14), (2) email required, (3) email too long, (4) password
+required, (5) password too long (AC8, AC9, AC13), (6) lock (REQ-004.AC4), (7) credentials (AC5).
 A *failed sign-in* is a submission that passes field validation (AC8, AC9) but whose email and
 password match no account (unknown email or wrong password); it is answered with **401** (AC5).
-No other response (400, 429, 5xx) is a failed sign-in.
+No other response (400, 413, 429, 5xx) is a failed sign-in.
 - AC1 A user (PER-001 to PER-004) who submits a valid email and password on Sign in, with no return
   target (REQ-005.AC5), lands on the Projects dashboard.
 - AC2 After a successful sign-in, the header shows the user's display name (`users.name`) in
   `data-testid="current-user-name"`.
 - AC3 `POST /api/auth/login` with valid credentials returns **200**
-  `{ "user": { "id", "name", "email", "role" } }` and sets the session cookie (REQ-005.AC7); the body
-  contains no password hash or session token (NFR-5).
+  `{ "user": { "id", "name", "email", "role" } }` and sets the session cookie (REQ-005.AC7): `id` is
+  an integer; `role` is one of "Admin", "Lead", "Tester", "Viewer" (REQ-002); `email` is the stored
+  email, not the submitted text; the body contains no password hash or session token (NFR-5).
 - AC4 After a failed sign-in, the UI shows "Invalid email or password" as an alert (`role="alert"`)
   above the form; the email field keeps its value and the password field is cleared.
 - AC5 A failed sign-in returns **401** `{ "error": "Invalid email or password" }` with the same status
@@ -72,32 +78,31 @@ No other response (400, 429, 5xx) is a failed sign-in.
   not a failed sign-in and does not count toward the lockout (REQ-004.AC1).
 - AC10 When more than one check fails, the API returns only the response of the first failing check
   in the order above: an empty email with an empty password returns **400**
-  `{ "error": "Field :email is required." }`, and a locked email (REQ-004.AC4) with an empty password
-  returns **400** `{ "error": "Field :password is required." }`, not 429.
-- AC11 The Sign in form does no browser-native validation (the form has `novalidate`; the inputs have
-  no `required`, `maxlength`, `minlength` or `pattern` attribute): in Google Chrome and WebKit (NFR-4),
-  a pasted 129-char password is kept whole and shows "Password must be at most 128 characters" (AC9),
-  and no request is sent.
-- AC12 Each successful sign-in creates a new session with a new token: the token in the response's
-  `Set-Cookie` differs from any session token the request carried, so a token set before sign-in (for
-  example one planted by an attacker) is still not signed in afterwards (REQ-005.AC3).
-- AC13 If the sign-in request carries the cookie of a live session (the same or another user, for
-  example from a second tab), a successful sign-in ends that session: a later request with the old
-  token returns **401** `{ "error": "Not signed in" }` (REQ-005.AC3).
-- AC14 A signed-in user (PER-001 to PER-004, valid session) who opens the Sign in page by URL, with or
-  without a return target, is redirected to the Projects dashboard and no Sign in form is shown (owner
-  decision 2026-12-07; to switch accounts the user signs out first, REQ-006).
-- AC15 In `POST /api/auth/login`, a missing, `null` or non-string `email` or `password` (number,
+  `{ "error": "Field :email is required." }`.
+- AC11 The Sign in form does no browser-native validation (the form has `novalidate`; the email input
+  is `type="text"` with `inputmode="email"` and the password input is `type="password"`; the inputs
+  have no `required`, `maxlength`, `minlength` or `pattern` attribute): in Google Chrome and WebKit
+  (NFR-4), a pasted 129-char password is kept whole and shows "Password must be at most 128
+  characters" (AC9), and no request is sent.
+- AC12 Each successful sign-in creates a new session whose token, in the response's `Set-Cookie`,
+  differs from any session token the request carried.
+- AC13 In `POST /api/auth/login`, a missing, `null` or non-string `email` or `password` (number,
   boolean, array, object) is treated as empty: the API returns the AC8 **400** body for that field,
   and it is not a failed sign-in.
-- AC16 A `POST /api/auth/login` request whose body is not a JSON object (no body, invalid JSON, a JSON
-  array, string, number or `null`, or a `Content-Type` other than `application/json`) returns **400**
+- AC14 A `POST /api/auth/login` request whose body is not a JSON object (no body, invalid JSON, a JSON
+  array, string, number or `null`, a missing `Content-Type`, or a `Content-Type` whose media type is
+  not `application/json`; parameters such as `charset` are ignored) returns **400**
   `{ "error": "Request body must be a JSON object." }`; it is not a failed sign-in.
-- AC17 When the sign-in request gets any status other than 200, 400, 401 or 429, or no response within
+- AC15 A `POST /api/auth/login` request whose body is over 16 KB (16,384 bytes) returns **413**
+  `{ "error": "Request body is too large." }`; it is not a failed sign-in.
+- AC16 When the sign-in request gets any status other than 200, 400, 401 or 429, or no response within
   30 seconds (network error, timeout), the UI shows "Sign in failed. Please try again." as an alert
   (`role="alert"`, `signin-alert`) above the form, and both fields keep their values.
-- Out of scope: password reset, deactivated users, admin unlock, per-IP rate limiting, equal response
-  timing for unknown and known emails.
+- AC17 When a sign-in request has no response within 30 seconds, the UI aborts it at 30 seconds and
+  ignores any later response to it: a late **200** does not navigate, the user stays on Sign in with
+  the AC16 alert, and the "Sign in" button is enabled.
+- Depends on: none (owner decision Q4, 2026-12-07) · Out of scope: password reset, deactivated users,
+  admin unlock, per-IP rate limiting, equal response timing for unknown and known emails.
 
 ### REQ-002 Roles and permissions
 Roles: Admin, Lead, Tester, Viewer.
@@ -141,6 +146,9 @@ which emails have accounts. Rules:
   0–4 failures (401) and while locked (429) have the same status and body as for an existing account.
 - AC6 The lock applies to password sign-in only: while a user's email is locked, `/api/v2` requests
   with that user's API key (REQ-003) and the user's existing sessions (REQ-005) keep working.
+- AC7 Field validation runs before the lock check (REQ-001 order of checks): a sign-in request for a
+  locked email with an empty or over-length field gets the REQ-001 **400** validation response (for
+  example an empty password returns **400** `{ "error": "Field :password is required." }`), not 429.
 - Depends on: REQ-001 · Out of scope: admin unlock, per-IP rate limiting.
 
 ### REQ-005 Sessions and protected pages
@@ -149,7 +157,10 @@ Sign in, and every session-authenticated endpoint, needs a valid session. Rules:
 - Lifetime is absolute: activity does not extend it. Expiry is computed from an injectable clock (TP §6.3).
 - *Session-authenticated endpoints*: every `/api/` endpoint except `POST /api/auth/login`, when the
   request carries no `Authorization` header (`/api/v2` requests with an API key follow REQ-003).
-  `GET /api/auth/me` returns **200** `{ "user": { "id", "name", "email", "role" } }` for a valid session.
+  `GET /api/auth/me` returns **200** `{ "user": { "id", "name", "email", "role" } }` for a valid session,
+  with the same value types and values as REQ-001.AC3.
+- *Session at sign-in*: the rules for a sign-in request that already carries a session cookie, and
+  for a signed-in user opening Sign in (AC11–AC14), came from REQ-001 by owner decision Q3, 2026-12-07.
 - *Return target*: the page a signed-out visitor asked for, passed to Sign in as
   `/signin?returnTo=<path>` (URL-encoded path with its query string). It is *valid* only if it is a
   relative path starting with a single `/`, does not start with `//` or `/\`, is not under `/api/`, is
@@ -185,7 +196,19 @@ Sign in, and every session-authenticated endpoint, needs a valid session. Rules:
   values with the notice "Unsaved changes restored. Save to keep them." (`role="status"`); they are not
   saved until the user saves.
 - AC10 When a different user signs in in that tab, the kept unsaved work is deleted and not shown.
-- Depends on: REQ-001 · Out of scope: idle timeout, "remember me", listing or ending other sessions,
+- AC11 A session token that a successful sign-in request (REQ-001) carried and that matched no live
+  session (for example one planted by an attacker before sign-in) is still not signed in afterwards:
+  a later request with it returns **401** `{ "error": "Not signed in" }` (AC3).
+- AC12 If a sign-in request carries the cookie of a live session (the same or another user, for
+  example from a second tab), a successful sign-in ends that session: a later request with the old
+  token returns **401** `{ "error": "Not signed in" }` (AC3).
+- AC13 If a sign-in request carries the cookie of a live session and gets any response other than
+  **200** (for example 400, 401, 413 or 429, REQ-001, REQ-004.AC4), that session is unchanged: a later
+  request with its token is authenticated.
+- AC14 A signed-in user (PER-001 to PER-004, valid session) who opens the Sign in page by URL, with or
+  without a return target, is redirected to the Projects dashboard and no Sign in form is shown (owner
+  decision 2026-12-07; to switch accounts the user signs out first, REQ-006).
+- Depends on: REQ-001; REQ-004 for AC13's 429 case · Out of scope: idle timeout, "remember me", listing or ending other sessions,
   restoring unsaved work after the tab is closed or in another tab or browser.
 
 ### REQ-006 Sign out
@@ -303,5 +326,9 @@ Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{pr
     match; (b) L3: a seeded user's stored password value matches the PHC string above with m ≥ 19456,
     t ≥ 2, p = 1; (c) L3 canary: the suite signs in (once successfully, once failing) with a unique
     canary password and asserts that no captured server log line and no response body contains the
-    canary or the session token; (d) E2E: the pipeline scans Playwright traces and Allure results for
-    the seeded secrets, the canary and session tokens, and fails on any match (REQ-113.AC5).
+    canary or the session token; (d) E2E: the E2E pipeline masks password values in Playwright `fill`
+    steps, records no `Cookie` or `Set-Cookie` headers in traces, scans the Playwright traces and
+    Allure results of every run for the seeded secrets, the canary and session tokens, and fails the
+    run on any match. Check (d) is an NFR-5 obligation on the E2E pipeline; the E2E framework
+    requirements must gain a matching acceptance criterion (proposed REQ-113.AC6), and until it exists
+    the test cases for check (d) are `planned`.
