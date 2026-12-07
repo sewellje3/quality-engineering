@@ -35,7 +35,7 @@ quality-engineering/
 │                   cicd-requirements.md           ← GitHub Actions pipeline (REQ-2xx)
 ├─ schemas/         test-case.schema.json, param-model.schema.json, test-strategy.schema.json
 ├─ scripts/         ready-check.mjs (Definition-of-Ready gate), pairwise.mjs, gen-playwright.mjs,
-│                   sync-tcm.mjs, gh-project.mjs
+│                   sync-tcm.mjs, gh-sync-reqs.mjs (+ .config.json: REQ docs → issues, board)
 ├─ artifacts/       (generated, committed)
 │  ├─ refinement/   REQ-xxx/ticket.md, review-<n>.md, review-cases-<n>.md ← refinement record
 │  ├─ cases/        REQ-xxx.cases.json + .coverage.md ← test cases (TestRail Steps shape)
@@ -121,7 +121,7 @@ The GitHub Project board mirrors the flow: each REQ is an issue; status columns
 | `qa-tcm-sync` | cases JSON | cases in the app | Uses the app's `/api/v2` (`add_section`, `add_case`, `update_case`) idempotently by `custom_key` |
 | `qa-browser-execution` | cases JSON or keys + base URL | `runs/<run-id>/results.json`, `report.md`, `evidence/` screenshots (optional GIF), optional `add_result_for_case` | Drives **Claude in Chrome** in its own tab: test hosts only, signs in per role with seeded test accounts, follows steps literally, checks expected results from page text, screenshot per checked step and every failure. Never guesses: unclear step → Blocked. No bug issues without human review |
 | `qa-playwright-gen` | cases JSON | `test-case-repo/e2e/<area>/*.spec.ts` | Deterministic for structured steps (`scripts/gen-playwright.mjs`), Claude fills the rest. Uses Page Objects, `getByTestId`/`getByRole`, test title prefixed `C<id>` for result mapping. Framework contract: [e2e-framework-requirements.md](../requirements/e2e-framework-requirements.md) |
-| `qa-github-project` | REQ list, artifacts | issues + Project 1 items/status | `gh issue create`, `gh project item-add`, `gh project item-edit` |
+| `qa-github-project` | requirements/*.md + `scripts/gh-sync-reqs.config.json` | one issue per REQ/NFR/epic, labels, milestones, sub-issues, blocked-by links, Project 1 items/status | `scripts/gh-sync-reqs.mjs`: dry run by default, `--apply` after the user approves; idempotent by body marker; md files stay the source of truth; changed signed-off REQs go back to *Refining* |
 
 ### Build skills (used in `test-case-repo`)
 | Skill | Purpose |

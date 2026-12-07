@@ -121,6 +121,7 @@ what the app did (TP §4.5). When all cases pass: status `done`, board → *Done
 `qa-playwright-gen` may automate the `planned` cases.
 
 ## GitHub sync (optional)
+Issues are created and kept in step with the md files by `qa-github-project` (`scripts/gh-sync-reqs.mjs`).
 Only when the ticket has an issue and the user asked for sync in this session: label the issue
 `refinement:<status>`, post the review summary and open questions as a comment, and move the
 Project 1 item (`gh project item-edit`; needs `gh auth refresh -s project`). The files in
