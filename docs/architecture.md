@@ -213,7 +213,7 @@ then `label`.
 outcome, and the generator warns when a row carries two outcomes (TP §4.4.5). Planned models: sign-in (REQ-001),
 permissions (role × action × resource state, REQ-002), case form (template × priority × type ×
 refs × estimate validity, REQ-012), case filters (REQ-013), add_run (REQ-021), record result
-(status × comment × steps × defects, REQ-022), browser matrix (Chromium/Firefox/WebKit × viewport).
+(status × comment × steps × defects, REQ-022), browser matrix (Chrome/WebKit × viewport).
 
 ### 6.3 Results (`artifacts/runs/*.results.json`)
 `{ run_id, executor: "claude-in-chrome"|"playwright", started, finished, results: [{ case_key,
@@ -224,7 +224,7 @@ tcm_case_id, status_id, steps:[{status_id, actual}], comment, elapsed, evidence:
 **Stack:** TypeScript monorepo (npm workspaces) · `apps/web` Vite + React + React Router +
 TanStack Query · `apps/api` Express + zod + better-sqlite3 (Drizzle ORM, migrations, seed) ·
 Vitest (unit) · Vitest + Supertest against an in-memory SQLite (integration) · Playwright (E2E,
-Chromium/Firefox/WebKit) · GitHub Actions CI (lint, typecheck, unit, integration, E2E, upload
+Google Chrome and WebKit; no Firefox, owner decision 2026-12-07) · GitHub Actions CI (lint, typecheck, unit, integration, E2E, upload
 JUnit to the app's own `import_junit`). Pipeline contract:
 [cicd-requirements.md](../requirements/cicd-requirements.md).
 
