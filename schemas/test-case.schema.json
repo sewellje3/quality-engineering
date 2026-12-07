@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sewellje3/quality-engineering/schemas/test-case.schema.json",
+  "title": "Test cases file (artifacts/cases/REQ-xxx.cases.json)",
+  "description": "Contract from docs/architecture.md §6.1 and docs/testing-principles-bindings.md §6. scripts/ready-check.mjs enforces the same rules; keep the two in step.",
+  "type": "object",
+  "required": ["req", "cases"],
+  "properties": {
+    "req": { "type": "string", "pattern": "^REQ-\\d+$" },
+    "generated": { "type": "string", "format": "date" },
+    "cases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/case" } }
+  },
+  "additionalProperties": false,
+
+  "$defs": {
+    "case": {
+      "type": "object",
+      "required": ["key", "title", "persona", "layer", "risk", "refs", "why_layer", "scenario"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^REQ-\\d+-TC-\\d{3,}$", "description": "Numbered from 001, never reused (bindings, Deviations)." },
+        "title": { "type": "string", "minLength": 1 },
+        "section": { "type": "string", "description": "TCM section path, e.g. 'Execution/Test runs'." },
+        "persona": { "type": "string", "pattern": "^PER-\\d{3}$", "description": "ID from personas/tcm-personas.md (TP §5)." },
+        "layer": { "enum": ["L1", "L2", "L3", "L4", "exploratory"], "description": "TP §3." },
+        "journey": { "type": "string", "pattern": "^J\\d+$", "description": "Critical journey (bindings §2). Required for L4." },
+        "risk": { "type": "string", "pattern": "^(Standard|High: .+)$", "description": "TP §4.3; 'High: <reason>' means 3-way pairwise where pairwise applies." },
+        "refs": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^REQ-\\d+(\\.AC\\d+)?$" }
+        },
+        "technique": {
+          "type": "array", "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "e.g. Single, Equivalence, Boundary, Decision table, State transition, Permission matrix, Error guessing, Pairwise."
+        },
+        "why_layer": { "type": "string", "minLength": 1, "description": "One line: why this is the lowest layer that gives confidence (TP §6.1)." },
+        "scenario": { "$ref": "#/$defs/scenario" },
+        "pairwise": { "$ref": "#/$defs/pairwiseRef" },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+        "automation": {
+          "type": "string", "minLength": 1,
+          "description": "'planned', or 'file::test name' once automated."
+        },
+        "status": { "enum": ["draft", "automated", "quarantined", "retired"] },
+        "tcm_id": { "type": ["integer", "null"] }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        { "if": { "properties": { "layer": { "const": "L4" } }, "required": ["layer"] },
+          "then": { "required": ["journey", "steps"] } }
+      ]
+    },
+
+    "scenario": {
+      "type": "object",
+      "required": ["given", "when", "then"],
+      "properties": {
+        "given": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "when": { "type": "string", "minLength": 1, "description": "Exactly one action (TP §2.4)." },
+        "then": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      },
+      "additionalProperties": false
+    },
+
+    "pairwiseRef": {
+      "type": "object",
+      "required": ["model", "strength", "rows"],
+      "properties": {
+        "model": { "type": "string", "pattern": "^artifacts/pairwise/.+\\.model\\.json$" },
+        "strength": { "oneOf": [{ "enum": [2, 3] }, { "const": "full" }] },
+        "rows": {
+          "type": "string",
+          "pattern": "^(artifacts/pairwise/.+\\.pairs\\.json|pending generation)$",
+          "description": "Path written by scripts/pairwise.mjs. Rows are never picked by hand (TP §4.4.4)."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "step": {
+      "type": "object",
+      "required": ["action", "expected"],
+      "properties": {
+        "action": { "type": "string", "minLength": 1, "description": "One user action, exact labels and data from the REQ." },
+        "expected": { "type": "string", "minLength": 1 },
+        "do": { "type": "array", "items": { "$ref": "#/$defs/doOp" } },
+        "check": { "type": "array", "items": { "$ref": "#/$defs/checkOp" } }
+      },
+      "additionalProperties": false
+    },
+
+    "target": {
+      "description": "Prefer testid, then role+name, then label (architecture §6.1).",
+      "oneOf": [
+        { "type": "object", "required": ["testid"], "properties": { "testid": { "type": "string", "minLength": 1 } }, "additionalProperties": false },
+        { "type": "object", "required": ["role", "name"], "properties": { "role": { "type": "string", "minLength": 1 }, "name": { "type": "string", "minLength": 1 } }, "additionalProperties": false },
+        { "type": "object", "required": ["label"], "properties": { "label": { "type": "string", "minLength": 1 } }, "additionalProperties": false }
+      ]
+    },
+
+    "doOp": {
+      "oneOf": [
+        { "type": "object", "required": ["op", "path"],
+          "properties": { "op": { "const": "goto" }, "path": { "type": "string", "pattern": "^/" } }, "additionalProperties": false },
+        { "type": "object", "required": ["op", "target"],
+          "properties": { "op": { "enum": ["click", "check"] }, "target": { "$ref": "#/$defs/target" } }, "additionalProperties": false },
+        { "type": "object", "required": ["op", "target", "value"],
+          "properties": { "op": { "enum": ["fill", "select"] }, "target": { "$ref": "#/$defs/target" }, "value": { "type": "string" } }, "additionalProperties": false },
+        { "type": "object", "required": ["op", "value"],
+          "properties": { "op": { "const": "press" }, "target": { "$ref": "#/$defs/target" }, "value": { "type": "string", "minLength": 1 } }, "additionalProperties": false }
+      ]
+    },
+
+    "checkOp": {
+      "oneOf": [
+        { "type": "object", "required": ["op", "target"],
+          "properties": { "op": { "enum": ["visible", "hidden"] }, "target": { "$ref": "#/$defs/target" } }, "additionalProperties": false },
+        { "type": "object", "required": ["op", "target", "value"],
+          "properties": { "op": { "const": "text" }, "target": { "$ref": "#/$defs/target" }, "value": { "type": "string" } }, "additionalProperties": false },
+        { "type": "object", "required": ["op", "target", "value"],
+          "properties": { "op": { "const": "count" }, "target": { "$ref": "#/$defs/target" }, "value": { "type": "integer", "minimum": 0 } }, "additionalProperties": false },
+        { "type": "object", "required": ["op", "value"],
+          "properties": { "op": { "const": "url" }, "value": { "type": "string", "minLength": 1 } }, "additionalProperties": false }
+      ]
+    }
+  }
+}

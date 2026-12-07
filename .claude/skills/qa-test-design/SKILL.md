@@ -42,8 +42,8 @@ contract the developer builds to and the script the browser agent runs.
    - Set the strength from the risk tier (bindings §4): 2-way standard, 3-way high, exhaustive
      when the space is about 12 combinations or fewer.
    - Generate the rows with `scripts/pairwise.mjs` (`qa-pairwise`). **Never pick rows by hand**
-     (TP §4.4.4). If the generator does not exist yet, set `"rows": "pending generation"` and keep the
-     case `draft`.
+     (TP §4.4.4). If the rows cannot be generated yet, set `"rows": "pending generation"` and keep the
+     case `draft`. Validate cases files against `schemas/test-case.schema.json`.
    - Add invalid values as separate negative cases, one invalid value per case (TP §4.4.5).
    - Each row's expected result comes from the business rule, not from observed behaviour (TP §4.5).
 

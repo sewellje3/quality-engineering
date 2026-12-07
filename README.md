@@ -35,9 +35,12 @@ Each ticket goes through a refinement pipeline before any code is written:
 | `docs/` | Executive summary, architecture, testing principles and how this project applies them, TestRail reference |
 | `requirements/` | Requirements for the test case manager, the Playwright E2E framework and CI/CD |
 | `personas/` | User personas referenced by test cases |
-| `scripts/` | Tooling, such as the Definition-of-Ready check |
+| `schemas/` | JSON Schemas for test cases and pairwise parameter models |
+| `scripts/` | Tooling: Definition-of-Ready check, pairwise generator, GitHub issue sync |
+| `test/` | Unit tests for the tooling (`npm install`, then `npm test`) |
 
 ## Status
 
-Done so far: design, requirements, testing principles, and the ticket refinement skills and agents.
+Done so far: design, requirements, testing principles, the ticket refinement skills and agents, and the
+QA core (test-case and pairwise schemas, pairwise generator).
 Still to come: the app build-out, Playwright framework, CI/CD pipeline and end-to-end runs.

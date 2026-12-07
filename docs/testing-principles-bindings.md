@@ -48,7 +48,8 @@ role. Cases reference personas by ID. Only a human approves a new persona.
 constraints, and seed rows. Models and generated rows are stored in
 `artifacts/pairwise/<case-key>.model.json` and `.pairs.json`.
 
-Until the generator exists, a pairwise case stays `draft` with its model stored and
+Run `node scripts/pairwise.mjs <model.json>` (skill `qa-pairwise`); `--check` fails when the rows are
+missing or older than the model. A case whose rows are not generated yet stays `draft` with
 `"rows": "pending generation"`. Rows are never picked by hand (TP §4.4.4). Negative values go in
 one at a time, outside the generated rows (TP §4.4.5).
 

@@ -116,7 +116,7 @@ The GitHub Project board mirrors the flow: each REQ is an issue; status columns
 |---|---|---|---|
 | `qa-adversarial-review` | REQ (+ previous review) | `refinement/REQ-xxx/review-<n>.md` | The adversary: not ready until proven ready; Blocker/Major/Minor findings with quote, failure mode and paste-ready fix; checklist (roles, inputs, outputs, state, errors, data, API/UI parity, NFR, consistency); test-design notes; risk score. Also reviews cases for coverage gaps. Replaces the planned `qa-requirements-analysis` |
 | `qa-test-design` | REQ + review test-design notes (+ pairwise rows) | `cases/REQ-xxx.cases.json` + `.coverage.md` | Written before dev, per [testing-principles.md](testing-principles.md): layer by TP §3.1 (L1–L4, L4 only for named journeys), persona by ID, Given/When/Then, one condition per test, tool-generated pairwise for 3+ independent parameters (3-way for high risk). Techniques: equivalence partitioning, boundary values, decision tables, state transitions, permission matrix, error guessing, pairwise. Every AC covered; every case has `refs` → REQ/AC and a `level` |
-| `qa-pairwise` | `param-model.json` | `.pairs.json` + table | Deterministic IPOG-style generator (`scripts/pairwise.mjs`), supports constraints (`if`/`then` exclusions) and seeds (must-have rows). Reports pair coverage % |
+| `qa-pairwise` | `param-model.json` | `.pairs.json` + table | Deterministic greedy generator (`scripts/pairwise.mjs`), strength 2, 3 or full; constraints (`if`/`then` object or `exclude` removes combinations, `expect_*` labels rows with an outcome) and seeds (must-have rows, may be partial). Reports tuple coverage and combinations excluded by constraints; `--check` detects stale rows |
 | `qa-test-strategy` | analysis + cases | `strategy/test-strategy.md` | Places each AC at the lowest effective level: **unit** (pure logic: estimate parser, status roll-up, validation), **integration** (API + DB via Supertest, permission matrix), **E2E** (critical user journeys only). Outputs concrete test names + file paths for the dev agent |
 | `qa-tcm-sync` | cases JSON | cases in the app | Uses the app's `/api/v2` (`add_section`, `add_case`, `update_case`) idempotently by `custom_key` |
 | `qa-browser-execution` | cases JSON or keys + base URL | `runs/<run-id>/results.json`, `report.md`, `evidence/` screenshots (optional GIF), optional `add_result_for_case` | Drives **Claude in Chrome** in its own tab: test hosts only, signs in per role with seeded test accounts, follows steps literally, checks expected results from page text, screenshot per checked step and every failure. Never guesses: unclear step → Blocked. No bug issues without human review |
@@ -208,7 +208,9 @@ then `label`.
     { "if": {"milestone":"completed"}, "then": "expect_error" } ],
   "seeds": [ {"role":"Lead","selection":"all","milestone":"open","assignee":"self","projectState":"active"} ] }
 ```
-4×4×3×3×2 = 288 exhaustive combos → ~16–20 pairwise rows. Planned models: sign-in (REQ-001),
+4×4×3×3×2 = 288 exhaustive combos → 16 pairwise rows. A `then` that is an object (`{"os":"macOS"}`) or
+`"exclude"` removes combinations; an `expect_*` string only labels matching rows with their expected
+outcome, and the generator warns when a row carries two outcomes (TP §4.4.5). Planned models: sign-in (REQ-001),
 permissions (role × action × resource state, REQ-002), case form (template × priority × type ×
 refs × estimate validity, REQ-012), case filters (REQ-013), add_run (REQ-021), record result
 (status × comment × steps × defects, REQ-022), browser matrix (Chromium/Firefox/WebKit × viewport).
@@ -290,7 +292,9 @@ named critical journeys, and an inverted pyramid is a defect in the suite (TP §
   third-party API clients (verify if strict compatibility matters).
 - Claude in Chrome needs the extension connected and site permission for `localhost:5173`.
 - Pairwise generator: build our own (no dependency, deterministic) vs `pict` (Windows binary).
-  Decision: own IPOG implementation in Node, validated against PICT-style examples.
+  Decision: own implementation in Node, no dependency. Built as a deterministic greedy (AETG-style)
+  generator rather than IPOG, because one-row-at-a-time handles constraints and seeds with one check;
+  unit tests confirm full coverage by brute force and optimal sizes on known models (3^4 → 9, §6.2 → 16).
 - `gh` token needs `project` scope before board automation works.
 - Playwright lists Windows 11+/Server 2019+/WSL as supported; this machine is Windows 10 — verify
   local runs early, fall back to WSL (CI runs on Linux).
