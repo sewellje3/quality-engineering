@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sewellje3/quality-engineering/schemas/param-model.schema.json",
+  "title": "Pairwise parameter model (artifacts/pairwise/<case-key>.model.json)",
+  "description": "Input to scripts/pairwise.mjs. Values are equivalence classes, not raw values (TP §4.4.2). Invalid values belong in separate negative cases, not here (TP §4.4.5).",
+  "type": "object",
+  "required": ["feature", "parameters"],
+  "properties": {
+    "feature": { "type": "string", "minLength": 1 },
+    "refs": { "type": "array", "items": { "type": "string", "pattern": "^REQ-\\d+(\\.AC\\d+)?$" } },
+    "strength": {
+      "oneOf": [{ "enum": [2, 3] }, { "const": "full" }],
+      "default": 2,
+      "description": "2 standard, 3 high risk, 'full' when the space is about 12 combinations or fewer (bindings §4). --strength overrides it."
+    },
+    "parameters": {
+      "type": "object",
+      "minProperties": 2,
+      "description": "Parameter name → its values, in order. Order is kept and makes the output deterministic.",
+      "additionalProperties": {
+        "type": "array", "minItems": 1, "uniqueItems": true,
+        "items": { "$ref": "#/$defs/value" }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/constraint" },
+      "description": "'then' as an object or 'exclude' removes combinations (TP §4.4.3). 'then' as any other string labels matching rows with an expected outcome and removes nothing."
+    },
+    "seeds": {
+      "type": "array",
+      "description": "Must-have rows, emitted first. A seed may name only some parameters; the generator fills the rest.",
+      "items": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/value" } }
+    }
+  },
+  "additionalProperties": false,
+
+  "$defs": {
+    "value": { "type": ["string", "number", "boolean"] },
+    "match": {
+      "type": "object", "minProperties": 1,
+      "description": "All named parameters must match (AND). A list means any of those values.",
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/value" },
+          { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/value" } }
+        ]
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "required": ["if", "then"],
+      "properties": {
+        "if": { "$ref": "#/$defs/match" },
+        "then": {
+          "oneOf": [
+            { "$ref": "#/$defs/match" },
+            { "const": "exclude" },
+            { "type": "string", "pattern": "^expect_[a-z0-9_]+$" }
+          ]
+        },
+        "why": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

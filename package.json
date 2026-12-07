@@ -1,0 +1,16 @@
+{
+  "name": "quality-engineering",
+  "private": true,
+  "type": "module",
+  "description": "Agentic QA system: skills, agents, schemas and scripts. See README.md.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  }
+}
