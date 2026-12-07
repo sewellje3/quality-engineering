@@ -120,7 +120,7 @@ test-case-repo/.github/
 
 ### REQ-215 E2E stage
 - AC1 `e2e-smoke` starts the built API and serves the built web app, then runs `npm run e2e:smoke` on
-  Chromium as defined in REQ-143.AC2 and REQ-144.AC1 and AC3.
+  Chrome as defined in REQ-143.AC2 and REQ-144.AC1 and AC3.
 - AC2 The full regression matrix, merge and TCM import run in `nightly.yml` and on `push` to `main`, as
   defined in REQ-143.AC3 and REQ-131.
 - AC3 A failed `e2e-smoke` blocks the merge through `ci-ok` (REQ-201.AC3). The nightly regression does not
@@ -187,7 +187,7 @@ test-case-repo/.github/
   (add `.gitattributes` with `* text=auto eol=lf`) and `better-sqlite3` native builds. REQ-203.AC3 is the
   early warning.
 - **Private repo minutes:** `test-case-repo` is private, so Actions minutes are metered. The nightly
-  3-browser matrix is the largest cost. Reduce the shard count or the browsers if the monthly quota runs low.
+  2-browser matrix is the largest cost. Reduce the shard count or the browsers if the monthly quota runs low.
 - **Order of work:** REQ-200 to REQ-214 and REQ-220 can land in M2 (walking skeleton). REQ-215 needs the
   E2E framework (M4). REQ-231 can wait until there is something to release.
 - **Open:** whether to add a hosted preview deployment per PR (out of scope for v1).

@@ -69,10 +69,11 @@ test-case-repo/e2e/
 
 ### REQ-102 Projects
 - AC1 A `setup` project (`testMatch: /.*\.setup\.ts/`) runs auth and seed setup first.
-- AC2 The `chromium`, `firefox`, and `webkit` projects (NFR-4) use `devices['Desktop *']` and have `dependencies: ['setup']`.
+- AC2 The `chrome` project (`devices['Desktop Chrome']` with `channel: 'chrome'`) and the `webkit` project
+  (`devices['Desktop Safari']`) cover NFR-4 and have `dependencies: ['setup']`.
 - AC3 An `api` project (`testMatch: /.*\.api\.spec\.ts/`) runs API-level E2E checks without a browser.
-- AC4 A `mobile-chromium` project (`devices['Pixel 7']`) runs only tests tagged `@mobile`. It is excluded by default.
-- AC5 `--project=chromium` alone works locally for quick runs.
+- AC4 A `mobile-chrome` project (`devices['Pixel 7']` with `channel: 'chrome'`) runs only tests tagged `@mobile`. It is excluded by default.
+- AC5 `--project=chrome` alone works locally for quick runs.
 
 ## Epic G — Test architecture
 
@@ -233,10 +234,10 @@ test-case-repo/e2e/
 ### REQ-141 Performance smoke
 - AC1 An `@perf` spec seeds 5,000 cases and asserts that the cases page reaches `expectLoaded()` in under 1 s (NFR-1),
   using navigation timing.
-- AC2 `@perf` is excluded from the default and PR runs and runs nightly on Chromium only.
+- AC2 `@perf` is excluded from the default and PR runs and runs nightly on Chrome only.
 
 ### REQ-142 Tags and suites
-- AC1 Suites: `@smoke` (critical journeys, Chromium, under 3 min, every PR), `@regression` (all, 3
+- AC1 Suites: `@smoke` (critical journeys, Chrome, under 3 min, every PR), `@regression` (all, both
   browsers, nightly and on `main`), `@a11y`, `@perf`, `@mobile`.
 - AC2 Each suite has an npm script, so nobody needs a raw `--grep` command. The README documents PowerShell escaping for OR
   patterns (`--%` or `"@smoke|@a11y"` quoting).
@@ -246,7 +247,7 @@ The pipeline around these jobs (triggers, job graph, required checks, build, uni
 specified in [cicd-requirements.md](cicd-requirements.md) (REQ-2xx). This requirement covers only the E2E jobs.
 - AC1 Linux runner, Node LTS, `npm ci`, cached Playwright browsers, and
   `npx playwright install --with-deps <browsers>` for the needed browsers only.
-- AC2 PR workflow: lint, typecheck, then `@smoke` on Chromium.
+- AC2 PR workflow: lint, typecheck, then `@smoke` on Chrome.
 - AC3 Nightly/main workflow: a browser × shard matrix (`--shard=i/N`), artifacts uploaded with
   `if: ${{ !cancelled() }}`, a merge job (blob → HTML/JUnit, Allure merge), then the TCM import job (REQ-131).
 - AC4 Secrets (`TCM_API_KEY`, etc.) come from GitHub Actions secrets and are never echoed.
@@ -254,7 +255,7 @@ specified in [cicd-requirements.md](cicd-requirements.md) (REQ-2xx). This requir
 ### REQ-144 Flakiness
 - AC1 `@smoke` has zero tolerance for flaky tests: a flaky smoke test fails the PR check.
 - AC2 Flaky tests in other suites are listed in the job summary, marked in Allure, and commented in the TCM.
-- AC3 New or changed spec files run with `--repeat-each=5` on Chromium in the PR workflow.
+- AC3 New or changed spec files run with `--repeat-each=5` on Chrome in the PR workflow.
 
 ### REQ-145 Agent support and docs
 - AC1 `e2e/README.md` explains how to run, debug (UI mode, trace viewer), add a page object, add a fixture,
@@ -264,7 +265,7 @@ specified in [cicd-requirements.md](cicd-requirements.md) (REQ-2xx). This requir
 - AC3 `test-case-repo/CLAUDE.md` points to these conventions.
 
 ## Non-functional requirements
-- NFR-E1 Full regression on 3 browsers finishes in under 10 min in CI with sharding. Smoke finishes in under 3 min.
+- NFR-E1 Full regression on both browsers (Chrome, WebKit) finishes in under 10 min in CI with sharding. Smoke finishes in under 3 min.
 - NFR-E2 Tests are independent: no order dependency, and each passes when run alone with `--repeat-each`.
 - NFR-E3 Every spec passes `tsc --noEmit` and lint. Generated specs are reproducible (REQ-120.AC2).
 - NFR-E4 Reports, traces, and attachments contain no secrets.

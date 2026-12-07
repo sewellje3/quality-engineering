@@ -119,4 +119,4 @@ Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{pr
 - NFR-1 Pages load < 1 s with 5,000 cases (local SQLite).
 - NFR-2 Keyboard accessible; all form fields have labels; WCAG 2.1 AA colour contrast.
 - NFR-3 Every interactive element has a stable `data-testid` (enables generated Playwright tests).
-- NFR-4 Supported browsers: Chromium, Firefox, WebKit (latest).
+- NFR-4 Supported browsers: Google Chrome (stable) and WebKit (latest). Firefox is not supported (owner decision 2026-12-07).
