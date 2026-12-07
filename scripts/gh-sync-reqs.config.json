@@ -1,0 +1,75 @@
+{
+  "$comment": "Config for scripts/gh-sync-reqs.mjs. The requirements/*.md files are the source of truth for issue text; this file decides where the issues go and how they are grouped. Edit it, then rerun the dry run.",
+  "repo": "sewellje3/test-case-repo",
+  "sourceRepo": "sewellje3/quality-engineering",
+  "project": { "owner": "sewellje3", "number": 1 },
+
+  "docs": {
+    "tcm-requirements.md": { "key": "tcm", "nfrMilestone": "M2 Walking skeleton" },
+    "e2e-framework-requirements.md": { "key": "e2e", "nfrMilestone": "M4 Automation" },
+    "cicd-requirements.md": { "key": "cicd", "nfrMilestone": "M2 Walking skeleton" }
+  },
+
+  "milestones": [
+    { "title": "M2 Walking skeleton", "description": "Auth, projects, sections, cases, API keys, core API, CI pipeline.",
+      "reqs": ["REQ-001-REQ-003", "REQ-010-REQ-013", "REQ-030", "REQ-200-REQ-214", "REQ-220", "REQ-222"] },
+    { "title": "M3 Execution", "description": "Milestones, runs, results, reporting, import_junit.",
+      "reqs": ["REQ-020-REQ-023", "REQ-031"] },
+    { "title": "M4 Automation", "description": "Playwright framework (build order F, G, I, H, J) and the E2E stage in CI.",
+      "reqs": ["REQ-100-REQ-145", "REQ-215", "REQ-221"] },
+    { "title": "M5 Demo", "description": "End-to-end demo, dependency updates, release build, pipeline health.",
+      "reqs": ["REQ-230-REQ-232"] }
+  ],
+
+  "labels": [
+    { "name": "req", "color": "1d76db", "description": "Requirement (REQ-xxx), synced from requirements/*.md" },
+    { "name": "epic", "color": "5319e7", "description": "Epic: parent of REQ issues" },
+    { "name": "nfr", "color": "0e8a16", "description": "Non-functional requirement" },
+    { "name": "doc:tcm", "color": "c5def5", "description": "From tcm-requirements.md" },
+    { "name": "doc:e2e", "color": "c5def5", "description": "From e2e-framework-requirements.md" },
+    { "name": "doc:cicd", "color": "c5def5", "description": "From cicd-requirements.md" },
+    { "name": "risk:high", "color": "b60205", "description": "Set by the adversarial review" },
+    { "name": "risk:med", "color": "fbca04", "description": "Set by the adversarial review" },
+    { "name": "risk:low", "color": "c2e0c6", "description": "Set by the adversarial review" },
+    { "name": "refinement:draft", "color": "ededed", "description": "sdlc-refine-ticket status" },
+    { "name": "refinement:in-review", "color": "ededed", "description": "sdlc-refine-ticket status" },
+    { "name": "refinement:needs-human", "color": "d93f0b", "description": "sdlc-refine-ticket status: waiting on a person" },
+    { "name": "refinement:awaiting-signoff", "color": "d93f0b", "description": "sdlc-refine-ticket status: waiting on sign-off" },
+    { "name": "refinement:ready", "color": "0e8a16", "description": "Definition of Ready met (ready-check exits 0)" },
+    { "name": "refinement:in-dev", "color": "bfdadc", "description": "sdlc-refine-ticket status" },
+    { "name": "refinement:in-test", "color": "bfdadc", "description": "sdlc-refine-ticket status" },
+    { "name": "refinement:done", "color": "0e8a16", "description": "sdlc-refine-ticket status" }
+  ],
+
+  "board": {
+    "statusOptions": ["Backlog", "Refining", "Awaiting sign-off", "Ready for dev", "In dev", "In test", "Automated", "Done"],
+    "newItemStatus": "Backlog",
+    "reopenStatus": "Refining",
+    "fields": [
+      { "name": "REQ", "type": "TEXT" },
+      { "name": "Doc", "type": "SINGLE_SELECT", "options": ["tcm", "e2e", "cicd"] },
+      { "name": "Risk", "type": "SINGLE_SELECT", "options": ["high", "med", "low"] },
+      { "name": "Round", "type": "NUMBER" }
+    ]
+  },
+
+  "$blockedByComment": "Hard dependencies only: key is blocked by every item in its list. Ranges like REQ-010-REQ-013 are allowed.",
+  "blockedBy": {
+    "REQ-002": ["REQ-001"],
+    "REQ-003": ["REQ-001"],
+    "REQ-010": ["REQ-002"],
+    "REQ-011": ["REQ-010"],
+    "REQ-012": ["REQ-011"],
+    "REQ-013": ["REQ-012"],
+    "REQ-020": ["REQ-002", "REQ-010"],
+    "REQ-021": ["REQ-012", "REQ-020"],
+    "REQ-022": ["REQ-021"],
+    "REQ-023": ["REQ-022"],
+    "REQ-030": ["REQ-003", "REQ-012"],
+    "REQ-031": ["REQ-030", "REQ-021"],
+    "REQ-113": ["REQ-001", "REQ-003"],
+    "REQ-131": ["REQ-031"],
+    "REQ-132": ["REQ-030", "REQ-022"],
+    "REQ-215": ["REQ-143"]
+  }
+}
