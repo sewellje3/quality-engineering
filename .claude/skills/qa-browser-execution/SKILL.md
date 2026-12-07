@@ -46,9 +46,9 @@ strictly, and leave evidence a reviewer can check without re-running anything.
 2. If the tab is signed in as another role, sign out first (cases for REQ-001 itself start signed out).
 3. `navigate` to the base URL → expect the Sign in page. Locate fields by label with `find`
    ("Email", "Password", "Sign in" button); fill with `form_input`; click Sign in.
-4. Verify: Projects dashboard is shown with the user's name (REQ-001.AC1). Take a screenshot with
+4. Verify: Projects dashboard is shown with the user's name (REQ-001.AC1, AC2). Take a screenshot with
    `save_to_disk: true` → `evidence/_login-<role>.png`. If sign-in fails, all cases for that role are
-   **Blocked** with the reason; do not retry more than once (lockout after 5 failures, REQ-001.AC4).
+   **Blocked** with the reason; do not retry more than once (lockout after 5 failures, REQ-004).
 5. Reuse the session for every case with the same role.
 
 ## 3. Execute each case

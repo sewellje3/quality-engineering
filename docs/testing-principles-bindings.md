@@ -13,7 +13,7 @@ Do not edit it to fit the tooling. When this project departs from it, record the
 |---|---|---|
 | L1 Unit | Vitest; pure logic in `packages/core`, React components with no network | `parseEstimate` boundaries, `rollupStatus` precedence, `can(role, action)`, JUnit name → case-id mapper, validators |
 | L2 Integration / Contract | Vitest against one integration point: Drizzle repositories on SQLite, JUnit XML parsing from a file, API JSON serialization; contract tests for the TestRail-compatible API shape that `qa-tcm-sync` and the Playwright TCM reporter consume | repository queries, migrations, `_links` pagination shape |
-| L3 API | Supertest against the Express app with real wiring and an in-memory SQLite database (the same engine as production) | every `/api/v2` endpoint 200/400/401/403, run snapshot immutability (REQ-021.AC5), bulk-result atomicity (REQ-030.AC4), lockout (REQ-001.AC4) |
+| L3 API | Supertest against the Express app with real wiring and an in-memory SQLite database (the same engine as production) | every `/api/v2` endpoint 200/400/401/403, run snapshot immutability (REQ-021.AC5), bulk-result atomicity (REQ-030.AC4), lockout (REQ-004) |
 | L4 E2E Journey | Playwright through the UI, **named critical journeys only** (§2) | J1–J6 |
 | Exploratory | Human, unscripted sessions | usability, design, a11y judgement |
 
@@ -24,7 +24,7 @@ failures follow TP §2.9: each confirmed defect gets a regression test at the lo
 ## 2. Critical journeys — the L4 list (TP §3.1, open decision 2) — *Accepted 2026-12-02*
 | ID | Journey | Traces to |
 |---|---|---|
-| J1 | Sign in, see the dashboard, sign out | REQ-001 |
+| J1 | Sign in, see the dashboard, sign out | REQ-001, REQ-006 |
 | J2 | Author a Steps-template test case | REQ-012 |
 | J3 | Create a run from selected cases | REQ-021 |
 | J4 | Execute a run: per-step results and Pass & Next | REQ-022 |
@@ -38,7 +38,7 @@ It is adapted from the TP §5.2 starter set, because in this app behaviour chang
 role. Cases reference personas by ID. Only a human approves a new persona.
 
 ## 4. Risk tiers (TP §4.3, open decision 1) — *Accepted 2026-12-02*
-- **High → 3-way:** permissions and security (REQ-001 sign-in and lockout, REQ-002 roles,
+- **High → 3-way:** permissions and security (REQ-001 sign-in, REQ-004 lockout, REQ-005 sessions, REQ-006 sign-out, REQ-002 roles,
   REQ-003 API keys), and data deletion (REQ-011.AC2, `delete_case`).
 - **Standard → 2-way:** everything else.
 - **Exhaustive:** when the full space has about 12 combinations or fewer.
