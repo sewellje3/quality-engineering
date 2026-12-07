@@ -19,13 +19,15 @@ split from REQ-001 (Decision Q1, 2026-12-07). Origin: review-1 F2, F3, F7 of art
 
 ## Open questions
 - [ ] **Minor** Q: REQ-005 has 10 ACs, above the ~8 guideline, because Decision Q2 added AC8–AC10 (unsaved-work recovery). Keep them here or move them to a new REQ-007 "Restore unsaved work after re-sign-in"? (options: A — keep in REQ-005, as Decision Q2 says / B — split into REQ-007, built after REQ-005; recommended: A, because Decision Q2 places it in REQ-005 and the three ACs are client-side and small; choose B if the PR for REQ-005 grows too large.)
-- [ ] **Minor** Q: What does a signed-in user see when opening the Sign in page by URL? (options: A — redirected to the Projects dashboard / B — Sign in page is shown and signing in replaces the session; recommended: A, because it avoids a second session and is what most apps do.) Not covered by any AC yet.
+- [x] **Minor** Q: What does a signed-in user see when opening the Sign in page by URL? (options: A — redirected to the Projects dashboard / B — Sign in page is shown and signing in replaces the session; recommended: A, because it avoids a second session and is what most apps do.) — decided, see Decisions (option A, copied from REQ-001). Applied in REQ-001.AC14 (the Sign in page's own behaviour), so REQ-005 needs no AC for it.
+- [ ] **Minor** Q (seam from REQ-001 review-2 F21): Does the return target survive a failed sign-in, a validation error or a locked response? (options: A — yes: after a failed sign-in (REQ-001.AC4), a validation error (REQ-001.AC8–AC10) or a locked response (REQ-004.AC4) the Sign in URL keeps its `returnTo`, and the next successful sign-in follows REQ-005.AC5/AC6; add this as one AC in REQ-005 / B — no: the return target is dropped after any unsuccessful attempt; recommended: A, because otherwise a user who mistypes once lands on the dashboard instead of the page they asked for, and the rule is REQ-005's return-target rule, so it is stated once here.)
 
 ## Decisions
 - 2026-12-07 Jeff Sewell: Q "how is the 8-hour session measured" (F2) → fixed lifetime: 8 hours from sign-in, regardless of activity. (copied from REQ-001)
 - 2026-12-07 Jeff Sewell: Q "where does a user land after signing in from a link to an inner page" (F3/AC1) → the page they asked for (return to the requested page); otherwise the Projects dashboard. The return target must be restricted to this app's own pages (no open redirect). (copied from REQ-001)
 - 2026-12-07 Jeff Sewell: Q1 "how to split REQ-001" (round 2) → option A: four REQs plus NFR-5. REQ-001 Sign in, REQ-004 Sign-in lockout, REQ-005 Sessions and protected pages, REQ-006 Sign out, NFR-5 credential and token handling. References to the lockout move from REQ-001.AC4 to REQ-004. Each new REQ is refined in its own ticket. (copied from REQ-001)
 - 2026-12-07 Jeff Sewell: Q2 "unsaved work when the session expires mid-save" (round 2) → kept and restored: the UI keeps the unsaved form and restores it after the user signs in again (belongs to REQ-005). (copied from REQ-001)
+- 2026-12-07 Jeff Sewell: round 2, Q "signed-in user opens Sign in" (F15) → redirect to the Projects dashboard; to switch accounts the user signs out first. (Also answers the same open question on REQ-005.) (copied from REQ-001)
 
 ## Findings log
 | Round | Finding | Author response |

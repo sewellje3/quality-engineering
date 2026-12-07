@@ -17,13 +17,34 @@ REQ-004, sessions and protected pages REQ-005, sign-out REQ-006; credential hand
 Fields:
 - Email: required; trimmed; 1–254 chars after trimming; matched after lower-casing (Unicode default
   lower-case). An email of only spaces is empty after trimming. The *normalised email* is the
-  trimmed, lower-cased value.
+  trimmed, lower-cased value. There is no format check (owner decision 2026-12-07): any non-empty
+  email of at most 254 chars passes validation, and one that matches no account (for example `lead`)
+  is a failed sign-in.
 - Password: required; not trimmed; 1–128 chars; compared exactly (case- and space-sensitive). A
   password of only spaces is a non-empty password.
+- Definitions: *trimming* is JavaScript `String.prototype.trim` (removes ECMAScript white space and
+  line terminators, including tab, newline, no-break space U+00A0 and U+FEFF); *lower-casing* is
+  `String.prototype.toLowerCase` (locale-independent, so `İ` is not lower-cased the Turkish way);
+  *chars* are Unicode code points, counted after trimming and before lower-casing; no Unicode
+  normalisation (NFC) is applied. The UI and the API use the same validator (`packages/core`).
+- Each normalised email belongs to at most one user; the places that create users (the seed,
+  REQ-002) must reject a duplicate.
+
+Form: the inputs have the visible labels "Email" and "Password" and the `data-testid`s
+`signin-email` and `signin-password`; the button "Sign in" is `signin-submit`; the alert above the
+form is `signin-alert`; the field messages are `signin-email-error` and `signin-password-error`, each
+linked to its input by `aria-describedby` (NFR-2, NFR-3). Enter in either input submits the form. The
+UI shows the message under every invalid field at once (AC8, AC9). While a sign-in request is in
+flight the "Sign in" button is disabled, so a second submit sends no second request.
 
 Sign-in API (session-based, outside `/api/v2`): `POST /api/auth/login` with JSON `{ "email", "password" }`.
+Unknown extra fields in the body are ignored. Checks run in this order and the first failing one
+decides the response: (1) body is a JSON object (AC16), (2) email required, (3) email too long,
+(4) password required, (5) password too long (AC8, AC9, AC15), (6) lock (REQ-004.AC4),
+(7) credentials (AC5).
 A *failed sign-in* is a submission that passes field validation (AC8, AC9) but whose email and
-password match no account (unknown email or wrong password).
+password match no account (unknown email or wrong password); it is answered with **401** (AC5).
+No other response (400, 429, 5xx) is a failed sign-in.
 - AC1 A user (PER-001 to PER-004) who submits a valid email and password on Sign in, with no return
   target (REQ-005.AC5), lands on the Projects dashboard.
 - AC2 After a successful sign-in, the header shows the user's display name (`users.name`) in
@@ -49,6 +70,32 @@ password match no account (unknown email or wrong password).
   most 128 characters" under that field and sends no request; the API returns **400**
   `{ "error": "Field :email is too long." }` or `{ "error": "Field :password is too long." }`; it is
   not a failed sign-in and does not count toward the lockout (REQ-004.AC1).
+- AC10 When more than one check fails, the API returns only the response of the first failing check
+  in the order above: an empty email with an empty password returns **400**
+  `{ "error": "Field :email is required." }`, and a locked email (REQ-004.AC4) with an empty password
+  returns **400** `{ "error": "Field :password is required." }`, not 429.
+- AC11 The Sign in form does no browser-native validation (the form has `novalidate`; the inputs have
+  no `required`, `maxlength`, `minlength` or `pattern` attribute): in Google Chrome and WebKit (NFR-4),
+  a pasted 129-char password is kept whole and shows "Password must be at most 128 characters" (AC9),
+  and no request is sent.
+- AC12 Each successful sign-in creates a new session with a new token: the token in the response's
+  `Set-Cookie` differs from any session token the request carried, so a token set before sign-in (for
+  example one planted by an attacker) is still not signed in afterwards (REQ-005.AC3).
+- AC13 If the sign-in request carries the cookie of a live session (the same or another user, for
+  example from a second tab), a successful sign-in ends that session: a later request with the old
+  token returns **401** `{ "error": "Not signed in" }` (REQ-005.AC3).
+- AC14 A signed-in user (PER-001 to PER-004, valid session) who opens the Sign in page by URL, with or
+  without a return target, is redirected to the Projects dashboard and no Sign in form is shown (owner
+  decision 2026-12-07; to switch accounts the user signs out first, REQ-006).
+- AC15 In `POST /api/auth/login`, a missing, `null` or non-string `email` or `password` (number,
+  boolean, array, object) is treated as empty: the API returns the AC8 **400** body for that field,
+  and it is not a failed sign-in.
+- AC16 A `POST /api/auth/login` request whose body is not a JSON object (no body, invalid JSON, a JSON
+  array, string, number or `null`, or a `Content-Type` other than `application/json`) returns **400**
+  `{ "error": "Request body must be a JSON object." }`; it is not a failed sign-in.
+- AC17 When the sign-in request gets any status other than 200, 400, 401 or 429, or no response within
+  30 seconds (network error, timeout), the UI shows "Sign in failed. Please try again." as an alert
+  (`role="alert"`, `signin-alert`) above the form, and both fields keep their values.
 - Out of scope: password reset, deactivated users, admin unlock, per-IP rate limiting, equal response
   timing for unknown and known emails.
 
@@ -242,8 +289,19 @@ Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{pr
 - NFR-2 Keyboard accessible; all form fields have labels; WCAG 2.1 AA colour contrast.
 - NFR-3 Every interactive element has a stable `data-testid` (enables generated Playwright tests).
 - NFR-4 Supported browsers: Google Chrome (stable) and WebKit (latest). Firefox is not supported (owner decision 2026-12-07).
-- NFR-5 Credential and token handling (REQ-001, REQ-003 to REQ-006): passwords are stored only as a
-  salted adaptive hash (bcrypt or argon2id) and API keys only as a hash (`api_key_hash`); no API
-  response body, log line, Playwright trace or test report (Allure) contains a password, an API key
-  or a session token, except the one response that shows a newly generated API key to its owner
-  (REQ-003.AC1).
+- NFR-5 Credential and token handling (REQ-001, REQ-003 to REQ-006):
+  - Passwords are stored only as an argon2id hash of the full password (its UTF-8 bytes, nothing
+    truncated) with a random salt of at least 16 bytes per password, using at least the OWASP minimum
+    parameters: memory ≥ 19 MiB (19456 KiB), iterations ≥ 2, parallelism 1. The stored value is the
+    PHC string `$argon2id$v=19$m=<m>,t=<t>,p=1$<salt>$<hash>`. bcrypt and other algorithms are not
+    used (owner decision 2026-12-07).
+  - API keys are stored only as a hash (`api_key_hash`).
+  - No API response body, log line, Playwright trace or test report (Allure) contains a password, an
+    API key or a session token, except the one response that shows a newly generated API key to its
+    owner (REQ-003.AC1).
+  - Verified by: (a) L1 hashing: two 128-char passwords that differ only in the last char do not
+    match; (b) L3: a seeded user's stored password value matches the PHC string above with m ≥ 19456,
+    t ≥ 2, p = 1; (c) L3 canary: the suite signs in (once successfully, once failing) with a unique
+    canary password and asserts that no captured server log line and no response body contains the
+    canary or the session token; (d) E2E: the pipeline scans Playwright traces and Allure results for
+    the seeded secrets, the canary and session tokens, and fails on any match (REQ-113.AC5).
