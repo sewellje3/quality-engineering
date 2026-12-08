@@ -1,0 +1,1207 @@
+{
+  "feature": "REQ-005 session check: session state x endpoint class x Authorization header decides 200 / 401 Not signed in / 401 Session expired / 404 (High: security, 3-way = full product)",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "9c1e904a3ff19a62",
+  "strength": "full",
+  "parameters": [
+    "session",
+    "endpoint",
+    "authorization"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "session": "none",
+        "endpoint": "auth_me",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "session": "none",
+        "endpoint": "auth_me",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "session": "none",
+        "endpoint": "auth_me",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "session": "none",
+        "endpoint": "guarded_read",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "session": "none",
+        "endpoint": "guarded_read",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "session": "none",
+        "endpoint": "guarded_read",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "session": "none",
+        "endpoint": "guarded_write",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "session": "none",
+        "endpoint": "guarded_write",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "session": "none",
+        "endpoint": "guarded_write",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "session": "none",
+        "endpoint": "unknown_path",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "session": "none",
+        "endpoint": "unknown_path",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "session": "none",
+        "endpoint": "unknown_path",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "session": "none",
+        "endpoint": "unregistered_method",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "session": "none",
+        "endpoint": "unregistered_method",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "session": "none",
+        "endpoint": "unregistered_method",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "session": "none",
+        "endpoint": "public_health",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 17,
+      "values": {
+        "session": "none",
+        "endpoint": "public_health",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 18,
+      "values": {
+        "session": "none",
+        "endpoint": "public_health",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 19,
+      "values": {
+        "session": "live",
+        "endpoint": "auth_me",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_200_user"
+      ]
+    },
+    {
+      "id": 20,
+      "values": {
+        "session": "live",
+        "endpoint": "auth_me",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_200_user"
+      ]
+    },
+    {
+      "id": 21,
+      "values": {
+        "session": "live",
+        "endpoint": "auth_me",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_200_user"
+      ]
+    },
+    {
+      "id": 22,
+      "values": {
+        "session": "live",
+        "endpoint": "guarded_read",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_200_users"
+      ]
+    },
+    {
+      "id": 23,
+      "values": {
+        "session": "live",
+        "endpoint": "guarded_read",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_200_users"
+      ]
+    },
+    {
+      "id": 24,
+      "values": {
+        "session": "live",
+        "endpoint": "guarded_read",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_200_users"
+      ]
+    },
+    {
+      "id": 25,
+      "values": {
+        "session": "live",
+        "endpoint": "guarded_write",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_201_probe_written"
+      ]
+    },
+    {
+      "id": 26,
+      "values": {
+        "session": "live",
+        "endpoint": "guarded_write",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_201_probe_written"
+      ]
+    },
+    {
+      "id": 27,
+      "values": {
+        "session": "live",
+        "endpoint": "guarded_write",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_201_probe_written"
+      ]
+    },
+    {
+      "id": 28,
+      "values": {
+        "session": "live",
+        "endpoint": "unknown_path",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_404_not_found"
+      ]
+    },
+    {
+      "id": 29,
+      "values": {
+        "session": "live",
+        "endpoint": "unknown_path",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_404_not_found"
+      ]
+    },
+    {
+      "id": 30,
+      "values": {
+        "session": "live",
+        "endpoint": "unknown_path",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_404_not_found"
+      ]
+    },
+    {
+      "id": 31,
+      "values": {
+        "session": "live",
+        "endpoint": "unregistered_method",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_404_not_found"
+      ]
+    },
+    {
+      "id": 32,
+      "values": {
+        "session": "live",
+        "endpoint": "unregistered_method",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_404_not_found"
+      ]
+    },
+    {
+      "id": 33,
+      "values": {
+        "session": "live",
+        "endpoint": "unregistered_method",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_404_not_found"
+      ]
+    },
+    {
+      "id": 34,
+      "values": {
+        "session": "live",
+        "endpoint": "public_health",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 35,
+      "values": {
+        "session": "live",
+        "endpoint": "public_health",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 36,
+      "values": {
+        "session": "live",
+        "endpoint": "public_health",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 37,
+      "values": {
+        "session": "expired",
+        "endpoint": "auth_me",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 38,
+      "values": {
+        "session": "expired",
+        "endpoint": "auth_me",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 39,
+      "values": {
+        "session": "expired",
+        "endpoint": "auth_me",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 40,
+      "values": {
+        "session": "expired",
+        "endpoint": "guarded_read",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 41,
+      "values": {
+        "session": "expired",
+        "endpoint": "guarded_read",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 42,
+      "values": {
+        "session": "expired",
+        "endpoint": "guarded_read",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 43,
+      "values": {
+        "session": "expired",
+        "endpoint": "guarded_write",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 44,
+      "values": {
+        "session": "expired",
+        "endpoint": "guarded_write",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 45,
+      "values": {
+        "session": "expired",
+        "endpoint": "guarded_write",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 46,
+      "values": {
+        "session": "expired",
+        "endpoint": "unknown_path",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 47,
+      "values": {
+        "session": "expired",
+        "endpoint": "unknown_path",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 48,
+      "values": {
+        "session": "expired",
+        "endpoint": "unknown_path",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 49,
+      "values": {
+        "session": "expired",
+        "endpoint": "unregistered_method",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 50,
+      "values": {
+        "session": "expired",
+        "endpoint": "unregistered_method",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 51,
+      "values": {
+        "session": "expired",
+        "endpoint": "unregistered_method",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_session_expired"
+      ]
+    },
+    {
+      "id": 52,
+      "values": {
+        "session": "expired",
+        "endpoint": "public_health",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 53,
+      "values": {
+        "session": "expired",
+        "endpoint": "public_health",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 54,
+      "values": {
+        "session": "expired",
+        "endpoint": "public_health",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 55,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "auth_me",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 56,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "auth_me",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 57,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "auth_me",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 58,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "guarded_read",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 59,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "guarded_read",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 60,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "guarded_read",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 61,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "guarded_write",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 62,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "guarded_write",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 63,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "guarded_write",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 64,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "unknown_path",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 65,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "unknown_path",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 66,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "unknown_path",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 67,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "unregistered_method",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 68,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "unregistered_method",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 69,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "unregistered_method",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 70,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "public_health",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 71,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "public_health",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 72,
+      "values": {
+        "session": "unknown_token",
+        "endpoint": "public_health",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 73,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "auth_me",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 74,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "auth_me",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 75,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "auth_me",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 76,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "guarded_read",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 77,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "guarded_read",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 78,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "guarded_read",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 79,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "guarded_write",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 80,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "guarded_write",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 81,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "guarded_write",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 82,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "unknown_path",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 83,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "unknown_path",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 84,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "unknown_path",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 85,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "unregistered_method",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 86,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "unregistered_method",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 87,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "unregistered_method",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 88,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "public_health",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 89,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "public_health",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 90,
+      "values": {
+        "session": "empty_value",
+        "endpoint": "public_health",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 91,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "auth_me",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 92,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "auth_me",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 93,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "auth_me",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 94,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "guarded_read",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 95,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "guarded_read",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 96,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "guarded_read",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 97,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "guarded_write",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 98,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "guarded_write",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 99,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "guarded_write",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 100,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "unknown_path",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 101,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "unknown_path",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 102,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "unknown_path",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 103,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "unregistered_method",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 104,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "unregistered_method",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 105,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "unregistered_method",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_401_not_signed_in"
+      ]
+    },
+    {
+      "id": 106,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "public_health",
+        "authorization": "absent"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 107,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "public_health",
+        "authorization": "basic"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    },
+    {
+      "id": 108,
+      "values": {
+        "session": "ended_by_ac6",
+        "endpoint": "public_health",
+        "authorization": "bearer"
+      },
+      "expect": [
+        "expect_200_health"
+      ]
+    }
+  ],
+  "coverage": {
+    "exhaustive": 108,
+    "valid_rows": 108,
+    "excluded_by_constraints": 0
+  },
+  "warnings": []
+}

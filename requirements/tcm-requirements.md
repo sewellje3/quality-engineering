@@ -13,9 +13,10 @@ Glossary: see [../docs/testrail-reference.md](../docs/testrail-reference.md).
 ### REQ-001 Sign in
 A user of any REQ-002 role (PER-001 to PER-004) signs in on the Sign in page with email and
 password to reach the app. Split from the original REQ-001 (owner decision 2026-12-07): lockout is
-REQ-004, sessions and protected pages REQ-005, sign-out REQ-006; credential handling is NFR-5. What a
-successful or unsuccessful sign-in does to a session the request already carries, and what a
-signed-in user sees on opening Sign in, are REQ-005.AC11–AC14 (owner decision Q3, 2026-12-07).
+REQ-004, sessions REQ-005, sign-out REQ-006, and protected pages REQ-009 (split from REQ-005, owner
+decision 2026-12-08); credential handling is NFR-5. What a successful or unsuccessful sign-in does to
+a session the request already carries is REQ-005.AC5–AC7, and what a signed-in user sees on opening
+Sign in is REQ-009.AC5 (owner decision Q3, 2026-12-07).
 Fields:
 - Email: required; trimmed; 1–254 chars after trimming; matched after lower-casing (Unicode default
   lower-case). An email of only spaces is empty after trimming. The *normalised email* is the
@@ -54,11 +55,11 @@ A *failed sign-in* is a submission that passes field validation (AC8, AC9) but w
 password match no account (unknown email or wrong password); it is answered with **401** (AC5).
 No other response (400, 413, 429, 5xx) is a failed sign-in.
 - AC1 A user (PER-001 to PER-004) who submits a valid email and password on Sign in, with no return
-  target (REQ-005.AC5), lands on the Projects dashboard.
+  target (REQ-009.AC3), lands on the Projects dashboard.
 - AC2 After a successful sign-in, the header shows the user's display name (`users.name`) in
   `data-testid="current-user-name"`.
 - AC3 `POST /api/auth/login` with valid credentials returns **200**
-  `{ "user": { "id", "name", "email", "role" } }` and sets the session cookie (REQ-005.AC7): `id` is
+  `{ "user": { "id", "name", "email", "role" } }` and sets the session cookie (REQ-005.AC4): `id` is
   an integer; `role` is one of "Admin", "Lead", "Tester", "Viewer" (REQ-002); `email` is the stored
   (normalised) email, not the submitted text; the body contains no password hash or session token (NFR-5).
 - AC4 After a failed sign-in, the UI shows "Invalid email or password" as an alert (`role="alert"`)
@@ -221,7 +222,7 @@ Q11 A and Q12 A, 2026-12-08: the cases go in the REQ that ships the request they
   shown as on any page, the URL is unchanged, and the page sends none of its data requests. In this
   REQ: a Lead, Tester or Viewer opening `/admin/users` gets the forbidden page and no
   `GET /api/users` request is sent. A signed-out visitor is redirected to Sign in instead
-  (REQ-005.AC4).
+  (REQ-009.AC1).
 - AC4 The API reads the caller's role from the user's record on every request: after a user's role
   changes (REQ-007, or a direct change of `users.role`), that user's next request is decided by the new
   role, in every session they have, without signing out (owner decision Q6; for an API key,
@@ -305,12 +306,21 @@ which emails have accounts. Rules:
 - AC7 Field validation runs before the lock check (REQ-001 order of checks): a sign-in request for a
   locked email with an empty or over-length field gets the REQ-001 **400** validation response (for
   example an empty password returns **400** `{ "error": "Field :password is required." }`), not 429.
-- Depends on: REQ-001 · Out of scope: admin unlock, per-IP rate limiting.
+- Depends on: REQ-001; built before REQ-005 (owner decision 2026-12-08, build order REQ-004 then
+  REQ-005): AC6's session clause runs on the session check shipped with REQ-002 until REQ-005 replaces
+  it · Out of scope: admin unlock, per-IP rate limiting.
 
-### REQ-005 Sessions and protected pages
-A successful sign-in (REQ-001) starts a session that lasts 8 hours from sign-in; every page except
-Sign in, and every session-authenticated endpoint, needs a valid session. Rules:
-- Lifetime is absolute: activity does not extend it. Expiry is computed from an injectable clock (TP §6.3).
+### REQ-005 Sessions
+A successful sign-in (REQ-001) starts a session that lasts 8 hours from sign-in; every
+session-authenticated endpoint needs a live session. Which pages need a session, the redirect to
+Sign in and the return target are REQ-009, and keeping and restoring a form whose save was rejected
+is REQ-008 (owner decisions 2026-12-08, both split from this REQ). Rules:
+- *Lifetime* is absolute: activity does not extend it. A session's *sign-in time* is the moment it was
+  created. The server reads the time from an injectable clock when it checks the session (TP §6.3). A
+  session is *live* while that time is before sign-in time + 8 h (28,800,000 ms) and *expired* from
+  then on, until it is *ended* (by a later successful sign-in that carried it, AC6, or by sign-out,
+  REQ-006). An ended session is never live again. Expired sessions are kept and never purged in v1
+  (owner decision 2026-12-08), so their token gets "Session expired" (AC2) until the session is ended.
 - *Session-authenticated endpoints*: every `/api/` endpoint except `POST /api/auth/login` and
   `GET /api/health`. `GET /api/health` is public: it answers **200** to a signed-out caller, as to a
   signed-in one (owner decision 2026-12-08, "GET /api/health auth"; REQ-002 unguarded routes). On
@@ -318,66 +328,91 @@ Sign in, and every session-authenticated endpoint, needs a valid session. Rules:
   (REQ-003). On every other endpoint an `Authorization` header is ignored, so a request with an API
   key and no session cookie gets **401** `{ "error": "Not signed in" }` (AC3; REQ-002 intro
   "Authentication", owner decision 2026-12-08).
-  `GET /api/auth/me` returns **200** `{ "user": { "id", "name", "email", "role" } }` for a valid session,
-  with the same value types and values as REQ-001.AC3.
-- *Session at sign-in*: the rules for a sign-in request that already carries a session cookie, and
-  for a signed-in user opening Sign in (AC11–AC14), came from REQ-001 by owner decision Q3, 2026-12-07.
-- *Return target*: the page a signed-out visitor asked for, passed to Sign in as
-  `/signin?returnTo=<path>` (URL-encoded path with its query string). It is *valid* only if it is a
-  relative path starting with a single `/`, does not start with `//` or `/\`, is not under `/api/`, is
-  not the Sign in page, and matches a route of the app. The target page's own rules still apply after
-  sign-in (for example a Viewer returned to an Admin page sees the forbidden page, REQ-002.AC3).
-- *Unsaved work*: the field values of the create or edit form open when a save is rejected because the
-  session expired (for example the Case editor including Steps-template steps, a result in the Test
-  execution panel, Add run including its case selection). It is kept in the browser only, in the
-  `sessionStorage` of that tab, keyed by user id and page path; it is never sent to the server except
-  by the user's own later save. It is deleted when it is restored, when a different user signs in in
-  that tab, or when the tab is closed.
-- AC1 A request made at sign-in + 7:59:59 is authenticated; a request at or after sign-in + 8:00:00 is
-  not, whatever activity happened in between.
-- AC2 When a signed-in user's session has expired, opening or reloading any page redirects to Sign in
-  with the return target set and shows "Your session has expired. Please sign in again."; a
-  session-authenticated API request returns **401** `{ "error": "Session expired" }`.
+  `GET /api/auth/me` returns **200** `{ "user": { "id", "name", "email", "role" } }` for a live session,
+  with the same value types and values as REQ-001.AC3, and the AC2 or AC3 **401** otherwise (AC9).
+  The UI decides at app load whether the user is signed in from this request (REQ-009.AC1, AC9).
+  `POST /api/auth/logout` (REQ-006) is session-authenticated too: with an expired session it gets the
+  AC2 **401** "Session expired" and the session stays expired, not ended (owner decision 2026-12-08,
+  "logout with an expired session"); it is ended only by a later successful sign-in that carries it
+  (AC6). Proof: the logout clauses here and in AC8 are proven by REQ-006's cases (refs REQ-005.AC2,
+  AC3, AC8), because REQ-006 ships the route (as REQ-002 owner decisions Q11 A, Q12 A: cases go in the
+  REQ that ships the request): an expired session gets the AC2 **401** and is still expired afterwards;
+  no cookie, an unknown cookie or an ended session's cookie gets the AC3 **401**;
+  `Content-Length: 1048577` gets the 401 with `Connection: close` (AC8 (b)).
+- *Carried session*: the session a request carries is the one whose token is the value of the request's
+  `tcm_session` cookie. When the `Cookie` header holds more than one `tcm_session`, the first one wins:
+  only the first is read, for authentication (AC1–AC3, AC9) and as the carried session at sign-in
+  (AC5–AC7); the others are ignored, never ended and never authenticate the request (owner decision
+  2026-12-08, "two tcm_session cookies"). Accepted v1 risk: while a planted `tcm_session` (for example
+  one set for a parent domain, or by another local app on `localhost`) is sent first, the user cannot
+  stay signed in (sign-in succeeds, the next request gets "Not signed in"), or acts as the planted live
+  session until their next sign-in ends it (AC6).
+- *HTTPS*: Express `trust proxy` is off in v1 (the Express default; v1 runs with no reverse proxy,
+  bindings §9), so `req.secure` is true exactly when TLS terminates at the app itself; an
+  `X-Forwarded-Proto` header does not make a request HTTPS (AC4).
+- *Refused request body*: NFR-6 (owner decision 2026-12-08); for a 401 it is AC8.
+- *Session at sign-in*: the rules for a sign-in request that already carries a session cookie
+  (AC5–AC7) came from REQ-001 by owner decision Q3, 2026-12-07. Ending the carried session and
+  creating the new one run in one database transaction: if either step fails, neither takes effect
+  and the response is not 200 (AC7).
+- AC1 A request whose session check reads the injected clock before sign-in time + 8 h (28,800,000 ms)
+  is authenticated; one at or after it is not, whatever activity happened in between (for example
+  sign-in time + 28,799,999 ms is authenticated, + 28,800,000 ms is not).
+- AC2 When a session has expired and has not been ended, a session-authenticated API request with its
+  cookie returns **401** `{ "error": "Session expired" }` and no data, and changes nothing (no stored
+  data is created, changed or deleted; the route's handler does not run). (What the UI does with this
+  401 is REQ-009.AC2.)
 - AC3 A session-authenticated API request with no session cookie, or with a cookie that matches no
-  live session (unknown, or ended by sign-out, REQ-006), returns **401** `{ "error": "Not signed in" }`
-  and no data.
-- AC4 A signed-out visitor (PER-005) who opens any page other than Sign in by URL is redirected to Sign
-  in with that page as the return target; no protected content (project names, user name) is rendered.
-- AC5 After signing in (REQ-001) with a valid return target, the user lands on that page, including
-  its query string.
-- AC6 After signing in with a return target that is not valid (for example `https://evil.example`,
-  `//evil.example`, `/\evil.example`, `javascript:alert(1)`, `/api/v2/get_projects`, or an unknown
-  route), the user lands on the Projects dashboard (`/projects`, REQ-001 intro).
-- AC7 The session cookie is `HttpOnly`, `SameSite=Lax` and `Path=/`, and is `Secure` when the app is
-  served over HTTPS.
-- AC8 When a save is rejected with **401** `{ "error": "Session expired" }` (AC2), the UI keeps the
-  unsaved work in the tab's `sessionStorage` and redirects to Sign in with that page as the return
-  target; nothing from the rejected save is stored on the server.
-- AC9 When the same user signs in again in that tab and returns to the page, the form shows the kept
-  values with the notice "Unsaved changes restored. Save to keep them." (`role="status"`); they are not
-  saved until the user saves.
-- AC10 When a different user signs in in that tab, the kept unsaved work is deleted and not shown.
-- AC11 A session token that a successful sign-in request (REQ-001) carried and that matched no live
-  session (for example one planted by an attacker before sign-in) is still not signed in afterwards:
-  a later request with it returns **401** `{ "error": "Not signed in" }` (AC3).
-- AC12 If a sign-in request carries the cookie of a live session (the same or another user, for
-  example from a second tab), a successful sign-in ends that session: a later request with the old
-  token returns **401** `{ "error": "Not signed in" }` (AC3).
-- AC13 If a sign-in request carries the cookie of a live session and gets any response other than
-  **200** (for example 400, 401, 413 or 429, REQ-001, REQ-004.AC4), that session is unchanged: a later
-  request with its token is authenticated.
-- AC14 A signed-in user (PER-001 to PER-004, valid session) who opens the Sign in page by URL, with or
-  without a return target, is redirected to the Projects dashboard (`/projects`, REQ-001 intro) and no Sign in form is shown (owner
-  decision 2026-12-07; to switch accounts the user signs out first, REQ-006).
-- Depends on: REQ-001; REQ-004 for AC13's 429 case · Out of scope: idle timeout, "remember me", listing or ending other sessions,
-  restoring unsaved work after the tab is closed or in another tab or browser.
+  session, or matches an ended session (signed out, REQ-006, or ended by AC6), returns **401**
+  `{ "error": "Not signed in" }` and no data, and changes nothing (no stored data is created, changed
+  or deleted; the route's handler does not run).
+- AC4 The session cookie is named `tcm_session`; it is `HttpOnly`, `SameSite=Lax` and `Path=/`; it has
+  no `Expires` or `Max-Age` attribute (a browser-session cookie: the server alone enforces the 8 hours,
+  and a browser that drops the cookie on close ends the session early, owner decision 2026-12-08); it
+  is `Secure` when the sign-in request reached the app over HTTPS (Express `req.secure`, intro
+  "HTTPS") and not `Secure` over plain HTTP, including a plain-HTTP request with
+  `X-Forwarded-Proto: https`.
+- AC5 A session token that a successful sign-in request (REQ-001) carried and that matched no session
+  at all (an unknown token, for example one planted by an attacker before sign-in) is still not signed
+  in afterwards: a later request with it returns **401** `{ "error": "Not signed in" }` (AC3).
+- AC6 If a sign-in request carries the cookie of a session that has not been ended (live or expired;
+  the same or another user, for example from a second tab), a successful sign-in ends that session: a
+  later request with the old token returns **401** `{ "error": "Not signed in" }` (AC3).
+- AC7 If a sign-in request carries the cookie of a session that has not been ended and gets any
+  response other than **200** (for example 400, 401, 413 or 429, REQ-001, REQ-004.AC4, or a 5xx,
+  including a failed sign-in transaction), that session is unchanged: a later request with its token
+  is authenticated while the session is live, and gets "Session expired" (AC2) once it has expired.
+- AC8 A session-authenticated request answered with **401** (AC2, AC3), `GET /api/auth/me` and
+  `POST /api/auth/logout` included, follows NFR-6 (owner decision 2026-12-08), with the body size
+  classes defined there: (a) `Content-Length: 1048576` (or less) with the body sent in full gets the
+  401 with the connection kept open, so a second request on the same connection is answered;
+  (b) `Content-Length: 1048577` (or more) gets the 401 with `Connection: close` without the server
+  waiting for any body byte, and the server then closes the connection; (c) a chunked body gets the
+  401 with `Connection: close` once more than 1,048,576 bytes of decoded body (chunk data only) have
+  been received, and the server then closes the connection, while a chunked body that ends at
+  1,048,576 bytes or fewer is answered as in (a).
+- AC9 `GET /api/auth/me` with the cookie of a live session returns **200**
+  `{ "user": { "id", "name", "email", "role" } }` for that session's user, with the value types and
+  values of REQ-001.AC3 (`id` an integer, `role` one of "Admin", "Lead", "Tester", "Viewer", `email`
+  the stored email) and no password hash or session token (NFR-5); with an expired session it returns
+  the AC2 **401**, and with no cookie, an unknown cookie or an ended session's cookie the AC3 **401**
+  (owner decision 2026-12-08). `name`, `email` and `role` are read from the user's record when the
+  request is checked, not from the session (REQ-002.AC4): after the user's role changes, the next
+  `GET /api/auth/me` with the same cookie returns the new role.
+- Depends on: REQ-001; REQ-004, built first (owner decision 2026-12-08, build order REQ-004 then
+  REQ-005; used by AC7's 429 case) · Out of scope: idle timeout, "remember me", listing or ending
+  other sessions, a warning before expiry, purging expired sessions (owner decision 2026-12-08: no
+  purge in v1), protected pages and the return target (REQ-009), keeping unsaved work (REQ-008),
+  protection against a planted `tcm_session` (the accepted v1 risk in intro "Carried session"; the
+  hardening step for the first HTTPS deployment on a real host is the `__Host-` cookie prefix,
+  `__Host-tcm_session`, which reopens the cookie name of AC4; owner decision 2026-12-08).
 
 ### REQ-006 Sign out
 A signed-in user ends their current session from the header. Sign-out ends this session only; the
 user's other sessions (other browsers or devices) stay signed in.
 - AC1 Selecting "Sign out" (`data-testid="sign-out"`) in the header invalidates this session on the
   server: a later request carrying the old session cookie returns **401** `{ "error": "Not signed in" }`
-  (API, REQ-005.AC3) or redirects to Sign in (pages, REQ-005.AC4).
+  (API, REQ-005.AC3) or redirects to Sign in (pages, REQ-009.AC1).
 - AC2 After signing out, the user lands on the Sign in page.
 - AC3 Signing out in one browser leaves the same user's session in another browser signed in: its
   next request is authenticated.
@@ -385,7 +420,7 @@ user's other sessions (other browsers or devices) stay signed in.
   renders no protected content (project names, user name), including from the back/forward cache.
 - AC5 `POST /api/auth/logout` with a valid session returns **204** with no body and a `Set-Cookie`
   header that clears the session cookie.
-- Depends on: REQ-001, REQ-005.
+- Depends on: REQ-001, REQ-005, REQ-009 (page redirect, used by AC1 and AC4).
 
 ### REQ-007 User management
 An Admin (PER-001) adds users and changes their roles on the Users page (`/admin/users`,
@@ -472,6 +507,106 @@ characters".
 - Depends on: REQ-001, REQ-002, REQ-005 · Out of scope: deleting or deactivating a user, editing a
   user's name or email, changing or resetting a password, admin unlock of a locked email (REQ-004),
   a history of role changes.
+
+### REQ-008 Restore unsaved work after re-sign-in
+A user (PER-001 to PER-004) whose save is rejected because their session ended does not lose the form
+they were filling in: the UI keeps it in the tab and restores it after they sign in again (owner
+decisions Q2, 2026-12-07, and 2026-12-08: split from REQ-005, built after the first create or edit
+form exists; any 401 on a save keeps the work). Rules:
+- *Unsaved work*: the field values of the create or edit form open when a save returns **401**,
+  either `{ "error": "Session expired" }` (REQ-005.AC2) or `{ "error": "Not signed in" }`
+  (REQ-005.AC3; for example after a sign-out or a sign-in in another tab). Forms: Add user and the row
+  role select (REQ-007), the Case editor including Steps-template steps (REQ-012), Add run including
+  its case selection (REQ-021), a result in the Test execution panel (REQ-022), and every other create
+  or edit form of the app.
+- It is kept in the browser only, in the `sessionStorage` of that tab, keyed by user id and page path
+  (pathname + search); it is never sent to the server except by the user's own later save. It is
+  deleted when it is restored, when a different user signs in in that tab (AC3), or when the tab is
+  closed. It is not restored in another tab or browser.
+- AC1 When a save returns **401** (either body above), the UI keeps the unsaved work in the tab's
+  `sessionStorage` and redirects to Sign in with that page as the return target (REQ-009.AC7, with
+  `&reason=expired` for "Session expired", REQ-009.AC2); nothing from the rejected save is stored on
+  the server.
+- AC2 When the same user signs in again in that tab and next opens that page in that tab, by the
+  return target or by navigation, the form shows the kept values with the notice "Unsaved changes
+  restored. Save to keep them." (`role="status"`, `data-testid="unsaved-restored"`); they are not
+  saved until the user saves.
+- AC3 When a different user signs in in that tab, the kept unsaved work is deleted and not shown.
+- Depends on: REQ-005; REQ-009 (redirect with the return target); the first REQ that ships a create or edit form (REQ-007 Add user, or REQ-012
+  Case editor if it is built first; owner decision 2026-12-08) · Out of scope: restoring unsaved work
+  after the tab is closed or in another tab or browser, saving it automatically, keeping work when a
+  save gets any status other than 401 (a 403 keeps the form values on the page, REQ-002 intro "UI
+  response to a 403 on a save").
+
+### REQ-009 Protected pages and return target
+A visitor without a live session (REQ-005) who opens any page other than Sign in is sent to Sign in,
+and after signing in lands on the page they asked for, never on another site; a signed-in user's open
+tabs follow a sign-in, a sign-out or an expired session (owner decision 2026-12-08: split from
+REQ-005, which keeps the server's session rules). Rules:
+- *Page routes*: a path the client router (`apps/web/src/routes.tsx`) renders as a page: today
+  `/signin`, `/projects` and `/admin/users`; each feature REQ adds its own. A route with a parameter
+  matches by its pattern (`/projects/abc` matches `/projects/:id`; whether that ID exists is the
+  page's own rule). `/` redirects to `/projects` before any other rule applies. There is no not-found
+  page: a signed-in user who opens a path that matches no page route is redirected to `/projects`; a
+  visitor without a live session is redirected to Sign in as from any page (AC1), and that return
+  target is not valid (AC4).
+- *Sign in URL*: every redirect to Sign in except AC8's goes to `/signin?returnTo=<T>`, where `<T>` is
+  the `encodeURIComponent` of the page's pathname + search + hash (for example
+  `/signin?returnTo=%2Fadmin%2Fusers`); when the cause was a 401 "Session expired" (REQ-005.AC2) the
+  URL ends with `&reason=expired` (AC2). AC8 (another tab signed out) goes to `/signin` with no return
+  target. Sign in shows the expired notice exactly when its URL has `reason=expired`, also after a
+  reload; any other `reason` value is ignored. An unsuccessful sign-in leaves the Sign in URL unchanged
+  (AC6).
+- *Return target*: the `returnTo` value as read by `URLSearchParams` (decoded once). It is *valid*
+  only if all of these hold: (a) it starts with `/`; (b) it contains no ASCII control character
+  (U+0000–U+001F, U+007F) and no backslash `\`; (c) `new URL(value, location.origin)` has the app's
+  origin; (d) that URL's pathname is not `/api` or under `/api/`, is not `/signin`, and matches a page
+  route. After sign-in the UI navigates to that URL's pathname + search + hash. The validator is a
+  pure function in `packages/core`. The target page's own rules still apply after sign-in (for
+  example a Viewer returned to an Admin page sees the forbidden page, REQ-002.AC3).
+- AC1 A visitor without a live session (PER-005, or PER-001 to PER-004 whose session expired or was
+  ended, REQ-005) who opens or reloads by URL any page other than Sign in is redirected to the Sign in
+  URL with that page as the return target (for example `/admin/users` →
+  `/signin?returnTo=%2Fadmin%2Fusers`); no protected content (project names, user name) is rendered.
+- AC2 When a page load (AC1) or a UI request (AC7) gets **401** `{ "error": "Session expired" }`
+  (REQ-005.AC2), the UI goes to the Sign in URL with `&reason=expired`, and Sign in shows "Your
+  session has expired. Please sign in again." (`data-testid="signin-expired"`, `role="status"`).
+- AC3 After signing in (REQ-001) with a valid return target, the user lands on that page, including
+  its query string and hash (for example `returnTo=%2Fprojects%3Fx%3D1%23top` lands on
+  `/projects?x=1#top`).
+- AC4 After signing in with a return target that is not valid, the user lands on the Projects
+  dashboard (`/projects`, REQ-001 intro). Examples, as decoded once: `https://evil.example`,
+  `//evil.example` (also when sent as `%2F%2Fevil.example`), `/\evil.example`, `/<TAB>/evil.example`
+  (sent as `%2F%09%2Fevil.example`), ` //evil.example` (leading space), `/%5Cevil.example` (sent as
+  `%2F%255Cevil.example`), `javascript:alert(1)`, `/api/v2/get_projects`, `/signin`, `/nope` (no page
+  route), and an empty value.
+- AC5 A signed-in user (PER-001 to PER-004, live session) who opens the Sign in page by URL, with or
+  without a return target, is redirected to the Projects dashboard (`/projects`, REQ-001 intro) and no
+  Sign in form is shown (owner decision 2026-12-07; to switch accounts the user signs out first,
+  REQ-006).
+- AC6 After an unsuccessful sign-in on a Sign in URL with a return target (a failed sign-in,
+  REQ-001.AC4; a validation error, REQ-001.AC8, AC9, AC18; a locked response, REQ-004.AC4; or the
+  REQ-001.AC16 error), the URL keeps its `returnTo` and `reason` unchanged, and the next successful
+  sign-in follows AC3 or AC4 (owner decision 2026-12-08).
+- AC7 After a page is shown, when a session-authenticated request the UI sends (a page's data
+  request, including one made by in-app navigation without a reload, or a save) returns **401**, the
+  UI navigates to the Sign in URL with the current page as the return target (with `&reason=expired`
+  for "Session expired", AC2) and renders none of that page's protected content. A save rejected this
+  way keeps its unsaved work (REQ-008.AC1).
+- AC8 When a sign-in or a sign-out completes in one tab, every other open tab of the app in the same
+  browser profile sends `GET /api/auth/me` again (owner decision 2026-12-08): if it returns a user
+  whose `id` differs from the user the tab shows, the tab navigates to `/projects` and shows that
+  user's name (REQ-001.AC2) and role-based controls (REQ-002.AC1); if it returns **401**, the tab
+  navigates to `/signin` with no return target; if the `id` is unchanged, the tab stays on its page.
+- AC9 When `GET /api/auth/me` (at app load, on Retry, or for AC8) returns any status other than
+  **200** or **401**, or no response within 15 seconds, the page shows "Something went wrong. Try
+  again." as an alert (`role="alert"`, `data-testid="app-load-error"`) with a button "Retry"
+  (`app-load-retry`), renders no protected content and does not redirect to Sign in (owner decision
+  2026-12-08). Retry sends `GET /api/auth/me` again and its result is treated as at app load: **200**
+  shows the page, **401** follows AC1.
+- Depends on: REQ-005 (sessions, `GET /api/auth/me`, the 401 bodies); REQ-001 (Sign in page);
+  REQ-002 (forbidden page, role-based controls; done); REQ-004 (AC6's locked response; built before
+  REQ-005) · Out of scope: a not-found page, a warning before expiry, keeping unsaved work (REQ-008).
 
 ## Epic B — Projects & repository
 
@@ -642,3 +777,22 @@ Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{pr
     run on any match. Check (d) is an NFR-5 obligation on the E2E pipeline; the E2E framework
     requirements must gain a matching acceptance criterion (proposed REQ-113.AC6), and until it exists
     the test cases for check (d) are `planned`.
+- NFR-6 Request body cap on refused requests (owner decision 2026-12-08, REQ-005 ticket "403 half of
+  the 1 MB cap"; REQ-002, REQ-005): when the server refuses a request with **401** (authentication,
+  REQ-005.AC2, AC3; REQ-003.AC2) or **403** (role, REQ-002.AC2), it stops reading the request body
+  once more than 1 MB (1,048,576 bytes) of it has arrived, and answers. A request's body size is its
+  declared `Content-Length`, or, for a chunked body (`Transfer-Encoding: chunked`), the decoded body
+  bytes received so far (chunk data only, not chunk-size lines or CRLFs).
+  - (a) `Content-Length` at most 1,048,576: the server reads the body in full and answers 401 or 403
+    with the connection kept open (a second request on the same connection is answered).
+  - (b) `Content-Length` over 1,048,576: the server answers 401 or 403 with the header
+    `Connection: close` without waiting for any body byte, and then closes the connection.
+  - (c) Chunked: once more than 1,048,576 bytes of decoded body (chunk data only, not chunk-size lines
+    or CRLFs) have been received, the server answers 401 or 403 with `Connection: close` and then
+    closes the connection; a chunked body that ends at 1,048,576 bytes or fewer is answered as in (a).
+  - Proof: the session 401 by REQ-005.AC8; the API-key 401 by REQ-003's cases (REQ-003.AC2); the 403
+    by one L3 case in REQ-005's cases file (refs NFR-6): a Viewer's `GET /api/users` with
+    `Content-Length: 1048577` gets the REQ-002.AC2 **403** with `Connection: close`, because REQ-005's
+    build changes the refusal that the 401 and the 403 share (owner decision 2026-12-08, "who proves
+    the 403 half of NFR-6"). The 403 half applies to REQ-002's guard ("Order of checks": the role is
+    checked before the body is read) without reopening REQ-002 (status done).

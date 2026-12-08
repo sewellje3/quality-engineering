@@ -1,0 +1,320 @@
+{
+  "feature": "REQ-005 session at sign-in: carried session x sign-in outcome decides what happens to the carried token (AC5-AC7); decision table, full product",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "ce385b4943af443e",
+  "strength": "full",
+  "parameters": [
+    "carried",
+    "outcome"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "carried": "live_same_user",
+        "outcome": "ok_200"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "carried": "live_same_user",
+        "outcome": "bad_request_400"
+      },
+      "expect": [
+        "expect_old_token_authenticated"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "carried": "live_same_user",
+        "outcome": "bad_credentials_401"
+      },
+      "expect": [
+        "expect_old_token_authenticated"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "carried": "live_same_user",
+        "outcome": "too_large_413"
+      },
+      "expect": [
+        "expect_old_token_authenticated"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "carried": "live_same_user",
+        "outcome": "locked_429"
+      },
+      "expect": [
+        "expect_old_token_authenticated"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "carried": "live_same_user",
+        "outcome": "fault_5xx"
+      },
+      "expect": [
+        "expect_old_token_authenticated"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "carried": "live_other_user",
+        "outcome": "ok_200"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "carried": "live_other_user",
+        "outcome": "bad_request_400"
+      },
+      "expect": [
+        "expect_old_token_authenticated"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "carried": "live_other_user",
+        "outcome": "bad_credentials_401"
+      },
+      "expect": [
+        "expect_old_token_authenticated"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "carried": "live_other_user",
+        "outcome": "too_large_413"
+      },
+      "expect": [
+        "expect_old_token_authenticated"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "carried": "live_other_user",
+        "outcome": "locked_429"
+      },
+      "expect": [
+        "expect_old_token_authenticated"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "carried": "live_other_user",
+        "outcome": "fault_5xx"
+      },
+      "expect": [
+        "expect_old_token_authenticated"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "carried": "expired",
+        "outcome": "ok_200"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "carried": "expired",
+        "outcome": "bad_request_400"
+      },
+      "expect": [
+        "expect_old_token_session_expired"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "carried": "expired",
+        "outcome": "bad_credentials_401"
+      },
+      "expect": [
+        "expect_old_token_session_expired"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "carried": "expired",
+        "outcome": "too_large_413"
+      },
+      "expect": [
+        "expect_old_token_session_expired"
+      ]
+    },
+    {
+      "id": 17,
+      "values": {
+        "carried": "expired",
+        "outcome": "locked_429"
+      },
+      "expect": [
+        "expect_old_token_session_expired"
+      ]
+    },
+    {
+      "id": 18,
+      "values": {
+        "carried": "expired",
+        "outcome": "fault_5xx"
+      },
+      "expect": [
+        "expect_old_token_session_expired"
+      ]
+    },
+    {
+      "id": 19,
+      "values": {
+        "carried": "ended",
+        "outcome": "ok_200"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 20,
+      "values": {
+        "carried": "ended",
+        "outcome": "bad_request_400"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 21,
+      "values": {
+        "carried": "ended",
+        "outcome": "bad_credentials_401"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 22,
+      "values": {
+        "carried": "ended",
+        "outcome": "too_large_413"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 23,
+      "values": {
+        "carried": "ended",
+        "outcome": "locked_429"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 24,
+      "values": {
+        "carried": "ended",
+        "outcome": "fault_5xx"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 25,
+      "values": {
+        "carried": "unknown_token",
+        "outcome": "ok_200"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 26,
+      "values": {
+        "carried": "unknown_token",
+        "outcome": "bad_request_400"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 27,
+      "values": {
+        "carried": "unknown_token",
+        "outcome": "bad_credentials_401"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 28,
+      "values": {
+        "carried": "unknown_token",
+        "outcome": "too_large_413"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 29,
+      "values": {
+        "carried": "unknown_token",
+        "outcome": "locked_429"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    },
+    {
+      "id": 30,
+      "values": {
+        "carried": "unknown_token",
+        "outcome": "fault_5xx"
+      },
+      "expect": [
+        "expect_old_token_not_signed_in"
+      ]
+    }
+  ],
+  "coverage": {
+    "exhaustive": 30,
+    "valid_rows": 30,
+    "excluded_by_constraints": 0
+  },
+  "warnings": [
+    "Only 2 parameters: TP §4.2 applies pairwise to 3 or more; consider equivalence classes or a decision table."
+  ]
+}
