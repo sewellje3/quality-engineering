@@ -1,7 +1,7 @@
 ---
 req: REQ-002
 title: Roles and permissions
-status: in-test
+status: done
 round: 3
 issue: 3
 signoff_by: Jeff Sewell
