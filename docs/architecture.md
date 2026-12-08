@@ -238,7 +238,7 @@ created_by)`, `statuses` (1 Passed, 2 Blocked, 3 Untested, 4 Retest, 5 Failed).
 **Pages:** Sign in · Projects dashboard · Project overview (runs, milestones, progress) · Test
 cases (section tree + list + filters) · Case editor (Text/Steps) · Case view + history ·
 Milestones · Add run (case picker) · Run view (status chart, tests list) · Test execution panel
-(per-step status, Pass & Next) · Admin: users & API keys.
+(per-step status, Pass & Next) · Users (Admin) · My API key (every role).
 
 **API:** TestRail-compatible subset per REQ-030 plus `import_junit` (REQ-031).
 

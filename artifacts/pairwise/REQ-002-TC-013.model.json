@@ -1,0 +1,56 @@
+{
+  "feature": "REQ-002 guard on GET /api/users: role x credential x body (the role decides, before the body is read and whatever Authorization header rides along)",
+  "refs": [
+    "REQ-002",
+    "REQ-002.AC2"
+  ],
+  "strength": 3,
+  "parameters": {
+    "role": [
+      "Admin",
+      "Lead",
+      "Tester",
+      "Viewer"
+    ],
+    "credential": [
+      "session",
+      "session_plus_basic_header"
+    ],
+    "body": [
+      "none",
+      "invalid_json",
+      "over_1mb"
+    ]
+  },
+  "constraints": [
+    {
+      "if": {
+        "role": "Admin",
+        "body": [
+          "invalid_json",
+          "over_1mb"
+        ]
+      },
+      "then": "exclude",
+      "why": "REQ-002 does not say whether a body-less route parses a body for a caller that has the action; the 413/400 order for an Admin is set by the REQ-007 intro order of checks, proved on POST /api/users."
+    },
+    {
+      "if": {
+        "role": "Admin"
+      },
+      "then": "expect_ok_200",
+      "why": "can('Admin', 'manage_projects_users') is true (catalogue); the session decides, the Authorization header is ignored outside /api/v2 (intro 'Authentication')."
+    },
+    {
+      "if": {
+        "role": [
+          "Lead",
+          "Tester",
+          "Viewer"
+        ]
+      },
+      "then": "expect_forbidden_403",
+      "why": "can(role, 'manage_projects_users') is false; the role is checked before the body is read (intro 'Order of checks'), so body and header do not change the 403 (AC2)."
+    }
+  ]
+}

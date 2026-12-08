@@ -1,0 +1,36 @@
+{
+  "req": "REQ-006",
+  "generated": "2026-12-08",
+  "cases": [
+    {
+      "key": "REQ-006-TC-001",
+      "title": "A Viewer's signed-out session gets 401 Not signed in on GET /api/users, not 403",
+      "section": "Access/Sign out",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC1"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "A guard that resolves the user from a token whose session has ended shows up only with sign-out, session store and guard wired together.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in, then signed out with POST /api/auth/logout (REQ-006.AC5)",
+          "the old session cookie kept by the test",
+          "GET /api/users guarded with manage_projects_users (REQ-002; REQ-006 must list REQ-002 in \"Depends on\")"
+        ],
+        "when": "GET /api/users with the old session cookie",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Not signed in\" }, not 403"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

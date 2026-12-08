@@ -1,0 +1,863 @@
+{
+  "req": "REQ-002",
+  "generated": "2026-12-08",
+  "cases": [
+    {
+      "key": "REQ-002-TC-001",
+      "title": "can(role, action) returns the catalogue value for every one of the 24 role × action cells",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC7"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "can() is a pure function in packages/core; one call per cell shows the result with no database, network or UI.",
+      "scenario": {
+        "given": [
+          "rows for every role PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer (PER-004 is the focus: most ✖ cells)",
+          "the 6 action IDs view, manage_projects_users, manage_milestones_runs, edit_cases_sections, record_results, own_api_key"
+        ],
+        "when": "can(role, action) is called for each of the 24 cells",
+        "then": [
+          "it returns exactly true (not a truthy value) for the 17 ✔ cells and exactly false for the 7 ✖ cells",
+          "the ✖ cells are: manage_projects_users for Lead, Tester, Viewer; manage_milestones_runs for Tester, Viewer; edit_cases_sections for Viewer; record_results for Viewer"
+        ]
+      },
+      "automation": "packages/core/src/permissions.test.ts::REQ-002-TC-001 can(role, action) returns the catalogue value: can(%s, %s) is %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-002",
+      "title": "can() returns false for a role that is not in the catalogue, even for view",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC7"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Unknown-role handling is inside the pure can(); a unit call shows it.",
+      "scenario": {
+        "given": [
+          "the action 'view' (true for every catalogue role, so a wrong true is visible)"
+        ],
+        "when": "can(role, 'view') is called for each role row (rows: 'admin' (wrong case), 'ADMIN', '', ' Admin', null, undefined, 'Owner', '__proto__', 'constructor', 'toString')",
+        "then": [
+          "every row returns exactly false, and none throws"
+        ]
+      },
+      "automation": "packages/core/src/permissions.test.ts::REQ-002-TC-002 can() returns false for a role that is not in the catalogue, even for view: %j",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-003",
+      "title": "can() returns false for an action ID that is not in the catalogue, even for Admin",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC7"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Unknown-action handling is inside the pure can(); a unit call shows it.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin (true for every catalogue action, so a wrong true is visible)"
+        ],
+        "when": "can('Admin', action) is called for each action row (rows: 'delete_run', 'delete_milestone', 'manage_users', 'VIEW', '', null, undefined, '__proto__', 'constructor', 'hasOwnProperty')",
+        "then": [
+          "every row returns exactly false, and none throws"
+        ]
+      },
+      "automation": "packages/core/src/permissions.test.ts::REQ-002-TC-003 can() returns false for an action ID that is not in the catalogue, even for Admin: %j",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-004",
+      "title": "The guard for an action the caller's role lacks answers 403 with the generic body and never calls the route handler",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The guard middleware decides from an authenticated user and can() alone; called with a stub request and response it shows that the handler never runs, which a GET at L3 cannot show.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer as the authenticated user on the request",
+          "the guard built for manage_projects_users in front of a spy handler"
+        ],
+        "when": "the guarded route is invoked",
+        "then": [
+          "the response is 403 with exactly { \"error\": \"You are not allowed to perform this action.\" }",
+          "the spy handler was called 0 times",
+          "next() was not called with the request"
+        ]
+      },
+      "automation": "apps/api/src/auth/guard.test.ts::REQ-002-TC-004 the guard for an action the caller's role lacks answers 403 with the generic body and never calls the route handler",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-005",
+      "title": "Header shows the \"Users\" link for an Admin once GET /api/auth/me has returned on app load",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Rendering the header from a role is component logic; a React test with a mocked GET /api/auth/me shows it without the API.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin with a session; the app is loaded fresh (no sign-in in this render, so the role can only come from /me)",
+          "GET /api/auth/me mocked to 200 with role \"Admin\""
+        ],
+        "when": "the app shell renders and GET /api/auth/me resolves",
+        "then": [
+          "one element data-testid=\"nav-admin-users\" is in the DOM, with text \"Users\" and href /admin/users"
+        ]
+      },
+      "automation": "apps/web/src/Layout.test.tsx::REQ-002-TC-005 the header shows the \"Users\" link for an Admin once GET /api/auth/me has returned on app load",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-006",
+      "title": "Header renders no \"Users\" link for Lead, Tester and Viewer (absent from the DOM, not hidden or disabled)",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Whether the control is rendered is component logic driven by can(); a React test with a mocked /me shows it.",
+      "scenario": {
+        "given": [
+          "one row per role: PER-002 Lead, PER-003 Tester, PER-004 Viewer, each with a session",
+          "GET /api/auth/me mocked to 200 with that role"
+        ],
+        "when": "the app shell renders and GET /api/auth/me resolves",
+        "then": [
+          "queryByTestId('nav-admin-users') is null for every row",
+          "no link with the accessible name \"Users\" and no element with href /admin/users is in the DOM"
+        ]
+      },
+      "automation": "apps/web/src/Layout.test.tsx::REQ-002-TC-006 the header renders no \"Users\" link for %s (absent from the DOM, not hidden or disabled)",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-007",
+      "title": "Header renders no \"Users\" link while GET /api/auth/me is still pending, even for a user who is an Admin",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC1"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The pending state exists only inside the component; a mocked /me that has not resolved shows it deterministically.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin with a session",
+          "GET /api/auth/me mocked to a promise that has not resolved"
+        ],
+        "when": "the app shell renders",
+        "then": [
+          "queryByTestId('nav-admin-users') is null",
+          "no element with href /admin/users is in the DOM"
+        ]
+      },
+      "automation": "apps/web/src/Layout.test.tsx::REQ-002-TC-007 the header renders no \"Users\" link while GET /api/auth/me is still pending, even for an Admin",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-008",
+      "title": "Lead, Tester and Viewer who open /admin/users get the forbidden page in place of the Users page",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The page decides from the role before any request (intro 'Restricted pages'), so a route component test with a mocked /me covers it; the step is the one agent-run Chrome check before automation (bindings §1), not an L4 case.",
+      "scenario": {
+        "given": [
+          "one row per role: PER-002 Lead, PER-003 Tester, PER-004 Viewer, with GET /api/auth/me mocked to that role",
+          "the router at /admin/users"
+        ],
+        "when": "the /admin/users route renders and /me resolves",
+        "then": [
+          "data-testid=\"forbidden\" contains \"You do not have permission to view this page.\"",
+          "data-testid=\"forbidden-home-link\" has text \"Go to Projects dashboard\" and href /projects",
+          "no element data-testid=\"admin-users\" or \"admin-users-row\" is in the DOM",
+          "the header is rendered (data-testid=\"current-user-name\" shows the user's name)",
+          "the router location is still /admin/users"
+        ]
+      },
+      "steps": [
+        {
+          "action": "As the signed-in Viewer, open /admin/users by URL",
+          "expected": "The URL stays /admin/users and the page shows \"You do not have permission to view this page.\" with the link \"Go to Projects dashboard\"; no Users table and no header link \"Users\" are shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/admin/users"
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/admin/users"
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "forbidden"
+              },
+              "value": "You do not have permission to view this page."
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "forbidden-home-link"
+              },
+              "value": "Go to Projects dashboard"
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "admin-users"
+              }
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "nav-admin-users"
+              }
+            }
+          ]
+        }
+      ],
+      "automation": "apps/web/src/admin/UsersPage.test.tsx::REQ-002-TC-008 %s who opens /admin/users gets the forbidden page in place of the Users page",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-009",
+      "title": "The Users page sends no GET /api/users for a role without manage_projects_users, also when /me resolves after the page mounts",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC3"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Which requests the page sends is component behaviour; a fetch spy in a React test counts them exactly.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer",
+          "a fetch spy; GET /api/auth/me answers role \"Viewer\" (rows: already resolved when the route mounts; resolved after the route mounts)",
+          "the router at /admin/users"
+        ],
+        "when": "the /admin/users route renders and every pending request settles",
+        "then": [
+          "the fetch spy recorded 0 requests to /api/users",
+          "data-testid=\"forbidden\" is shown (the page decided from the role, not from a 403)"
+        ]
+      },
+      "automation": "apps/web/src/admin/UsersPage.test.tsx::REQ-002-TC-009 the Users page sends no GET /api/users for a Viewer, /me %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-010",
+      "title": "A 403 on the Users page's data request shows the forbidden page, not an empty table or the save alert",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC5"
+      ],
+      "technique": [
+        "Single",
+        "Error guessing"
+      ],
+      "why_layer": "Mapping a 403 data response to the forbidden page is component logic; a React test with a stale Admin role and a mocked 403 shows it. The agent-run stale-Admin browser check belongs to REQ-007 (review-cases-1 F2).",
+      "scenario": {
+        "given": [
+          "PER-001 Admin whose role in the app context is still \"Admin\" (stale; the server now says Lead)",
+          "GET /api/users mocked to 403 { \"error\": \"You are not allowed to perform this action.\" }",
+          "the router at /admin/users"
+        ],
+        "when": "the Users page renders and its GET /api/users settles",
+        "then": [
+          "data-testid=\"forbidden\" contains \"You do not have permission to view this page.\"",
+          "no element data-testid=\"admin-users-row\" and no data-testid=\"admin-users\" table is in the DOM",
+          "no error boundary and no data-testid=\"forbidden-alert\" is shown",
+          "the router location is still /admin/users"
+        ]
+      },
+      "automation": "apps/web/src/admin/UsersPage.test.tsx::REQ-002-TC-010 a 403 on GET /api/users shows the forbidden page, not an empty table or the save alert",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-011",
+      "title": "The Users page shows one row per user, in the order the API returns them, with name, email and role",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC9",
+        "REQ-002.AC1"
+      ],
+      "technique": [
+        "Single",
+        "Error guessing"
+      ],
+      "why_layer": "Rendering the rows from the list is component logic; a mocked list whose id order differs from name order shows any re-sorting. The steps are the one agent-run Chrome check that the real page calls the real API (bindings §1).",
+      "scenario": {
+        "given": [
+          "PER-001 Admin (GET /api/auth/me mocked to role \"Admin\")",
+          "GET /api/users mocked to 200 with 4 users in id order: (1, 'Zoe Zed', 'zoe@example.com', 'Viewer'), (2, 'Ada Admin', 'admin@example.com', 'Admin'), (5, 'Mo Lead', 'mo@example.com', 'Lead'), (9, 'Bo Tester', 'bo@example.com', 'Tester')",
+          "the router at /admin/users"
+        ],
+        "when": "the Users page renders and GET /api/users resolves",
+        "then": [
+          "data-testid=\"admin-users\" is shown with exactly 4 data-testid=\"admin-users-row\" elements",
+          "row n shows the name, email and role of the n-th user in the response: 'Zoe Zed', 'Ada Admin', 'Mo Lead', 'Bo Tester'"
+        ]
+      },
+      "steps": [
+        {
+          "action": "As the signed-in Admin (fresh database, the 4 seeded users), open the Projects dashboard (/projects)",
+          "expected": "The header shows the link \"Users\"",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "nav-admin-users"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click \"Users\" in the header",
+          "expected": "The URL is /admin/users and the Users page lists 4 rows, in this order: Ada Admin (admin@example.com, Admin), Lee Lead (Lead), Tess Tester (Tester), Vic Viewer (Viewer)",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "nav-admin-users"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/admin/users"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "admin-users"
+              }
+            },
+            {
+              "op": "count",
+              "target": {
+                "testid": "admin-users-row"
+              },
+              "value": 4
+            }
+          ]
+        }
+      ],
+      "automation": "apps/web/src/admin/UsersPage.test.tsx::REQ-002-TC-011 the Users page shows one row per user, in the order the API returns them, with name, email and role",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-012",
+      "title": "The users list query orders by id ascending, not by name, email or insertion order",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-001",
+      "layer": "L2",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC8"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Order is decided by the repository's query against SQLite; the seeded users are in name order and id order at once, so only a repository test with chosen ids shows a wrong ORDER BY.",
+      "scenario": {
+        "given": [
+          "a fresh SQLite database",
+          "users inserted in this order: id 50 'Abe Able' 'abe@example.com' Viewer, then id 7 'Zed Zulu' 'zed@example.com' Admin, then id 20 'Mia Mid' 'mia@example.com' Lead"
+        ],
+        "when": "the users list repository function is called",
+        "then": [
+          "it returns the ids in the order 7, 20, 50"
+        ]
+      },
+      "automation": "apps/api/src/users.int.test.ts::REQ-002-TC-012 the users list query orders by id ascending, not by name, email or insertion order",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-013",
+      "title": "GET /api/users is decided by the session's role alone, whatever body or Authorization header the request carries (role × credential × body)",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC2"
+      ],
+      "technique": [
+        "Pairwise"
+      ],
+      "why_layer": "The order auth → guard → body parser → handler exists only in the wired Express app (app.ts mounts a global express.json today), so only Supertest on createApp shows that the role decides before the body is read.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-002-TC-013.model.json",
+        "strength": 3,
+        "rows": "artifacts/pairwise/REQ-002-TC-013.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "the row's persona signed in through POST /api/auth/login (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer), app from createApp with in-memory SQLite and the 4 seeded users",
+          "credential row: session = the session cookie only; session_plus_basic_header = the cookie plus an Authorization: Basic header with an arbitrary value (base64 of 'someone@example.com:anything'); the header must not change the outcome (intro 'Authentication': ignored outside /api/v2)",
+          "body row: none; invalid_json = Content-Type application/json and '{\"broken\":'; over_1mb = Content-Type application/json and a valid JSON object of 1,048,577 bytes"
+        ],
+        "when": "GET /api/users with the row's credential and body",
+        "then": [
+          "expect_forbidden_403 rows (Lead, Tester, Viewer): status 403 and body exactly { \"error\": \"You are not allowed to perform this action.\" } with no 'users' key, never 400 or 413",
+          "expect_ok_200 rows (Admin): status 200 with a 'users' array of 4 entries (shape checked in TC-014)"
+        ]
+      },
+      "automation": "apps/api/src/users-api.int.test.ts::REQ-002-TC-013 row %i: %s with %s and body %s gets 200 with the 4 users ; apps/api/src/users-api.int.test.ts::REQ-002-TC-013 row %i: %s with %s and body %s gets the 403 and no user data, never 400 or 413",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-014",
+      "title": "An Admin's GET /api/users returns 200 with exactly id, name, email and role per user and no secrets",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC8"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The response combines session, guard, repository and JSON serialization; only the wired app shows the exact body.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in (session cookie)",
+          "app from createApp with in-memory SQLite and the 4 seeded users"
+        ],
+        "when": "GET /api/users",
+        "then": [
+          "status 200 and body is { \"users\": [...] } with no other top-level key",
+          "4 entries, one per seeded user, ids ascending; each has exactly the keys id, name, email, role",
+          "id is an integer, email is the stored normalised email, role is one of \"Admin\", \"Lead\", \"Tester\", \"Viewer\" and matches users.role",
+          "the raw response text contains no '$argon2id$', no seeded password, and no key named like password, hash, api_key, key or lock"
+        ]
+      },
+      "automation": "apps/api/src/users-api.int.test.ts::REQ-002-TC-014 answers 200 with only a users array, one entry per seeded user in id order ; apps/api/src/users-api.int.test.ts::REQ-002-TC-014 each entry has exactly the keys id, name, email and role ; apps/api/src/users-api.int.test.ts::REQ-002-TC-014 ids are integers, emails the stored normalised emails and roles the catalogue roles ; apps/api/src/users-api.int.test.ts::REQ-002-TC-014 the raw response contains no password hash, seeded password or secret-named key",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-015",
+      "title": "GET /api/users with no live session answers 401 Not signed in, never 403 or 404",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-005",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Authentication runs before the guard only in the wired app; the outcome is the order of two middlewares.",
+      "scenario": {
+        "given": [
+          "PER-005 Signed-out visitor",
+          "app from createApp with in-memory SQLite and the 4 seeded users"
+        ],
+        "when": "GET /api/users with each credential row (rows: no cookie and no header; a session cookie with a random unknown token; no cookie and Authorization: Basic base64(<PER-001 Admin email>:<PER-001 Admin password>))",
+        "then": [
+          "every row: status 401 and body exactly { \"error\": \"Not signed in\" }",
+          "no row's body contains any seeded email"
+        ]
+      },
+      "automation": "apps/api/src/users-api.int.test.ts::REQ-002-TC-015 %s gets 401 Not signed in ; apps/api/src/users-api.int.test.ts::REQ-002-TC-015 %s gets a body with no seeded email",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-016",
+      "title": "A Viewer's expired session gets 401 Session expired on GET /api/users, not the 403 their role would get",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC6"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "A guard that reads the role from the cookie's user before checking session expiry shows up only when the session store, clock and guard are wired together.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in at t0 with an injected clock",
+          "the clock moved to t0 + 8:00:00 (REQ-005.AC1)"
+        ],
+        "when": "GET /api/users with the Viewer's session cookie",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Session expired\" }"
+        ]
+      },
+      "automation": "apps/api/src/users-api.int.test.ts::REQ-002-TC-016 a Viewer's expired session gets 401 Session expired, not the 403 their role would get",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-018",
+      "title": "An unauthenticated request with an over-1-MB or unparseable body gets 401, not 413 or 400",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-005",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC6"
+      ],
+      "technique": [
+        "Decision table",
+        "Error guessing"
+      ],
+      "why_layer": "Authentication (check 1) before body parsing (check 3) is the order of middlewares in the wired app; the global express.json in app.ts today answers first.",
+      "scenario": {
+        "given": [
+          "PER-005 Signed-out visitor (no cookie)",
+          "app from createApp with in-memory SQLite"
+        ],
+        "when": "GET /api/users with Content-Type application/json and each body row (rows: a valid JSON object of 1,048,577 bytes; '{\"broken\":')",
+        "then": [
+          "every row: status 401 and body exactly { \"error\": \"Not signed in\" }"
+        ]
+      },
+      "automation": "apps/api/src/users-api.int.test.ts::REQ-002-TC-018 an unauthenticated request with body %s gets 401, not 413 or 400",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-019",
+      "title": "An unauthenticated request to a path under /api/ that matches no route gets 401, not 404",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-005",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Whether authentication runs before the catch-all 404 handler is wiring in the Express app; this case replaces the unauthenticated expectations at app.int.test.ts ~line 26 and ~31 (ticket Dev notes). POST /api/health is a method not registered for a known path, which counts as a path that matches no route (owner decision 2026-12-08).",
+      "scenario": {
+        "given": [
+          "PER-005 Signed-out visitor (no cookie)",
+          "app from createApp with in-memory SQLite"
+        ],
+        "when": "a request with no body is sent to each unmatched path row (rows: GET /api/nope; GET /api/v2/get_nothing; POST /api/health)",
+        "then": [
+          "every row: status 401 and body exactly { \"error\": \"Not signed in\" }"
+        ]
+      },
+      "automation": "apps/api/src/users-api.int.test.ts::REQ-002-TC-019 an unauthenticated %s %s gets 401 Not signed in, not 404 ; apps/api/src/app.int.test.ts::REQ-002-TC-019 a signed-out malformed JSON body answers 401 in JSON, not 400 or an HTML error page",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-020",
+      "title": "A signed-in Viewer's request to a path under /api/ that matches no route gets 404 Not found, not 403",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC6"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "A default-deny guard that also catches unmatched paths shows up only in the wired app; this is the authenticated rewrite of app.int.test.ts ~line 26 (ticket Dev notes), plus the signed-in side of the method-mismatch decision (2026-12-08).",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in (session cookie)",
+          "app from createApp with in-memory SQLite"
+        ],
+        "when": "a request with no body is sent to each unmatched path row (rows: GET /api/nope; GET /api/v2/get_nothing; POST /api/health, a method not registered for a known path, which counts as matching no route by owner decision 2026-12-08)",
+        "then": [
+          "every row: status 404 and body exactly { \"error\": \"Not found\" }"
+        ]
+      },
+      "automation": "apps/api/src/users-api.int.test.ts::REQ-002-TC-020 a signed-in Viewer's %s %s gets 404 Not found, not 403 ; apps/api/src/app.int.test.ts::REQ-002-TC-020 answer 404 in JSON to a signed-in caller",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-022",
+      "title": "A Viewer promoted to Admin gets 200 on the next GET /api/users with the same session cookie",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Same wiring as TC-023 in the other direction: a cached role would keep the 403.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; a first GET /api/users with the cookie returned 403",
+          "users.role of that user then set to \"Admin\" directly in the database"
+        ],
+        "when": "GET /api/users with the same session cookie",
+        "then": [
+          "status 200 with a 'users' array of 4 entries, in which this user's role is \"Admin\""
+        ]
+      },
+      "automation": "apps/api/src/users-api.int.test.ts::REQ-002-TC-022 a Viewer promoted to Admin gets 200 on the next GET /api/users with the same session cookie",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-023",
+      "title": "A role change applies to every live session of the user: both sessions of an Admin demoted to Lead get 403",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Two sessions of one user exist only through the wired sign-in and session store; a per-session cached role would leave one of them on Admin.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in twice from two clients with no cookie carried (sessions A and B, both live; REQ-005.AC12 does not end either)",
+          "both A and B got 200 on GET /api/users",
+          "users.role then set to \"Lead\" directly in the database"
+        ],
+        "when": "GET /api/users once with session A and once with session B",
+        "then": [
+          "both answer 403 with body exactly { \"error\": \"You are not allowed to perform this action.\" }"
+        ]
+      },
+      "automation": "apps/api/src/users-api.int.test.ts::REQ-002-TC-023 both live sessions of an Admin demoted to Lead get 403",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-024",
+      "title": "Route inventory: every /api/ route of the app other than the 4 unguarded routes declares exactly one catalogue action, and the unguarded routes declare none",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC10"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "AC10 names this an L3 test: it reads the routes actually mounted in createApp, including any mounted outside the registry. Persona is nominal: the test has no actor.",
+      "scenario": {
+        "given": [
+          "the app from createApp with in-memory SQLite (REQ-002 scope)"
+        ],
+        "when": "the inventory lists every route mounted under /api/ (method and path) with its registered action IDs",
+        "then": [
+          "GET /api/users declares exactly manage_projects_users",
+          "GET /api/health, POST /api/auth/login, POST /api/auth/logout and GET /api/auth/me declare none",
+          "no other /api/ route is mounted without exactly one catalogue action ID; the inventory reports 0 violations"
+        ]
+      },
+      "automation": "apps/api/src/registry.int.test.ts::REQ-002-TC-024 every /api/ route other than the unguarded routes declares exactly one catalogue action: 0 violations ; apps/api/src/registry.int.test.ts::REQ-002-TC-024 GET /api/users declares exactly manage_projects_users ; apps/api/src/registry.int.test.ts::REQ-002-TC-024 the unguarded route %s %s declares no action",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-025",
+      "title": "Route inventory fails, naming the route, for each mis-declared route injected into a test app",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC10"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Proves the AC10 inventory can fail; only a real Express app with the fixture route mounted shows that it sees routes mounted outside the registry. Persona is nominal.",
+      "scenario": {
+        "given": [
+          "a test app from createApp plus one fixture route per row (rows: GET /api/fixture mounted directly with app.get, outside the registry; GET /api/fixture registered with two action IDs; GET /api/fixture registered with 'delete_run'; GET /api/health registered with 'view')"
+        ],
+        "when": "the inventory runs on the test app",
+        "then": [
+          "every row: the inventory reports exactly one violation, naming that method and path"
+        ]
+      },
+      "automation": "apps/api/src/registry.int.test.ts::REQ-002-TC-025 a fixture route %s is reported as exactly one violation naming it",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-026",
+      "title": "Registry-driven 403 sweep: every guarded route answers 403 to each role whose can() is false",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC10",
+        "REQ-002.AC2"
+      ],
+      "technique": [
+        "Permission matrix"
+      ],
+      "why_layer": "AC10 names this an L3 test; it sends real requests through the wired guard for every registered route, and it is the default-deny check every later REQ inherits.",
+      "scenario": {
+        "given": [
+          "the app from createApp with in-memory SQLite and the 4 seeded users, each signed in",
+          "the registry of guarded routes (in REQ-002: GET /api/users → manage_projects_users)"
+        ],
+        "when": "the sweep sends, for every registered route and every role with can(role, <route action>) false, one request with that role's session, every path parameter set to 1 and no body",
+        "then": [
+          "the sweep sends exactly one request per (registered guarded route, role with can(role, <route action>) false), the count derived from the registry and can(), not fixed; in REQ-002 that is 3 requests: PER-002 Lead, PER-003 Tester, PER-004 Viewer to GET /api/users",
+          "each answers 403 with body exactly { \"error\": \"You are not allowed to perform this action.\" }"
+        ]
+      },
+      "automation": "apps/api/src/registry.int.test.ts::REQ-002-TC-026 the sweep sends one request per guarded route and role whose can() is false: Lead, Tester, Viewer to GET /api/users ; apps/api/src/registry.int.test.ts::REQ-002-TC-026 every swept request answers 403 with the generic body",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-002-TC-027",
+      "title": "The 403 sweep fails for a route registered with an action but served without the guard",
+      "section": "Access/Roles and permissions",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-002",
+        "REQ-002.AC10"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Proves the sweep can fail; only a real Express app shows a handler that answers before the registry's guard.",
+      "scenario": {
+        "given": [
+          "a test app from createApp with a fixture route GET /api/fixture/:id registered with manage_projects_users, and a handler for the same method and path mounted earlier with app.get that answers 200"
+        ],
+        "when": "the sweep runs on the test app",
+        "then": [
+          "it reports GET /api/fixture/1 as failing for Lead, Tester and Viewer (got 200, expected 403)",
+          "the request it sent used the path /api/fixture/1"
+        ]
+      },
+      "automation": "apps/api/src/registry.int.test.ts::REQ-002-TC-027 the sweep reports a route registered with an action but served without the guard",
+      "status": "automated",
+      "tcm_id": null
+    }
+  ]
+}
