@@ -1,10 +1,15 @@
 ---
 req: REQ-001
 title: Sign in
-status: awaiting-signoff
+status: ready
 round: 4
 issue: 2
+signoff_by: Jeff Sewell
+signoff_at: 2026-12-08T13:22:06.185Z
+req_hash: 0d3883b1cd9231ee
+cases_hash: 3cf1f8ec4230c1dd
 ---
+
 ## Source
 GitHub issue sewellje3/test-case-repo#2 / requirements/tcm-requirements.md (Epic A). Refinement started 2026-12-07 (step 4 of the build plan: pilot ticket).
 
@@ -59,6 +64,8 @@ Round 2, applied to the REQ text after Decision Q1 (split). Assumptions for lock
 - 2026-12-08 Jeff Sewell: Q5 "UI on 400" → A: a 400 shows the response's `error` text as the `signin-alert` alert above the form, both fields keep their values, not a failed sign-in.
 - 2026-12-08 Jeff Sewell: H2, did NOT confirm the Major assumptions on malformed API input (F16/F24) and on other outcomes and the 30-second timeout (F17/F25/F26); approval given in principle, sign-off waits on them.
 - 2026-12-08 Jeff Sewell: H2, confirmed the malformed API input assumption as written. Other outcomes: confirmed except the timeout → the Sign in UI aborts at **15 seconds** (was 30); a late response after the abort is still ignored.
+- 2026-12-08 Jeff Sewell: AC18 field messages → alert only; whether a 400 field error also shows under the field stays unspecified (TC-063 checks the alert only).
+- 2026-12-08 Jeff Sewell: H2 final approval of REQ-001 (18 ACs, 63 cases) as Ready for dev.
 
 ## Findings log
 | Round | Finding | Author response |
