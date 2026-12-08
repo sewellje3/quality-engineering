@@ -1,0 +1,46 @@
+{
+  "run_id": "2026-12-08-REQ-001-1",
+  "executor": "claude-in-chrome",
+  "base_url": "http://localhost:5173",
+  "api_url": "http://localhost:3000",
+  "app_commit": "86ad3b3",
+  "started": "2026-12-08T14:59:55Z",
+  "finished": "2026-12-08T15:00:30Z",
+  "results": [
+    {
+      "case_key": "REQ-001-TC-058",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "/signin shows textbox \"Email\" (type=text), textbox \"Password\" (type=password) and button \"Sign in\" (type=submit).",
+          "evidence": "evidence/REQ-001-TC-058/step-01-passed.jpg"
+        },
+        {
+          "status_id": 1,
+          "actual": "\"Email\" shows \"tester@example.com\".",
+          "evidence": "evidence/REQ-001-TC-058/step-02-passed.jpg"
+        },
+        {
+          "status_id": 1,
+          "actual": "\"Password\" holds the seeded password; the input is type=\"password\", so it is masked. The extension blanks password fields in screenshots, so the screenshot shows a grey box.",
+          "evidence": "evidence/REQ-001-TC-058/step-03-passed.png"
+        },
+        {
+          "status_id": 1,
+          "actual": "Button disabled while the request was in flight, then: location.pathname \"/projects\"; [data-testid=projects-dashboard] visible (heading \"Projects\"); [data-testid=current-user-name] text \"Tess Tester\"; signin-submit and signin-email no longer in the DOM.",
+          "evidence": "evidence/REQ-001-TC-058/step-04-passed.jpg"
+        }
+      ],
+      "comment": "Passed in Google Chrome (Claude in Chrome) on a fresh SQLite database. Console: 2 errors \"A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received\" from a browser extension, not the app. Preflight used GET /api/health (200) because /api/v2/get_statuses (REQ-030) is not built yet. WebKit (the second NFR-4 browser) was not run: Claude in Chrome drives Chrome only; WebKit coverage comes with the Playwright spec (REQ-1xx).",
+      "elapsed": "35s",
+      "evidence": [
+        "evidence/REQ-001-TC-058/step-01-passed.jpg",
+        "evidence/REQ-001-TC-058/step-02-passed.jpg",
+        "evidence/REQ-001-TC-058/step-03-passed.png",
+        "evidence/REQ-001-TC-058/step-04-passed.jpg"
+      ]
+    }
+  ]
+}
