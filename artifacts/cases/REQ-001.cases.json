@@ -13,7 +13,7 @@
         "given": ["PER-005 Signed-out visitor", "the shared sign-in email normaliser in packages/core"],
         "when": "the email 'lead@example.com' wrapped in each white-space row is normalised (rows: space, tab, newline, U+00A0 no-break space, U+FEFF)",
         "then": ["every row returns exactly 'lead@example.com'"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-001 removes surrounding white space (%s)", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-002",
@@ -26,7 +26,7 @@
         "given": ["PER-005 Signed-out visitor", "the shared sign-in email normaliser in packages/core"],
         "when": "each row is normalised (rows: 'LEAD@EXAMPLE.COM', 'Lead@Example.com', 'İ@example.com' with U+0130)",
         "then": ["'LEAD@EXAMPLE.COM' and 'Lead@Example.com' return 'lead@example.com'", "'İ@example.com' returns 'i̇@example.com' (U+0069 U+0307, the locale-independent result), not the Turkish dotless or dotted 'i' alone"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-002 lower-cases locale-independently: %s", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-003",
@@ -39,7 +39,7 @@
         "given": ["PER-005 Signed-out visitor", "the shared sign-in email normaliser in packages/core"],
         "when": "'rené@example.com' is normalised twice: once with composed é (U+00E9), once with e + U+0301",
         "then": ["the two normalised emails are not equal", "each keeps its own code points (no NFC applied)"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-003 applies no Unicode normalisation: composed and decomposed é stay different", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-004",
@@ -52,7 +52,7 @@
         "given": ["PER-005 Signed-out visitor", "a valid password 'x'"],
         "when": "the shared validator checks each email row (rows: '', '   ', tab + newline, U+00A0 + U+FEFF)",
         "then": ["every row fails with the 'email required' error (UI text \"Email is required\", API text \"Field :email is required.\")"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-004 an email empty after trimming fails with email required (%j)", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-005",
@@ -65,7 +65,7 @@
         "given": ["PER-005 Signed-out visitor", "a valid password 'x'"],
         "when": "the shared validator checks each email row (rows: 'a' (1 char), 254 ASCII chars, the same 254 chars with 3 spaces before and after)",
         "then": ["every row passes validation with no field error"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-005 an email of %s passes", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-006",
@@ -78,7 +78,7 @@
         "given": ["PER-005 Signed-out visitor", "a valid password 'x'"],
         "when": "the shared validator checks an email of 255 ASCII chars",
         "then": ["it fails with the 'email too long' error (UI text \"Email must be at most 254 characters\", API text \"Field :email is too long.\")"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-006 an email of 255 chars fails with email too long", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-007",
@@ -91,7 +91,7 @@
         "given": ["PER-005 Signed-out visitor", "a valid email 'lead@example.com'"],
         "when": "the shared validator checks the password ''",
         "then": ["it fails with the 'password required' error (UI text \"Password is required\", API text \"Field :password is required.\")"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-007 an empty password fails with password required", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-008",
@@ -104,7 +104,7 @@
         "given": ["PER-005 Signed-out visitor", "a valid email 'lead@example.com'"],
         "when": "the shared validator checks each password row (rows: 'a' (1 char), 128 ASCII chars, '   ' (3 spaces))",
         "then": ["every row passes validation with no field error", "the validated password value equals the input exactly (the 3-space row is still 3 spaces)"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-008 a password of %s passes untrimmed", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-009",
@@ -117,7 +117,7 @@
         "given": ["PER-005 Signed-out visitor", "a valid email 'lead@example.com'"],
         "when": "the shared validator checks each password row (rows: 129 ASCII chars; 128 ASCII chars + 1 trailing space; 1 leading space + 128 ASCII chars)",
         "then": ["every row fails with the 'password too long' error (UI text \"Password must be at most 128 characters\", API text \"Field :password is too long.\")"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-009 a password of %s fails with password too long", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-010",
@@ -130,7 +130,7 @@
         "given": ["PER-005 Signed-out visitor", "the shared sign-in validator in packages/core"],
         "when": "the validator checks each row (rows: email of 242 ASCII chars + 12 × U+1F600 (254 code points, 266 UTF-16 units) with password 'x'; email 'lead@example.com' with password of 128 × U+1F600 (256 UTF-16 units))",
         "then": ["both rows pass validation with no field error"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-010 counts code points, not UTF-16 units: %s passes", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-011",
@@ -143,7 +143,7 @@
         "given": ["PER-005 Signed-out visitor", "a valid password 'x'"],
         "when": "the shared validator checks an email of 'İ' (U+0130) followed by 253 ASCII chars (254 code points; 255 after toLowerCase)",
         "then": ["it passes validation with no field error"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-011 counts email length before lower-casing (İ + 253 chars passes)", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-012",
@@ -156,7 +156,7 @@
         "given": ["PER-005 Signed-out visitor", "the shared sign-in validator in packages/core"],
         "when": "the validator's first API error is read for each row (email, password): (empty, empty), (empty, 129 chars), (255 chars, empty), (255 chars, 129 chars)",
         "then": ["(empty, empty) and (empty, 129 chars) give \"Field :email is required.\"", "(255 chars, empty) and (255 chars, 129 chars) give \"Field :email is too long.\""] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-012 the first API error for (email %#) follows the check order", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-013",
@@ -169,7 +169,7 @@
         "given": ["PER-005 Signed-out visitor", "the shared sign-in validator given a parsed JSON object"],
         "when": "the validator checks each row where one field takes a bad value and the other is valid (bad values: missing, null, 42, true, ['a'], {'a':1}; once for email, once for password)",
         "then": ["every email row gives \"Field :email is required.\"", "every password row gives \"Field :password is required.\""] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-013 a %s email is treated as empty ; packages/core/src/signin.test.ts::REQ-001-TC-013 a %s password is treated as empty", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-014",
@@ -182,7 +182,7 @@
         "given": ["PER-005 Signed-out visitor", "the shared sign-in validator in packages/core", "the shared validator takes the parsed body as unknown and checks that it is an object first"],
         "when": "the validator checks each parsed value (rows: [], ['lead@example.com','x'], 'abc', 42, null)",
         "then": ["every row gives \"Request body must be a JSON object.\"", "no field error is reported"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "packages/core/src/signin.test.ts::REQ-001-TC-014 a parsed %s body fails with only the body error", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-015",
@@ -195,7 +195,7 @@
         "given": ["PER-003 Tester", "a stored argon2id hash of the password 'Secret-Pass1'"],
         "when": "each candidate is verified against the hash (rows: 'secret-pass1', 'SECRET-PASS1', ' Secret-Pass1', 'Secret-Pass1 ')",
         "then": ["every row returns no match", "the control 'Secret-Pass1' returns a match"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/password.test.ts::REQ-001-TC-015 verification is exact: %j does not match ; apps/api/src/auth/password.test.ts::REQ-001-TC-015 control: the exact password matches", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-016",
@@ -208,7 +208,7 @@
         "given": ["PER-003 Tester", "a stored argon2id hash of a 128-char password ending in 'a'"],
         "when": "the same 128-char password ending in 'b' is verified against it",
         "then": ["verification returns no match"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/password.test.ts::REQ-001-TC-016 NFR-5 (a): two 128-char passwords that differ only in the last char do not match", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-017",
@@ -221,7 +221,7 @@
         "given": ["PER-003 Tester on /signin with no returnTo, in a memory router with the app's routes", "fetch mocked to answer POST /api/auth/login with 200 and the Tester's user object", "Email 'tester@example.com' and Password 'Secret-Pass1' entered"],
         "when": "the Tester clicks \"Sign in\"",
         "then": ["the router location pathname is '/projects'", "data-testid=\"projects-dashboard\" is rendered", "the Sign in form is no longer rendered"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-017 after a 200 with no return target the page goes to /projects", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-018",
@@ -234,7 +234,7 @@
         "given": ["PER-003 Tester on /signin", "fetch mocked to answer POST /api/auth/login with 200 { \"user\": { \"id\": 3, \"name\": \"Tess Tester\", \"email\": \"tester@example.com\", \"role\": \"Tester\" } }"],
         "when": "the Tester submits the Sign in form",
         "then": ["data-testid=\"current-user-name\" in the header has the text \"Tess Tester\""] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-018 after sign-in the header shows the user's display name", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-019",
@@ -247,7 +247,7 @@
         "given": ["PER-003 Tester on /signin", "fetch mocked to answer POST /api/auth/login with 401 { \"error\": \"Invalid email or password\" }"],
         "when": "the Tester submits email 'tester@example.com' and password 'wrong-pass'",
         "then": ["data-testid=\"signin-alert\" has role=\"alert\", the text \"Invalid email or password\", and comes before the form fields", "signin-email still has the value 'tester@example.com'", "signin-password has the value ''", "the \"Sign in\" button is enabled"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-019 after a 401 the alert shows, the email is kept and the password cleared", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-020",
@@ -260,7 +260,7 @@
         "given": ["PER-005 Signed-out visitor on /signin", "fetch replaced by a spy"],
         "when": "the visitor clicks \"Sign in\" with Email '   ' and Password ''",
         "then": ["signin-email-error has the text \"Email is required\" and is referenced by the email input's aria-describedby", "signin-password-error has the text \"Password is required\" and is referenced by the password input's aria-describedby", "the fetch spy was called 0 times"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-020 both fields empty shows both required messages, linked by aria-describedby, and sends no request", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-021",
@@ -273,7 +273,7 @@
         "given": ["PER-005 Signed-out visitor on /signin", "fetch replaced by a spy"],
         "when": "the visitor clicks \"Sign in\" with a 255-char email and a 129-char password",
         "then": ["signin-email-error has the text \"Email must be at most 254 characters\"", "signin-password-error has the text \"Password must be at most 128 characters\"", "the fetch spy was called 0 times"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-021 a 255-char email and a 129-char password show both too-long messages and send no request", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-022",
@@ -286,7 +286,7 @@
         "given": ["PER-005 Signed-out visitor", "the Sign in page rendered"],
         "when": "the form and its inputs are inspected",
         "then": ["the form has the novalidate attribute", "signin-email is type=\"text\" with inputmode=\"email\"", "signin-password is type=\"password\"", "neither input has a required, maxlength, minlength or pattern attribute"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-022 the form has no browser-native validation attributes", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-023",
@@ -299,7 +299,7 @@
         "given": ["PER-005 Signed-out visitor on /signin with Email 'lead@example.com'", "fetch replaced by a spy", "the paste is done with user-event paste, not fireEvent.change (user-event applies maxlength, so the case fails if maxlength returns)"],
         "when": "a 129-char password is pasted into Password and \"Sign in\" is clicked",
         "then": ["signin-password holds all 129 chars", "signin-password-error has the text \"Password must be at most 128 characters\"", "the fetch spy was called 0 times"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-023 a pasted 129-char password is kept whole, shows the too-long message and sends no request", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-024",
@@ -312,7 +312,7 @@
         "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1'", "fetch mocked per row (rows: 413, 500, 503, 404, fetch rejects with a TypeError)"],
         "when": "the Tester clicks \"Sign in\"",
         "then": ["signin-alert has role=\"alert\" and the text \"Sign in failed. Please try again.\"", "signin-email is 'tester@example.com' and signin-password is 'Secret-Pass1'", "the \"Sign in\" button is enabled", "the user stays on /signin"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-024 a %s shows the generic alert and keeps both fields", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-025",
@@ -325,7 +325,7 @@
         "given": ["PER-003 Tester on /signin with valid email and password", "fake timers", "fetch mocked to never resolve unless aborted"],
         "when": "the Tester clicks \"Sign in\" and the clock advances to 15,000 ms",
         "then": ["the fetch's AbortSignal is aborted", "signin-alert has the text \"Sign in failed. Please try again.\"", "both fields keep their values", "the \"Sign in\" button is enabled"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-025 with no response by 15,000 ms the request is aborted, the alert shows and the button is enabled", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-026",
@@ -338,7 +338,7 @@
         "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1', whose sign-in request was aborted at 15,000 ms (fake timers)", "the 'Sign in failed. Please try again.' alert is shown"],
         "when": "the mocked fetch then resolves with each row (rows: 200 with the Tester's user object; 401 { \"error\": \"Invalid email or password\" })",
         "then": ["the router location is still /signin", "signin-alert still has the text \"Sign in failed. Please try again.\"", "signin-email still holds 'tester@example.com' and signin-password still holds 'Secret-Pass1'", "current-user-name is not rendered", "the \"Sign in\" button is enabled"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-026 a late %s after the abort is ignored", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-027",
@@ -351,7 +351,7 @@
         "given": ["PER-003 Tester on /signin", "fake timers", "fetch mocked to answer 401 { \"error\": \"Invalid email or password\" } at 14,999 ms"],
         "when": "the Tester clicks \"Sign in\" and the clock advances to 15,000 ms",
         "then": ["signin-alert has the text \"Invalid email or password\"", "the request's AbortSignal was not aborted", "signin-password is ''"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-027 a 401 at 14,999 ms is a failed sign-in, not a timeout", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-028",
@@ -364,7 +364,7 @@
         "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1'", "fetch mocked to stay pending", "the Tester has clicked \"Sign in\" and the request is pending"],
         "when": "the Tester presses Enter in Password",
         "then": ["the \"Sign in\" button is disabled", "fetch was called exactly 1 time"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-028 while a request is in flight the button is disabled and Enter sends no second request", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-029",
@@ -377,7 +377,7 @@
         "given": ["PER-003 Tester on /signin", "the 'Invalid email or password' alert from a previous 401 is shown and Password is empty"],
         "when": "the Tester clicks \"Sign in\" again",
         "then": ["signin-alert is not rendered", "signin-password-error has the text \"Password is required\"", "signin-email-error is not rendered"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-029 a new submit first removes the previous alert: after a 401 an empty password shows only 'Password is required'", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-030",
@@ -390,7 +390,7 @@
         "given": ["PER-003 Tester on /signin with valid email and password", "fetch replaced by a spy answering 200"],
         "when": "the Tester presses Enter with focus in each row's input (rows: Email, Password)",
         "then": ["fetch was called once with POST /api/auth/login"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-030 pressing Enter in %s submits the form", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-031",
@@ -403,7 +403,7 @@
         "given": ["PER-003 Tester inserted into SQLite through the seed's user builder with the row's entered email (rows: 'Ölaf@Example.com'; ' Tester@Example.com ')"],
         "when": "the users repository looks up the row's normalised email (rows: 'ölaf@example.com'; 'tester@example.com') by exact equality",
         "then": ["it returns exactly that user", "the returned email is the row's normalised email ('ölaf@example.com'; 'tester@example.com'), which is the value stored in the users table"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/users.int.test.ts::REQ-001-TC-031 a user created as %j is stored normalised and found by %j", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-032",
@@ -416,7 +416,7 @@
         "given": ["PER-003 Tester seeded into an empty SQLite database"],
         "when": "the Tester's stored password value is read from the users table",
         "then": ["it matches ^\\$argon2id\\$v=19\\$m=(\\d+),t=(\\d+),p=1\\$([A-Za-z0-9+/]+)\\$([A-Za-z0-9+/]+)$ with m ≥ 19456 and t ≥ 2", "the salt segment decodes (unpadded base64) to at least 16 bytes", "it does not contain the seeded plain-text password"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/users.int.test.ts::REQ-001-TC-032 NFR-5 (b): the seeded Tester password is an argon2id PHC string with m >= 19456, t >= 2, p = 1 and a salt of at least 16 bytes", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-033",
@@ -429,7 +429,7 @@
         "given": ["PER-003 Tester seeded as 'tester@example.com'", "the app from createApp with an in-memory SQLite database"],
         "when": "POST /api/auth/login with Content-Type application/json and { \"email\": \"tester@example.com\", \"password\": <seeded password> }",
         "then": ["status 200", "body is { \"user\": { \"id\", \"name\", \"email\", \"role\" } } with no other key at either level", "user.id is an integer, user.email is 'tester@example.com', user.role is \"Tester\"", "the body contains neither the password, nor its hash, nor the session token", "the response has a Set-Cookie header for the session cookie with a non-empty token"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-033 valid credentials return 200 with exactly the user object ; apps/api/src/auth/login.int.test.ts::REQ-001-TC-033 the user id is an integer ; apps/api/src/auth/login.int.test.ts::REQ-001-TC-033 the response sets a session cookie with a non-empty token ; apps/api/src/auth/login.int.test.ts::REQ-001-TC-033 the body contains neither the password, its hash nor the session token", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-034",
@@ -442,7 +442,7 @@
         "given": ["one row per persona: PER-001 Admin, PER-002 Test Lead, PER-003 Tester, PER-004 Viewer, each seeded"],
         "when": "POST /api/auth/login with that persona's seeded email and password",
         "then": ["status 200 for every row", "user.role is exactly \"Admin\", \"Lead\", \"Tester\" and \"Viewer\" respectively"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-034 %s signs in with the exact role name %s", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-035",
@@ -455,7 +455,7 @@
         "given": ["PER-002 Test Lead seeded as 'lead@example.com'"],
         "when": "POST /api/auth/login with { \"email\": \" Lead@Example.com \", \"password\": <seeded password> }",
         "then": ["status 200", "user.email is 'lead@example.com', not ' Lead@Example.com '"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-035 a spaced, mixed-case email signs in and the response carries the stored email", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-036",
@@ -468,7 +468,7 @@
         "given": ["PER-003 Tester seeded as 'tester@example.com'"],
         "when": "POST /api/auth/login with { \"email\": \"tester@example.com\", \"password\": \"wrong-pass\" }",
         "then": ["status 401", "body is exactly { \"error\": \"Invalid email or password\" }", "no session cookie is set"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-036 a known email with a wrong password returns 401 and sets no session", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-037",
@@ -481,7 +481,7 @@
         "given": ["PER-005 Signed-out visitor", "PER-003 Tester seeded as 'tester@example.com'", "no account for 'nobody@example.com'", "a wrong-password response W for 'tester@example.com' with password 'wrong-pass', requested earlier in this test"],
         "when": "POST /api/auth/login with { \"email\": \"nobody@example.com\", \"password\": \"wrong-pass\" }",
         "then": ["status 401, the same as W's", "the body bytes equal W's body bytes", "the Content-Type header equals W's"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-037 an unknown email returns the same status, body bytes and Content-Type as a wrong password", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-038",
@@ -494,7 +494,7 @@
         "given": ["PER-005 Signed-out visitor", "no account with the email 'lead'"],
         "when": "POST /api/auth/login with { \"email\": \"lead\", \"password\": \"x\" }",
         "then": ["status 401", "body is exactly { \"error\": \"Invalid email or password\" }"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-038 an email with no format ('lead') is a failed sign-in (401, not 400)", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-039",
@@ -507,7 +507,7 @@
         "given": ["PER-003 Tester seeded with password 'Secret-Pass1'"],
         "when": "POST /api/auth/login with email 'tester@example.com' and each password row (rows: 'secret-pass1', ' Secret-Pass1', 'Secret-Pass1 ')",
         "then": ["every row returns 401 { \"error\": \"Invalid email or password\" }"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-039 the correct password changed to %j is a failed sign-in", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-040",
@@ -520,7 +520,7 @@
         "given": ["PER-003 Tester seeded as 'tester@example.com'"],
         "when": "POST /api/auth/login with { \"email\": \"tester@example.com\", \"password\": \"\" }",
         "then": ["status 400", "body is exactly { \"error\": \"Field :password is required.\" }", "no session cookie is set"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-040 an empty password returns 400 and sets no session", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-041",
@@ -533,7 +533,7 @@
         "given": ["PER-005 Signed-out visitor"],
         "when": "POST /api/auth/login with a 255-char email and password 'x'",
         "then": ["status 400", "body is exactly { \"error\": \"Field :email is too long.\" }"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-041 a 255-char email returns 400 email too long", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-042",
@@ -546,7 +546,7 @@
         "given": ["PER-003 Tester seeded as 'tester@example.com'"],
         "when": "POST /api/auth/login with email 'tester@example.com' and a 129-char password",
         "then": ["status 400", "body is exactly { \"error\": \"Field :password is too long.\" }"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-042 a 129-char password returns 400 password too long", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-043",
@@ -559,7 +559,7 @@
         "given": ["PER-005 Signed-out visitor", "no account for the emails used"],
         "when": "POST /api/auth/login with each row (rows: unknown email of 242 ASCII chars + 12 × U+1F600 (254 code points, 266 UTF-16 units) + password 'x'; 'nobody@example.com' + password of 128 × U+1F600 (256 UTF-16 units))",
         "then": ["every row returns 401 { \"error\": \"Invalid email or password\" }"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-043 a %s of astral chars passes validation (401, not 400)", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-044",
@@ -572,7 +572,7 @@
         "given": ["PER-005 Signed-out visitor"],
         "when": "POST /api/auth/login with { \"email\": \"\", \"password\": \"\" }",
         "then": ["status 400", "body is exactly { \"error\": \"Field :email is required.\" }"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-044 an empty email with an empty password returns only the email error", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-045",
@@ -585,7 +585,7 @@
         "given": ["PER-005 Signed-out visitor"],
         "when": "POST /api/auth/login with password 'x' and each email row (rows: field missing, null, 42, true, [\"a\"], {\"a\":1})",
         "then": ["every row returns 400 with body exactly { \"error\": \"Field :email is required.\" }"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-045 a %s email returns 400 email required", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-046",
@@ -598,7 +598,7 @@
         "given": ["PER-003 Tester seeded as 'tester@example.com'"],
         "when": "POST /api/auth/login with email 'tester@example.com' and each password row (rows: field missing, null, 42, true, [\"a\"], {\"a\":1})",
         "then": ["every row returns 400 with body exactly { \"error\": \"Field :password is required.\" }", "no row returns 401 or sets a session cookie"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-046 a %s password returns 400 password required and no session", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-047",
@@ -611,7 +611,7 @@
         "given": ["PER-003 Tester seeded as 'tester@example.com'"],
         "when": "POST /api/auth/login with { \"email\": \"tester@example.com\", \"password\": <seeded password>, \"remember\": true, \"role\": \"Admin\" }",
         "then": ["status 200", "user.role is \"Tester\""] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-047 unknown extra fields in the body are ignored", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-048",
@@ -624,7 +624,7 @@
         "given": ["PER-005 Signed-out visitor"],
         "when": "POST /api/auth/login with Content-Type application/json and each raw body row (rows: no body, '{', '[]', '\"abc\"', '42', 'null')",
         "then": ["every row returns 400 with Content-Type application/json and body exactly { \"error\": \"Request body must be a JSON object.\" }"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-048 a raw body that is %s returns the JSON body error", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-049",
@@ -637,7 +637,7 @@
         "given": ["PER-005 Signed-out visitor", "a body that is a valid JSON object { \"email\": \"lead@example.com\", \"password\": \"x\" }"],
         "when": "POST /api/auth/login with each Content-Type row (rows: header missing, text/plain, application/merge-patch+json)",
         "then": ["every row returns 400 with body exactly { \"error\": \"Request body must be a JSON object.\" }"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-049 a %s Content-Type returns the body error", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-050",
@@ -650,7 +650,7 @@
         "given": ["PER-003 Tester seeded as 'tester@example.com'"],
         "when": "POST /api/auth/login with Content-Type 'application/json; charset=utf-8' and valid credentials",
         "then": ["status 200 with the Tester's user object"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-050 Content-Type 'application/json; charset=utf-8' is accepted", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-051",
@@ -663,7 +663,7 @@
         "given": ["PER-003 Tester seeded as 'tester@example.com'"],
         "when": "POST /api/auth/login with valid credentials and an ignored 'pad' field sized so the body is exactly 16,384 bytes",
         "then": ["status 200 with the Tester's user object"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-051 a body of exactly 16,384 bytes is processed normally", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-052",
@@ -676,7 +676,7 @@
         "given": ["PER-003 Tester seeded as 'tester@example.com'"],
         "when": "POST /api/auth/login with valid credentials and a 'pad' field sized so the body is 16,385 bytes",
         "then": ["status 413", "body is exactly { \"error\": \"Request body is too large.\" } with Content-Type application/json", "no session cookie is set"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-052 a body of 16,385 bytes returns 413 in JSON and sets no session", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-053",
@@ -689,7 +689,7 @@
         "given": ["PER-005 Signed-out visitor"],
         "when": "POST /api/auth/login with Content-Type text/plain and a 16,385-byte body",
         "then": ["status 413", "body is exactly { \"error\": \"Request body is too large.\" }"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-053 an oversized text/plain body is rejected with 413 before the Content-Type check", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-054",
@@ -702,7 +702,7 @@
         "given": ["PER-003 Tester seeded as 'tester@example.com'", "a session cookie with the planted value 'planted-token-0001' that matches no session"],
         "when": "POST /api/auth/login with valid credentials and that cookie",
         "then": ["status 200", "the Set-Cookie session token is non-empty and is not 'planted-token-0001'"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-054 a sign-in that carries a planted token gets a different token", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-055",
@@ -715,7 +715,7 @@
         "given": ["PER-003 Tester who signed in once and holds token T1 from that response's Set-Cookie"],
         "when": "POST /api/auth/login with valid credentials and the cookie carrying T1",
         "then": ["status 200", "the Set-Cookie session token is non-empty and differs from T1"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-055 a second sign-in that carries the first sign-in's token gets a new token", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-056",
@@ -728,7 +728,7 @@
         "given": ["PER-003 Tester seeded with a unique canary password generated for this test", "the app from createApp with an injected logger that captures every line"],
         "when": "POST /api/auth/login with the Tester's email and the canary password",
         "then": ["status 200", "no captured log line contains the canary or the token from Set-Cookie", "the response body contains neither the canary nor that token"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-056 a successful sign-in leaves the canary and the session token out of every log line and response body", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-057",
@@ -741,7 +741,7 @@
         "given": ["PER-003 Tester seeded with a password other than the canary", "a unique canary password generated for this test", "the app from createApp with an injected logger that captures every line"],
         "when": "POST /api/auth/login with the Tester's email and the canary as the password",
         "then": ["status 401", "no captured log line contains the canary", "the response body does not contain the canary"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/login.int.test.ts::REQ-001-TC-057 a failed sign-in leaves the canary out of every log line and response body", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-058",
@@ -788,7 +788,7 @@
         "given": ["PER-003 Tester inserted through the seed's user builder with the row's first email (rows: 'tester@example.com'; 'ölaf@example.com')"],
         "when": "the seed's user builder inserts a second user with the row's second email (rows: 'Tester@Example.com'; 'ÖLAF@example.com')",
         "then": ["the insert fails with an error", "the users table holds exactly one user whose stored email is the row's normalised email ('tester@example.com'; 'ölaf@example.com')"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/users.int.test.ts::REQ-001-TC-059 a second user %j / %j with the same normalised email is rejected", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-060",
@@ -801,7 +801,7 @@
         "given": ["PER-005 Signed-out visitor", "the Sign in page rendered"],
         "when": "the form is queried by accessible name",
         "then": ["getByLabelText('Email') is the signin-email input", "getByLabelText('Password') is the signin-password input", "getByRole('button', { name: 'Sign in' }) is signin-submit"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-060 the inputs are labelled Email and Password and the button is named Sign in", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-061",
@@ -814,7 +814,7 @@
         "given": ["PER-003 Tester on /signin", "\"Email is required\" and \"Password is required\" shown from the previous submit", "Email now 'tester@example.com' and Password 'Secret-Pass1'", "fetch mocked to stay pending"],
         "when": "the Tester clicks \"Sign in\"",
         "then": ["signin-email-error and signin-password-error are not rendered", "fetch was called exactly 1 time"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-061 a new submit first removes the previous field messages", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-062",
@@ -827,7 +827,7 @@
         "given": ["PER-003 Tester", "the password hasher"],
         "when": "'Secret-Pass1' is hashed twice",
         "then": ["the two PHC strings have different salt segments", "each PHC string verifies 'Secret-Pass1'"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/api/src/auth/password.test.ts::REQ-001-TC-062 NFR-5: hashing the same password twice gives different salts ; apps/api/src/auth/password.test.ts::REQ-001-TC-062 each of the two hashes verifies the password", "status": "automated", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-063",
@@ -840,7 +840,7 @@
         "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1'", "fetch mocked per row to answer POST /api/auth/login with 400 and body { \"error\": E } (rows E: \"Request body must be a JSON object.\" (AC14); \"Field :email is too long.\" (AC9); \"Field :password is required.\" (AC8))"],
         "when": "the Tester clicks \"Sign in\"",
         "then": ["data-testid=\"signin-alert\" has role=\"alert\", text exactly E, and comes before the form fields", "signin-email still has the value 'tester@example.com' and signin-password still has the value 'Secret-Pass1'", "the router location is still /signin and current-user-name is not rendered", "the \"Sign in\" button is enabled"] },
-      "automation": "planned", "status": "draft", "tcm_id": null
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-001-TC-063 a 400 shows %j as the alert and keeps both fields", "status": "automated", "tcm_id": null
     }
   ]
 }
