@@ -1,7 +1,7 @@
 ---
 req: REQ-001
 title: Sign in
-status: ready
+status: done
 round: 4
 issue: 2
 signoff_by: Jeff Sewell
@@ -66,6 +66,7 @@ Round 2, applied to the REQ text after Decision Q1 (split). Assumptions for lock
 - 2026-12-08 Jeff Sewell: H2, confirmed the malformed API input assumption as written. Other outcomes: confirmed except the timeout → the Sign in UI aborts at **15 seconds** (was 30); a late response after the abort is still ignored.
 - 2026-12-08 Jeff Sewell: AC18 field messages → alert only; whether a 400 field error also shows under the field stays unspecified (TC-063 checks the alert only).
 - 2026-12-08 Jeff Sewell: H2 final approval of REQ-001 (18 ACs, 63 cases) as Ready for dev.
+- 2026-12-08 Jeff Sewell: REQ-001 Done. Built in sewellje3/test-case-repo#83, 62 L1–L3 cases automated (sewellje3/quality-engineering#11), TC-058 passed in Chrome (browser run 2026-12-08-REQ-001-1, no failures, so no H3 review). Board → Done, issue #2 closed. TC-058 automation in Chrome and WebKit follows with the E2E framework (REQ-1xx).
 
 ## Findings log
 | Round | Finding | Author response |
