@@ -47,7 +47,7 @@ role: none
 context:
   auth: none
   permissions: []
-goal: Reach the app; must be sent to Sign in (REQ-001)
+goal: Reach the app; must be sent to Sign in (REQ-005.AC4)
 ---
 persona: PER-006
 name: Integration client (system actor)

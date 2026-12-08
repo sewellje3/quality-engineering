@@ -12,7 +12,7 @@
 
   "milestones": [
     { "title": "M2 Walking skeleton", "description": "Auth, projects, sections, cases, API keys, core API, CI pipeline.",
-      "reqs": ["REQ-001-REQ-003", "REQ-010-REQ-013", "REQ-030", "REQ-200-REQ-214", "REQ-220", "REQ-222"] },
+      "reqs": ["REQ-001-REQ-006", "REQ-010-REQ-013", "REQ-030", "REQ-200-REQ-214", "REQ-220", "REQ-222"] },
     { "title": "M3 Execution", "description": "Milestones, runs, results, reporting, import_junit.",
       "reqs": ["REQ-020-REQ-023", "REQ-031"] },
     { "title": "M4 Automation", "description": "Playwright framework (build order F, G, I, H, J) and the E2E stage in CI.",
@@ -57,6 +57,9 @@
   "blockedBy": {
     "REQ-002": ["REQ-001"],
     "REQ-003": ["REQ-001"],
+    "REQ-004": ["REQ-001"],
+    "REQ-005": ["REQ-001"],
+    "REQ-006": ["REQ-001"],
     "REQ-010": ["REQ-002"],
     "REQ-011": ["REQ-010"],
     "REQ-012": ["REQ-011"],

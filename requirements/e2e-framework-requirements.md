@@ -111,7 +111,7 @@ test-case-repo/e2e/
   `playwright/.auth/<role>.json`. That folder is gitignored.
 - AC2 The `api` fixture uses `Authorization: Basic base64(email:apikey)` (REQ-003) with keys created during setup.
 - AC3 Specs that test sign-in itself (REQ-001) start with an empty storageState.
-- AC4 Lockout tests (REQ-001.AC4) use a throwaway user that is created per test, so other workers are never locked out.
+- AC4 Lockout tests (REQ-004) use a throwaway user that is created per test, so other workers are never locked out.
 - AC5 Credentials come from the seed or `.env`. They never appear in reports, traces, or Allure attachments.
 
 ### REQ-114 Test data
@@ -121,7 +121,7 @@ test-case-repo/e2e/
 - AC3 Teardown deletes what the test created, in reverse order. A leftover-data sweep runs in `setup`.
 - AC4 `npm run e2e:reset-db` resets the SQLite DB and seeds it again for full runs.
 - AC5 Date-dependent behaviour uses `page.clock`: milestone due dates and the 8 h session expiry
-  (REQ-001). `setFixedTime` is preferred.
+  (REQ-005.AC1). `setFixedTime` is preferred.
 
 ## Epic H — Generated specs (contract with `qa-playwright-gen`)
 

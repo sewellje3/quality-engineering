@@ -1,0 +1,846 @@
+{
+  "req": "REQ-001",
+  "generated": "2026-12-08",
+  "cases": [
+    {
+      "key": "REQ-001-TC-001",
+      "title": "Email normalisation removes surrounding ECMAScript white space, including tab, newline, U+00A0 and U+FEFF",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC6"], "technique": ["Equivalence"],
+      "why_layer": "Trimming is pure logic in the shared packages/core validator; no database, network or UI is needed to observe it.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "the shared sign-in email normaliser in packages/core"],
+        "when": "the email 'lead@example.com' wrapped in each white-space row is normalised (rows: space, tab, newline, U+00A0 no-break space, U+FEFF)",
+        "then": ["every row returns exactly 'lead@example.com'"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-002",
+      "title": "Email normalisation lower-cases with locale-independent String.prototype.toLowerCase",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC6"], "technique": ["Equivalence"],
+      "why_layer": "Lower-casing is pure logic in packages/core; one function call shows the result.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "the shared sign-in email normaliser in packages/core"],
+        "when": "each row is normalised (rows: 'LEAD@EXAMPLE.COM', 'Lead@Example.com', 'İ@example.com' with U+0130)",
+        "then": ["'LEAD@EXAMPLE.COM' and 'Lead@Example.com' return 'lead@example.com'", "'İ@example.com' returns 'i̇@example.com' (U+0069 U+0307, the locale-independent result), not the Turkish dotless or dotted 'i' alone"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-003",
+      "title": "Email normalisation applies no Unicode normalisation: composed and decomposed 'é' stay different",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC6"], "technique": ["Error guessing"],
+      "why_layer": "Whether NFC is applied is decided inside the pure normaliser; a unit call shows it.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "the shared sign-in email normaliser in packages/core"],
+        "when": "'rené@example.com' is normalised twice: once with composed é (U+00E9), once with e + U+0301",
+        "then": ["the two normalised emails are not equal", "each keeps its own code points (no NFC applied)"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-004",
+      "title": "An email that is empty after trimming fails validation with 'email required'",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC8"], "technique": ["Boundary", "Equivalence"],
+      "why_layer": "The required rule is pure logic in the shared validator used by both the UI and the API.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "a valid password 'x'"],
+        "when": "the shared validator checks each email row (rows: '', '   ', tab + newline, U+00A0 + U+FEFF)",
+        "then": ["every row fails with the 'email required' error (UI text \"Email is required\", API text \"Field :email is required.\")"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-005",
+      "title": "Emails of 1 and 254 chars after trimming pass validation",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC8", "REQ-001.AC9"], "technique": ["Boundary"],
+      "why_layer": "Length limits are pure logic in the shared validator.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "a valid password 'x'"],
+        "when": "the shared validator checks each email row (rows: 'a' (1 char), 254 ASCII chars, the same 254 chars with 3 spaces before and after)",
+        "then": ["every row passes validation with no field error"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-006",
+      "title": "An email of 255 chars after trimming fails validation with 'email too long'",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC9"], "technique": ["Boundary"],
+      "why_layer": "The upper limit is pure logic in the shared validator.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "a valid password 'x'"],
+        "when": "the shared validator checks an email of 255 ASCII chars",
+        "then": ["it fails with the 'email too long' error (UI text \"Email must be at most 254 characters\", API text \"Field :email is too long.\")"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-007",
+      "title": "An empty password fails validation with 'password required'",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC8"], "technique": ["Boundary"],
+      "why_layer": "The required rule is pure logic in the shared validator.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "a valid email 'lead@example.com'"],
+        "when": "the shared validator checks the password ''",
+        "then": ["it fails with the 'password required' error (UI text \"Password is required\", API text \"Field :password is required.\")"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-008",
+      "title": "Passwords of 1 and 128 chars, and a password of only spaces, pass validation untrimmed",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC8", "REQ-001.AC9"], "technique": ["Boundary", "Equivalence"],
+      "why_layer": "Length and no-trim rules are pure logic in the shared validator.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "a valid email 'lead@example.com'"],
+        "when": "the shared validator checks each password row (rows: 'a' (1 char), 128 ASCII chars, '   ' (3 spaces))",
+        "then": ["every row passes validation with no field error", "the validated password value equals the input exactly (the 3-space row is still 3 spaces)"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-009",
+      "title": "A password of 129 chars, counted untrimmed, fails validation with 'password too long'",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC9"], "technique": ["Boundary", "Error guessing"],
+      "why_layer": "The upper limit and the no-trim rule are pure logic in the shared validator.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "a valid email 'lead@example.com'"],
+        "when": "the shared validator checks each password row (rows: 129 ASCII chars; 128 ASCII chars + 1 trailing space; 1 leading space + 128 ASCII chars)",
+        "then": ["every row fails with the 'password too long' error (UI text \"Password must be at most 128 characters\", API text \"Field :password is too long.\")"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-010",
+      "title": "Lengths are counted in code points, not UTF-16 units: a 254-code-point email and a 128-code-point password of astral chars pass",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC9"], "technique": ["Boundary", "Error guessing"],
+      "why_layer": "How length is counted is decided inside the pure validator; String.length would give a different answer, and a unit call shows which one is used.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "the shared sign-in validator in packages/core"],
+        "when": "the validator checks each row (rows: email of 242 ASCII chars + 12 × U+1F600 (254 code points, 266 UTF-16 units) with password 'x'; email 'lead@example.com' with password of 128 × U+1F600 (256 UTF-16 units))",
+        "then": ["both rows pass validation with no field error"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-011",
+      "title": "Email length is counted before lower-casing: 254 code points containing 'İ' pass although lower-casing makes 255",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC9"], "technique": ["Boundary", "Error guessing"],
+      "why_layer": "The order of counting and lower-casing is internal to the pure validator.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "a valid password 'x'"],
+        "when": "the shared validator checks an email of 'İ' (U+0130) followed by 253 ASCII chars (254 code points; 255 after toLowerCase)",
+        "then": ["it passes validation with no field error"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-012",
+      "title": "When several field checks fail, the validator returns only the first in the order email required, email too long, password required, password too long",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC10"], "technique": ["Decision table"],
+      "why_layer": "The order of field checks (2)–(5) is pure logic in the shared validator; the API wiring of the first rule is covered by REQ-001-TC-044.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "the shared sign-in validator in packages/core"],
+        "when": "the validator's first API error is read for each row (email, password): (empty, empty), (empty, 129 chars), (255 chars, empty), (255 chars, 129 chars)",
+        "then": ["(empty, empty) and (empty, 129 chars) give \"Field :email is required.\"", "(255 chars, empty) and (255 chars, 129 chars) give \"Field :email is too long.\""] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-013",
+      "title": "A missing, null or non-string email or password is treated as empty by the validator",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC13"], "technique": ["Equivalence"],
+      "why_layer": "Type coercion of the parsed body is pure logic in the shared validator.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "the shared sign-in validator given a parsed JSON object"],
+        "when": "the validator checks each row where one field takes a bad value and the other is valid (bad values: missing, null, 42, true, ['a'], {'a':1}; once for email, once for password)",
+        "then": ["every email row gives \"Field :email is required.\"", "every password row gives \"Field :password is required.\""] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-014",
+      "title": "A parsed body that is not a JSON object fails with the body error",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC14"], "technique": ["Equivalence"],
+      "why_layer": "The object check on an already-parsed value is pure logic; raw-transport classes are covered at L3 (REQ-001-TC-048, TC-049).",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "the shared sign-in validator in packages/core", "the shared validator takes the parsed body as unknown and checks that it is an object first"],
+        "when": "the validator checks each parsed value (rows: [], ['lead@example.com','x'], 'abc', 42, null)",
+        "then": ["every row gives \"Request body must be a JSON object.\"", "no field error is reported"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-015",
+      "title": "Password verification is exact: a different letter case or an added leading or trailing space does not match",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC7"], "technique": ["Equivalence"],
+      "why_layer": "Hashing and verifying a password is a call on the password hasher with no database, file or network.",
+      "scenario": {
+        "given": ["PER-003 Tester", "a stored argon2id hash of the password 'Secret-Pass1'"],
+        "when": "each candidate is verified against the hash (rows: 'secret-pass1', 'SECRET-PASS1', ' Secret-Pass1', 'Secret-Pass1 ')",
+        "then": ["every row returns no match", "the control 'Secret-Pass1' returns a match"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-016",
+      "title": "NFR-5 (a): two 128-char passwords that differ only in the last char do not match",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: credential handling (bindings §4, NFR-5)",
+      "refs": ["REQ-001", "REQ-001.AC7"], "technique": ["Boundary", "Error guessing"],
+      "why_layer": "Truncation would happen inside the hasher, so a direct hash-and-verify call is enough to expose it.",
+      "scenario": {
+        "given": ["PER-003 Tester", "a stored argon2id hash of a 128-char password ending in 'a'"],
+        "when": "the same 128-char password ending in 'b' is verified against it",
+        "then": ["verification returns no match"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-017",
+      "title": "After a 200 with no return target, the Sign in page goes to the Projects dashboard (/projects)",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC1"], "technique": ["Single"],
+      "why_layer": "The Sign in component with a mocked fetch and a memory router shows the navigation without a server or browser.",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin with no returnTo, in a memory router with the app's routes", "fetch mocked to answer POST /api/auth/login with 200 and the Tester's user object", "Email 'tester@example.com' and Password 'Secret-Pass1' entered"],
+        "when": "the Tester clicks \"Sign in\"",
+        "then": ["the router location pathname is '/projects'", "data-testid=\"projects-dashboard\" is rendered", "the Sign in form is no longer rendered"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-018",
+      "title": "After sign-in the header shows the user's display name from the login response",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC2"], "technique": ["Single"],
+      "why_layer": "The header is a React component fed by the login response; a component test with a mocked fetch shows the rendered name, and GET /api/auth/me (REQ-005) is not the oracle.",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin", "fetch mocked to answer POST /api/auth/login with 200 { \"user\": { \"id\": 3, \"name\": \"Tess Tester\", \"email\": \"tester@example.com\", \"role\": \"Tester\" } }"],
+        "when": "the Tester submits the Sign in form",
+        "then": ["data-testid=\"current-user-name\" in the header has the text \"Tess Tester\""] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-019",
+      "title": "After a 401 the form shows the 'Invalid email or password' alert, keeps the email and clears the password",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC4"], "technique": ["Single"],
+      "why_layer": "Mapping a 401 to the form state is UI logic; a component test with a mocked fetch shows it without a server.",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin", "fetch mocked to answer POST /api/auth/login with 401 { \"error\": \"Invalid email or password\" }"],
+        "when": "the Tester submits email 'tester@example.com' and password 'wrong-pass'",
+        "then": ["data-testid=\"signin-alert\" has role=\"alert\", the text \"Invalid email or password\", and comes before the form fields", "signin-email still has the value 'tester@example.com'", "signin-password has the value ''", "the \"Sign in\" button is enabled"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-020",
+      "title": "Submitting with both fields empty shows both 'required' messages at once and sends no request",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC8"], "technique": ["Single"],
+      "why_layer": "Client-side validation and the absence of a request are visible in a component test with a fetch spy.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor on /signin", "fetch replaced by a spy"],
+        "when": "the visitor clicks \"Sign in\" with Email '   ' and Password ''",
+        "then": ["signin-email-error has the text \"Email is required\" and is referenced by the email input's aria-describedby", "signin-password-error has the text \"Password is required\" and is referenced by the password input's aria-describedby", "the fetch spy was called 0 times"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-021",
+      "title": "Submitting a 255-char email and a 129-char password shows both 'too long' messages and sends no request",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC9"], "technique": ["Boundary"],
+      "why_layer": "Client-side validation and the absence of a request are visible in a component test with a fetch spy.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor on /signin", "fetch replaced by a spy"],
+        "when": "the visitor clicks \"Sign in\" with a 255-char email and a 129-char password",
+        "then": ["signin-email-error has the text \"Email must be at most 254 characters\"", "signin-password-error has the text \"Password must be at most 128 characters\"", "the fetch spy was called 0 times"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-022",
+      "title": "The Sign in form has no browser-native validation attributes",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC11"], "technique": ["Single"],
+      "why_layer": "The attributes are in the rendered markup; a component render shows them, and they are what makes Chrome and WebKit keep a pasted value whole.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "the Sign in page rendered"],
+        "when": "the form and its inputs are inspected",
+        "then": ["the form has the novalidate attribute", "signin-email is type=\"text\" with inputmode=\"email\"", "signin-password is type=\"password\"", "neither input has a required, maxlength, minlength or pattern attribute"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-023",
+      "title": "A pasted 129-char password is kept whole, shows 'Password must be at most 128 characters' and sends no request",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC11", "REQ-001.AC9"], "technique": ["Boundary"],
+      "why_layer": "The component shows that the value is not cut and validation runs; the real-browser clause rests on REQ-001-TC-022's attributes (owner decision 2026-12-08: AC11 checked at L1, no new browser journey).",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor on /signin with Email 'lead@example.com'", "fetch replaced by a spy", "the paste is done with user-event paste, not fireEvent.change (user-event applies maxlength, so the case fails if maxlength returns)"],
+        "when": "a 129-char password is pasted into Password and \"Sign in\" is clicked",
+        "then": ["signin-password holds all 129 chars", "signin-password-error has the text \"Password must be at most 128 characters\"", "the fetch spy was called 0 times"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-024",
+      "title": "Any status other than 200, 400, 401 or 429, or a network error, shows 'Sign in failed. Please try again.' and keeps both fields",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC16"], "technique": ["Equivalence"],
+      "why_layer": "Mapping response outcomes to the form is UI logic; a mocked fetch produces every outcome on demand. 400 is not a class here: it shows the response's error text (AC18, REQ-001-TC-063).",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1'", "fetch mocked per row (rows: 413, 500, 503, 404, fetch rejects with a TypeError)"],
+        "when": "the Tester clicks \"Sign in\"",
+        "then": ["signin-alert has role=\"alert\" and the text \"Sign in failed. Please try again.\"", "signin-email is 'tester@example.com' and signin-password is 'Secret-Pass1'", "the \"Sign in\" button is enabled", "the user stays on /signin"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-025",
+      "title": "With no response by 15,000 ms the request is aborted, the 'Sign in failed' alert shows and the button is enabled",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC17", "REQ-001.AC16"], "technique": ["Boundary"],
+      "why_layer": "Fake timers and a never-resolving mocked fetch show the timeout without waiting 15 s (TP §6.3: no sleeps).",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin with valid email and password", "fake timers", "fetch mocked to never resolve unless aborted"],
+        "when": "the Tester clicks \"Sign in\" and the clock advances to 15,000 ms",
+        "then": ["the fetch's AbortSignal is aborted", "signin-alert has the text \"Sign in failed. Please try again.\"", "both fields keep their values", "the \"Sign in\" button is enabled"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-026",
+      "title": "A response that arrives after the 15-second abort is ignored",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC17"], "technique": ["Error guessing"],
+      "why_layer": "A controllable mocked fetch can deliver a late response after the abort, which no real server does on demand.",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1', whose sign-in request was aborted at 15,000 ms (fake timers)", "the 'Sign in failed. Please try again.' alert is shown"],
+        "when": "the mocked fetch then resolves with each row (rows: 200 with the Tester's user object; 401 { \"error\": \"Invalid email or password\" })",
+        "then": ["the router location is still /signin", "signin-alert still has the text \"Sign in failed. Please try again.\"", "signin-email still holds 'tester@example.com' and signin-password still holds 'Secret-Pass1'", "current-user-name is not rendered", "the \"Sign in\" button is enabled"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-027",
+      "title": "A 401 that arrives at 14,999 ms is handled as a failed sign-in, not a timeout",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC17", "REQ-001.AC4"], "technique": ["Boundary"],
+      "why_layer": "Fake timers place the response 1 ms before the limit, which only a mocked fetch can do deterministically.",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin", "fake timers", "fetch mocked to answer 401 { \"error\": \"Invalid email or password\" } at 14,999 ms"],
+        "when": "the Tester clicks \"Sign in\" and the clock advances to 15,000 ms",
+        "then": ["signin-alert has the text \"Invalid email or password\"", "the request's AbortSignal was not aborted", "signin-password is ''"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-028",
+      "title": "While a sign-in request is in flight the button is disabled and a second submit sends no second request",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001"], "technique": ["Error guessing"],
+      "why_layer": "A pending mocked fetch holds the request in flight; a component test counts calls without a server.",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1'", "fetch mocked to stay pending", "the Tester has clicked \"Sign in\" and the request is pending"],
+        "when": "the Tester presses Enter in Password",
+        "then": ["the \"Sign in\" button is disabled", "fetch was called exactly 1 time"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-029",
+      "title": "A new submit first removes the previous alert: after a 401, submitting an empty password shows only 'Password is required'",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC4", "REQ-001.AC8"], "technique": ["Error guessing"],
+      "why_layer": "Clearing the previous outcome is form state; a component test shows it.",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin", "the 'Invalid email or password' alert from a previous 401 is shown and Password is empty"],
+        "when": "the Tester clicks \"Sign in\" again",
+        "then": ["signin-alert is not rendered", "signin-password-error has the text \"Password is required\"", "signin-email-error is not rendered"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-030",
+      "title": "Pressing Enter in Email or in Password submits the form",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001"], "technique": ["Equivalence"],
+      "why_layer": "Keyboard submission is form behaviour visible in a component test with a fetch spy.",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin with valid email and password", "fetch replaced by a spy answering 200"],
+        "when": "the Tester presses Enter with focus in each row's input (rows: Email, Password)",
+        "then": ["fetch was called once with POST /api/auth/login"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-031",
+      "title": "A user created with a non-ASCII mixed-case email is stored normalised and found by the normalised email",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L2", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC6"], "technique": ["Error guessing"],
+      "why_layer": "The risk is in what the seed's user builder writes to SQLite and how the repository matches it: normalising with SQLite's lower() or NOCASE folds ASCII only, so it needs the real engine, not a unit call.",
+      "scenario": {
+        "given": ["PER-003 Tester inserted into SQLite through the seed's user builder with the row's entered email (rows: 'Ölaf@Example.com'; ' Tester@Example.com ')"],
+        "when": "the users repository looks up the row's normalised email (rows: 'ölaf@example.com'; 'tester@example.com') by exact equality",
+        "then": ["it returns exactly that user", "the returned email is the row's normalised email ('ölaf@example.com'; 'tester@example.com'), which is the value stored in the users table"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-032",
+      "title": "NFR-5 (b): a seeded user's stored password is an argon2id PHC string with m ≥ 19456, t ≥ 2, p = 1 and a salt of at least 16 bytes",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L2", "risk": "High: credential handling (bindings §4, NFR-5)",
+      "refs": ["REQ-001"], "technique": ["Single"],
+      "why_layer": "What the seed writes to SQLite is one integration point (seed builder → users table); no HTTP path is needed (NFR-5 (b) names L2, owner decision 2026-12-08).",
+      "scenario": {
+        "given": ["PER-003 Tester seeded into an empty SQLite database"],
+        "when": "the Tester's stored password value is read from the users table",
+        "then": ["it matches ^\\$argon2id\\$v=19\\$m=(\\d+),t=(\\d+),p=1\\$([A-Za-z0-9+/]+)\\$([A-Za-z0-9+/]+)$ with m ≥ 19456 and t ≥ 2", "the salt segment decodes (unpadded base64) to at least 16 bytes", "it does not contain the seeded plain-text password"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-033",
+      "title": "Valid credentials return 200 with exactly the user object and set a session cookie",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC3"], "technique": ["Single"],
+      "why_layer": "The response combines validation, lookup, hash verify, session creation and serialization; only the wired app shows them together.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded as 'tester@example.com'", "the app from createApp with an in-memory SQLite database"],
+        "when": "POST /api/auth/login with Content-Type application/json and { \"email\": \"tester@example.com\", \"password\": <seeded password> }",
+        "then": ["status 200", "body is { \"user\": { \"id\", \"name\", \"email\", \"role\" } } with no other key at either level", "user.id is an integer, user.email is 'tester@example.com', user.role is \"Tester\"", "the body contains neither the password, nor its hash, nor the session token", "the response has a Set-Cookie header for the session cookie with a non-empty token"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-034",
+      "title": "Users of every role sign in and get their exact REQ-002 role name",
+      "section": "Access/Sign in",
+      "persona": "PER-001", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC1", "REQ-001.AC3"], "technique": ["Equivalence"],
+      "why_layer": "Role comes from the stored user through the wired login; the L4 journey samples one role only, so the role rows belong here.",
+      "scenario": {
+        "given": ["one row per persona: PER-001 Admin, PER-002 Test Lead, PER-003 Tester, PER-004 Viewer, each seeded"],
+        "when": "POST /api/auth/login with that persona's seeded email and password",
+        "then": ["status 200 for every row", "user.role is exactly \"Admin\", \"Lead\", \"Tester\" and \"Viewer\" respectively"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-035",
+      "title": "An email with surrounding spaces and different letter case signs in, and the response carries the stored (normalised) email",
+      "section": "Access/Sign in",
+      "persona": "PER-002", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC6", "REQ-001.AC3"], "technique": ["Equivalence"],
+      "why_layer": "Proves the route passes the normalised email to the lookup; L1 covers normalisation on its own.",
+      "scenario": {
+        "given": ["PER-002 Test Lead seeded as 'lead@example.com'"],
+        "when": "POST /api/auth/login with { \"email\": \" Lead@Example.com \", \"password\": <seeded password> }",
+        "then": ["status 200", "user.email is 'lead@example.com', not ' Lead@Example.com '"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-036",
+      "title": "A known email with a wrong password returns 401 'Invalid email or password'",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC5"], "technique": ["Single"],
+      "why_layer": "The 401 comes from lookup and hash verify wired together behind the route.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded as 'tester@example.com'"],
+        "when": "POST /api/auth/login with { \"email\": \"tester@example.com\", \"password\": \"wrong-pass\" }",
+        "then": ["status 401", "body is exactly { \"error\": \"Invalid email or password\" }", "no session cookie is set"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-037",
+      "title": "An unknown email returns the same 401 status and body as a wrong password",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L3", "risk": "High: authentication, account enumeration (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC5"], "technique": ["Equivalence"],
+      "why_layer": "Enumeration would show in the HTTP response of the wired route, which only L3 sees.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "PER-003 Tester seeded as 'tester@example.com'", "no account for 'nobody@example.com'", "a wrong-password response W for 'tester@example.com' with password 'wrong-pass', requested earlier in this test"],
+        "when": "POST /api/auth/login with { \"email\": \"nobody@example.com\", \"password\": \"wrong-pass\" }",
+        "then": ["status 401, the same as W's", "the body bytes equal W's body bytes", "the Content-Type header equals W's"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-038",
+      "title": "An email with no format ('lead') passes validation and is a failed sign-in (401, not 400)",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC5", "REQ-001.AC8"], "technique": ["Error guessing"],
+      "why_layer": "Catches a format check added in the route schema, outside the shared validator; only the wired route shows it.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "no account with the email 'lead'"],
+        "when": "POST /api/auth/login with { \"email\": \"lead\", \"password\": \"x\" }",
+        "then": ["status 401", "body is exactly { \"error\": \"Invalid email or password\" }"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-039",
+      "title": "The correct password with a different case or an added leading or trailing space is a failed sign-in",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC7"], "technique": ["Equivalence", "Error guessing"],
+      "why_layer": "Catches trimming or case-folding of the password in the route or body parsing, which L1 on the hasher cannot see.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded with password 'Secret-Pass1'"],
+        "when": "POST /api/auth/login with email 'tester@example.com' and each password row (rows: 'secret-pass1', ' Secret-Pass1', 'Secret-Pass1 ')",
+        "then": ["every row returns 401 { \"error\": \"Invalid email or password\" }"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-040",
+      "title": "An empty password returns 400 'Field :password is required.' and is not a failed sign-in",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC8"], "technique": ["Boundary"],
+      "why_layer": "Proves the route returns the validator's error as the API 400 body; L1 covers the rule itself.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded as 'tester@example.com'"],
+        "when": "POST /api/auth/login with { \"email\": \"tester@example.com\", \"password\": \"\" }",
+        "then": ["status 400", "body is exactly { \"error\": \"Field :password is required.\" }", "no session cookie is set"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-041",
+      "title": "A 255-char email returns 400 'Field :email is too long.'",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC9"], "technique": ["Boundary"],
+      "why_layer": "Proves the route maps the length error to the API 400 body; L1 covers the boundary itself.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor"],
+        "when": "POST /api/auth/login with a 255-char email and password 'x'",
+        "then": ["status 400", "body is exactly { \"error\": \"Field :email is too long.\" }"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-042",
+      "title": "A 129-char password returns 400 'Field :password is too long.'",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC9"], "technique": ["Boundary"],
+      "why_layer": "Proves the route maps the length error to the API 400 body before any hashing; L1 covers the boundary itself.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded as 'tester@example.com'"],
+        "when": "POST /api/auth/login with email 'tester@example.com' and a 129-char password",
+        "then": ["status 400", "body is exactly { \"error\": \"Field :password is too long.\" }"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-043",
+      "title": "At the API, a 254-code-point email and a 128-code-point password of astral chars pass validation (401, not 400)",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC9"], "technique": ["Boundary", "Error guessing"],
+      "why_layer": "Catches a route-level schema (for example zod max, which counts UTF-16 units) that differs from the shared validator; only the wired route shows it.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "no account for the emails used"],
+        "when": "POST /api/auth/login with each row (rows: unknown email of 242 ASCII chars + 12 × U+1F600 (254 code points, 266 UTF-16 units) + password 'x'; 'nobody@example.com' + password of 128 × U+1F600 (256 UTF-16 units))",
+        "then": ["every row returns 401 { \"error\": \"Invalid email or password\" }"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-044",
+      "title": "An empty email with an empty password returns only 'Field :email is required.'",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC10", "REQ-001.AC8"], "technique": ["Decision table"],
+      "why_layer": "Proves the API answers with the first failing check only; the full order table is at L1 (REQ-001-TC-012).",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor"],
+        "when": "POST /api/auth/login with { \"email\": \"\", \"password\": \"\" }",
+        "then": ["status 400", "body is exactly { \"error\": \"Field :email is required.\" }"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-045",
+      "title": "A missing, null or non-string email returns 400 'Field :email is required.'",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC13"], "technique": ["Equivalence"],
+      "why_layer": "Catches a route schema or body parser that rejects bad types with its own 400 or 500 before the shared validator runs.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor"],
+        "when": "POST /api/auth/login with password 'x' and each email row (rows: field missing, null, 42, true, [\"a\"], {\"a\":1})",
+        "then": ["every row returns 400 with body exactly { \"error\": \"Field :email is required.\" }"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-046",
+      "title": "A missing, null or non-string password returns 400 'Field :password is required.'",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC13"], "technique": ["Equivalence"],
+      "why_layer": "Catches a route schema or the hasher throwing on a non-string password (500) before the shared validator runs.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded as 'tester@example.com'"],
+        "when": "POST /api/auth/login with email 'tester@example.com' and each password row (rows: field missing, null, 42, true, [\"a\"], {\"a\":1})",
+        "then": ["every row returns 400 with body exactly { \"error\": \"Field :password is required.\" }", "no row returns 401 or sets a session cookie"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-047",
+      "title": "Unknown extra fields in the body are ignored",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC3"], "technique": ["Error guessing"],
+      "why_layer": "Catches a strict route schema that rejects extra keys; only the wired route shows it.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded as 'tester@example.com'"],
+        "when": "POST /api/auth/login with { \"email\": \"tester@example.com\", \"password\": <seeded password>, \"remember\": true, \"role\": \"Admin\" }",
+        "then": ["status 200", "user.role is \"Tester\""] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-048",
+      "title": "A raw body that is not a JSON object returns 400 'Request body must be a JSON object.'",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC14"], "technique": ["Equivalence", "Error guessing"],
+      "why_layer": "Parsing happens in Express body-parsing middleware, whose default errors are HTML; only the wired app shows the JSON answer.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor"],
+        "when": "POST /api/auth/login with Content-Type application/json and each raw body row (rows: no body, '{', '[]', '\"abc\"', '42', 'null')",
+        "then": ["every row returns 400 with Content-Type application/json and body exactly { \"error\": \"Request body must be a JSON object.\" }"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-049",
+      "title": "A missing Content-Type or a media type other than application/json returns 400 'Request body must be a JSON object.'",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC14"], "technique": ["Equivalence"],
+      "why_layer": "Content-Type handling is in the HTTP middleware; only the wired app shows it.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "a body that is a valid JSON object { \"email\": \"lead@example.com\", \"password\": \"x\" }"],
+        "when": "POST /api/auth/login with each Content-Type row (rows: header missing, text/plain, application/merge-patch+json)",
+        "then": ["every row returns 400 with body exactly { \"error\": \"Request body must be a JSON object.\" }"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-050",
+      "title": "Content-Type 'application/json; charset=utf-8' is accepted",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC14"], "technique": ["Equivalence"],
+      "why_layer": "Parameter handling of Content-Type is in the HTTP middleware; only the wired app shows it.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded as 'tester@example.com'"],
+        "when": "POST /api/auth/login with Content-Type 'application/json; charset=utf-8' and valid credentials",
+        "then": ["status 200 with the Tester's user object"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-051",
+      "title": "A body of exactly 16,384 bytes is processed normally",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC15"], "technique": ["Boundary"],
+      "why_layer": "The size limit is a body-parser setting; only the wired app shows where the boundary falls.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded as 'tester@example.com'"],
+        "when": "POST /api/auth/login with valid credentials and an ignored 'pad' field sized so the body is exactly 16,384 bytes",
+        "then": ["status 200 with the Tester's user object"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-052",
+      "title": "A body of 16,385 bytes returns 413 'Request body is too large.'",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC15"], "technique": ["Boundary"],
+      "why_layer": "The size limit and its error body come from the body parser and the error handler wired together.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded as 'tester@example.com'"],
+        "when": "POST /api/auth/login with valid credentials and a 'pad' field sized so the body is 16,385 bytes",
+        "then": ["status 413", "body is exactly { \"error\": \"Request body is too large.\" } with Content-Type application/json", "no session cookie is set"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-053",
+      "title": "An oversized body is rejected with 413 before the Content-Type check",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L3", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC15", "REQ-001.AC14"], "technique": ["Decision table"],
+      "why_layer": "The order of the size check and the Content-Type check is set by middleware order, which only the wired app shows.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor"],
+        "when": "POST /api/auth/login with Content-Type text/plain and a 16,385-byte body",
+        "then": ["status 413", "body is exactly { \"error\": \"Request body is too large.\" }"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-054",
+      "title": "A sign-in that carries a planted session token gets a different token in Set-Cookie",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: session fixation (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC12"], "technique": ["Error guessing"],
+      "why_layer": "Session creation and the Set-Cookie header come from the wired login route and session store.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded as 'tester@example.com'", "a session cookie with the planted value 'planted-token-0001' that matches no session"],
+        "when": "POST /api/auth/login with valid credentials and that cookie",
+        "then": ["status 200", "the Set-Cookie session token is non-empty and is not 'planted-token-0001'"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-055",
+      "title": "A second sign-in that carries the first sign-in's token gets a new, different token",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: session fixation (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC12"], "technique": ["Error guessing"],
+      "why_layer": "Reuse of a live session would happen in the wired session store; only L3 sees both tokens.",
+      "scenario": {
+        "given": ["PER-003 Tester who signed in once and holds token T1 from that response's Set-Cookie"],
+        "when": "POST /api/auth/login with valid credentials and the cookie carrying T1",
+        "then": ["status 200", "the Set-Cookie session token is non-empty and differs from T1"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-056",
+      "title": "NFR-5 (c): a successful sign-in with a canary password leaves the canary and the session token out of every log line and response body",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: credential handling (bindings §4, NFR-5)",
+      "refs": ["REQ-001", "REQ-001.AC3"], "technique": ["Error guessing"],
+      "why_layer": "Leaks happen across logging, error handling and serialization; only the wired app with an injected capturing logger shows them.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded with a unique canary password generated for this test", "the app from createApp with an injected logger that captures every line"],
+        "when": "POST /api/auth/login with the Tester's email and the canary password",
+        "then": ["status 200", "no captured log line contains the canary or the token from Set-Cookie", "the response body contains neither the canary nor that token"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-057",
+      "title": "NFR-5 (c): a failed sign-in with a canary password leaves the canary out of every log line and response body",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L3", "risk": "High: credential handling (bindings §4, NFR-5)",
+      "refs": ["REQ-001", "REQ-001.AC5"], "technique": ["Error guessing"],
+      "why_layer": "Failure paths often log the request body; only the wired app with an injected capturing logger shows it.",
+      "scenario": {
+        "given": ["PER-003 Tester seeded with a password other than the canary", "a unique canary password generated for this test", "the app from createApp with an injected logger that captures every line"],
+        "when": "POST /api/auth/login with the Tester's email and the canary as the password",
+        "then": ["status 401", "no captured log line contains the canary", "the response body does not contain the canary"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-058",
+      "title": "Tester signs in and sees the Projects dashboard with their name in the header (journey J1, sign-in part)",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L4", "risk": "High: authentication (bindings §4)", "journey": "J1",
+      "refs": ["REQ-001", "REQ-001.AC1", "REQ-001.AC2"], "technique": ["Single"],
+      "why_layer": "J1 is a critical journey; L1–L3 cases cover the rules, and only a real browser against the running app shows that form, API, session cookie and dashboard work together. Runs in the chrome and webkit projects (NFR-4) with one persona; sign-out belongs to REQ-006 and continues from this case's signed-in state in the same Playwright spec (owner decision 2026-12-08).",
+      "scenario": {
+        "given": ["PER-003 Tester, signed out, seeded account (credentials from the seed or .env)", "the app running on a fresh database"],
+        "when": "the Tester signs in on the Sign in page with their email and password",
+        "then": ["the Projects dashboard is shown: the URL path is /projects and data-testid=\"projects-dashboard\" is visible", "data-testid=\"current-user-name\" shows the Tester's display name"] },
+      "steps": [
+        { "action": "Open the Sign in page (/signin)",
+          "expected": "The form shows the inputs \"Email\" and \"Password\" and the button \"Sign in\"",
+          "do": [{ "op": "goto", "path": "/signin" }],
+          "check": [{ "op": "visible", "target": { "testid": "signin-email" } },
+                    { "op": "visible", "target": { "testid": "signin-password" } },
+                    { "op": "visible", "target": { "testid": "signin-submit" } }] },
+        { "action": "Enter the Tester's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [{ "op": "fill", "target": { "testid": "signin-email" }, "value": "{{PER-003.email}}" }] },
+        { "action": "Enter the Tester's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [{ "op": "fill", "target": { "testid": "signin-password" }, "value": "{{PER-003.password}}" }] },
+        { "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown, the Sign in form is gone, and the header shows the Tester's display name",
+          "do": [{ "op": "click", "target": { "testid": "signin-submit" } }],
+          "check": [{ "op": "url", "value": "/projects" },
+                    { "op": "visible", "target": { "testid": "projects-dashboard" } },
+                    { "op": "text", "target": { "testid": "current-user-name" }, "value": "{{PER-003.name}}" },
+                    { "op": "hidden", "target": { "testid": "signin-submit" } }] }
+      ],
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-059",
+      "title": "A second user whose normalised email equals an existing user's is rejected, including non-ASCII letter case",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L2", "risk": "High: authentication, account confusion (bindings §4)",
+      "refs": ["REQ-001"], "technique": ["Equivalence", "Error guessing"],
+      "why_layer": "Uniqueness is enforced where users are written to SQLite (seed builder → unique index on the stored email), and SQLite's NOCASE and lower() fold ASCII only; only the real engine shows it.",
+      "scenario": {
+        "given": ["PER-003 Tester inserted through the seed's user builder with the row's first email (rows: 'tester@example.com'; 'ölaf@example.com')"],
+        "when": "the seed's user builder inserts a second user with the row's second email (rows: 'Tester@Example.com'; 'ÖLAF@example.com')",
+        "then": ["the insert fails with an error", "the users table holds exactly one user whose stored email is the row's normalised email ('tester@example.com'; 'ölaf@example.com')"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-060",
+      "title": "The Sign in inputs are labelled 'Email' and 'Password' and the button is named 'Sign in'",
+      "section": "Access/Sign in",
+      "persona": "PER-005", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001"], "technique": ["Single"],
+      "why_layer": "Labels and accessible names are in the rendered markup; a component render queried by accessible name shows them.",
+      "scenario": {
+        "given": ["PER-005 Signed-out visitor", "the Sign in page rendered"],
+        "when": "the form is queried by accessible name",
+        "then": ["getByLabelText('Email') is the signin-email input", "getByLabelText('Password') is the signin-password input", "getByRole('button', { name: 'Sign in' }) is signin-submit"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-061",
+      "title": "A new submit first removes the previous field messages",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC8"], "technique": ["Error guessing"],
+      "why_layer": "Clearing the previous field messages is form state; a component test with a pending mocked fetch shows it.",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin", "\"Email is required\" and \"Password is required\" shown from the previous submit", "Email now 'tester@example.com' and Password 'Secret-Pass1'", "fetch mocked to stay pending"],
+        "when": "the Tester clicks \"Sign in\"",
+        "then": ["signin-email-error and signin-password-error are not rendered", "fetch was called exactly 1 time"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-062",
+      "title": "NFR-5: hashing the same password twice gives different salts",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: credential handling (bindings §4, NFR-5)",
+      "refs": ["REQ-001"], "technique": ["Error guessing"],
+      "why_layer": "Salt generation happens inside the password hasher; two direct hash calls show it without a database.",
+      "scenario": {
+        "given": ["PER-003 Tester", "the password hasher"],
+        "when": "'Secret-Pass1' is hashed twice",
+        "then": ["the two PHC strings have different salt segments", "each PHC string verifies 'Secret-Pass1'"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-063",
+      "title": "A 400 shows the response's error text as the alert and keeps both fields",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC18"], "technique": ["Equivalence"],
+      "why_layer": "Mapping a 400 to the form is UI logic; only a mocked fetch can return the AC14 body error or a field error the UI validator passed, because the real form never sends such a request.",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1'", "fetch mocked per row to answer POST /api/auth/login with 400 and body { \"error\": E } (rows E: \"Request body must be a JSON object.\" (AC14); \"Field :email is too long.\" (AC9); \"Field :password is required.\" (AC8))"],
+        "when": "the Tester clicks \"Sign in\"",
+        "then": ["data-testid=\"signin-alert\" has role=\"alert\", text exactly E, and comes before the form fields", "signin-email still has the value 'tester@example.com' and signin-password still has the value 'Secret-Pass1'", "the router location is still /signin and current-user-name is not rendered", "the \"Sign in\" button is enabled"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    }
+  ]
+}
