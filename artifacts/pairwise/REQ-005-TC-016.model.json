@@ -1,0 +1,22 @@
+{
+  "feature": "REQ-005.AC8 / NFR-6 refused request body: endpoint x body class x refusal reason decides connection handling of the 401 (High: security, 3-way = full product)",
+  "refs": ["REQ-005", "REQ-005.AC8"],
+  "strength": 3,
+  "parameters": {
+    "endpoint": ["auth_me", "guarded_read", "unknown_path"],
+    "body": ["none", "cl_1048576_full", "cl_1048577_headers_only", "chunked_1048576_terminated", "chunked_1048577_unterminated"],
+    "refusal": ["not_signed_in", "session_expired"]
+  },
+  "constraints": [
+    {
+      "if": { "body": ["none", "cl_1048576_full", "chunked_1048576_terminated"] },
+      "then": "expect_401_connection_kept_open",
+      "why": "NFR-6 (a), AC8 (a) and the end of AC8 (c): body size at most 1,048,576, read in full; the 401 leaves the connection open and a second request on it is answered."
+    },
+    {
+      "if": { "body": ["cl_1048577_headers_only", "chunked_1048577_unterminated"] },
+      "then": "expect_401_connection_close_then_eof",
+      "why": "NFR-6 (b), (c) and AC8 (b), (c): over 1,048,576 bytes; 401 with Connection: close, then the server closes the connection."
+    }
+  ]
+}

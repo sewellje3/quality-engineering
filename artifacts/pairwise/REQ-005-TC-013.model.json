@@ -1,0 +1,31 @@
+{
+  "feature": "REQ-005 session at sign-in: carried session x sign-in outcome decides what happens to the carried token (AC5-AC7); decision table, full product",
+  "refs": ["REQ-005", "REQ-005.AC5", "REQ-005.AC6", "REQ-005.AC7"],
+  "strength": "full",
+  "parameters": {
+    "carried": ["live_same_user", "live_other_user", "expired", "ended", "unknown_token"],
+    "outcome": ["ok_200", "bad_request_400", "bad_credentials_401", "too_large_413", "locked_429", "fault_5xx"]
+  },
+  "constraints": [
+    {
+      "if": { "carried": ["live_same_user", "live_other_user", "expired"], "outcome": "ok_200" },
+      "then": "expect_old_token_not_signed_in",
+      "why": "AC6: a successful sign-in ends a carried session that has not been ended (live or expired, same or other user)."
+    },
+    {
+      "if": { "carried": ["live_same_user", "live_other_user"], "outcome": ["bad_request_400", "bad_credentials_401", "too_large_413", "locked_429", "fault_5xx"] },
+      "then": "expect_old_token_authenticated",
+      "why": "AC7: any non-200 sign-in leaves the carried session unchanged; it is live, so it is authenticated (REQ-004.AC6 for the 429: the lock does not touch sessions)."
+    },
+    {
+      "if": { "carried": "expired", "outcome": ["bad_request_400", "bad_credentials_401", "too_large_413", "locked_429", "fault_5xx"] },
+      "then": "expect_old_token_session_expired",
+      "why": "AC7: unchanged and expired, so AC2 'Session expired', not ended."
+    },
+    {
+      "if": { "carried": ["ended", "unknown_token"] },
+      "then": "expect_old_token_not_signed_in",
+      "why": "AC5 (unknown token stays not signed in after a successful sign-in) and AC3 (an ended session is never live again), whatever the outcome."
+    }
+  ]
+}

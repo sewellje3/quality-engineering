@@ -1,0 +1,680 @@
+{
+  "req": "REQ-005",
+  "generated": "2026-12-08",
+  "cases": [
+    {
+      "key": "REQ-005-TC-001",
+      "title": "The session lifetime predicate is live strictly before sign-in time + 28,800,000 ms and expired from that instant on",
+      "section": "Access/Sessions",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC1"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Whether a session is live is a pure comparison of its sign-in time and the clock reading; a direct call shows the 1 ms boundary with no database or HTTP.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester's session with sign-in time t0 = 2026-12-08T09:00:00.000Z",
+          "the lifetime predicate the session check uses (sign-in time, clock reading) → live | expired"
+        ],
+        "when": "the predicate is called for each clock-reading row: t0 − 1 ms, t0, t0 + 28,799,999 ms, t0 + 28,800,000 ms, t0 + 28,800,001 ms",
+        "then": [
+          "t0 − 1 ms, t0 and t0 + 28,799,999 ms return live",
+          "t0 + 28,800,000 ms and t0 + 28,800,001 ms return expired"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-002",
+      "title": "Activity does not extend a session: after requests during its 8 hours, a request at sign-in + 28,800,000 ms gets 401 Session expired",
+      "section": "Access/Sessions",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC1",
+        "REQ-005.AC2"
+      ],
+      "technique": [
+        "Boundary",
+        "Error guessing"
+      ],
+      "why_layer": "A sliding-expiry defect lives in the wiring (the check rewriting the session's time on each request), so only requests through the wired app with an injected clock show it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in through POST /api/auth/login at injected clock t0; app from createApp with in-memory SQLite and the 4 seeded users",
+          "GET /api/auth/me with that cookie already answered 200 at t0 + 1 h, t0 + 4 h and t0 + 28,799,999 ms"
+        ],
+        "when": "GET /api/auth/me with the same cookie at injected clock t0 + 28,800,000 ms",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Session expired\" }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-003",
+      "title": "The session check answers by session state alone on every session-authenticated endpoint, whatever Authorization header rides along (session state × endpoint class × Authorization)",
+      "section": "Access/Sessions",
+      "persona": "PER-005",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC1",
+        "REQ-005.AC2",
+        "REQ-005.AC3",
+        "REQ-005.AC9"
+      ],
+      "technique": [
+        "Pairwise",
+        "Boundary"
+      ],
+      "why_layer": "Which routes sit behind the session check, and what each refusal does to stored data, exist only in the wired Express app (auth router, public health route, requireSession, registry, 404 catch-all), so only Supertest on createApp shows them. Its none × auth_me rows replace the stub test 'REQ-005 stub: no session cookie gets 401 Not signed in' in apps/api/src/auth/session.int.test.ts.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-005-TC-003.model.json",
+        "strength": 3,
+        "rows": "artifacts/pairwise/REQ-005-TC-003.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "app from createApp with in-memory SQLite, the 4 seeded users and an injected clock; the extend seam registers a probe write route: registry.route('post', '/api/_probe', 'manage_projects_users', handler), whose handler inserts the user 'probe@example.com' (Tester) and answers 201",
+          "each row runs on a fresh seededApp({ now }) (no shared state between rows); in the none, unknown_token, empty_value and ended_by_ac6 rows the clock is t0 + 28,799,999 ms, and in ended_by_ac6 session A (signed in at t0) was ended by a sign-in carrying it at t0 + 1 h",
+          "session row: none = no Cookie header (PER-005); live = PER-001 Admin signed in at t0, clock at t0 + 28,799,999 ms; expired = the same at t0 + 28,800,000 ms, not ended; unknown_token = Cookie tcm_session=<43-char base64url value never issued>; empty_value = Cookie tcm_session=; ended_by_ac6 = PER-001 Admin's session A ended by a successful sign-in that carried A, then A's cookie sent",
+          "endpoint row: auth_me = GET /api/auth/me; guarded_read = GET /api/users; guarded_write = POST /api/_probe with no body; unknown_path = GET /api/nope; unregistered_method = POST /api/health; public_health = GET /api/health",
+          "authorization row: absent; basic = Authorization: Basic base64('viewer@example.com:anything'); bearer = Authorization: Bearer x (PER-006's header, ignored outside /api/v2)"
+        ],
+        "when": "the row's request is sent with the row's cookie and Authorization header",
+        "then": [
+          "expect_401_not_signed_in rows: status 401, body exactly { \"error\": \"Not signed in\" }, and the users table still has 4 rows",
+          "expect_401_session_expired rows: status 401, body exactly { \"error\": \"Session expired\" }, and the users table still has 4 rows",
+          "expect_200_user rows: status 200, body exactly { \"user\": { \"id\": 1, \"name\": the stored Admin name, \"email\": the stored Admin email, \"role\": \"Admin\" } } (keys exactly id, name, email, role)",
+          "expect_200_users rows: status 200 with a 'users' array of 4 entries",
+          "expect_201_probe_written rows: status 201 and the users table has 5 rows (positive control for 'changes nothing')",
+          "expect_404_not_found rows: status 404, body exactly { \"error\": \"Not found\" } (REQ-002.AC6)",
+          "expect_200_health rows: status 200 with the same health body as the same request with no cookie"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-004",
+      "title": "An expired session that was never ended keeps answering 401 Session expired, 30 days later and after earlier refusals (no purge)",
+      "section": "Access/Sessions",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC2"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "A check that deletes an expired row when it first refuses it would turn the second answer into 'Not signed in'; only repeated requests through the wired app show it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in at injected clock t0",
+          "GET /api/auth/me with that cookie already answered 401 { \"error\": \"Session expired\" } at t0 + 28,800,000 ms"
+        ],
+        "when": "GET /api/auth/me with the same cookie at t0 + 30 days",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Session expired\" }, not \"Not signed in\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-005",
+      "title": "GET /api/auth/me with a live session returns exactly id, name, email and role of that session's user, for each of the 4 roles",
+      "section": "Access/Sessions",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC9"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The body joins the session to the user's record and serialises it, and NFR-5 forbids extra keys; only the wired app shows the exact JSON. Replaces the stub test 'REQ-005 stub: a valid session gets 200 with the user object' in apps/api/src/auth/session.int.test.ts.",
+      "scenario": {
+        "given": [
+          "role rows: PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer, each signed in through POST /api/auth/login; app from createApp with in-memory SQLite and the 4 seeded users",
+          "the clock is still before sign-in time + 28,800,000 ms"
+        ],
+        "when": "GET /api/auth/me with the row's session cookie",
+        "then": [
+          "status 200 and the body has exactly one top-level key 'user' whose keys are exactly id, name, email, role",
+          "id is an integer equal to that seeded user's id; name and email equal the stored values; role is the row's role (\"Admin\", \"Lead\", \"Tester\" or \"Viewer\")",
+          "no password hash, session token, token hash or sign-in time appears anywhere in the body (NFR-5)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-006",
+      "title": "After a signed-in user's name, email and role change, the next GET /api/auth/me with the same cookie returns the new values",
+      "section": "Access/Sessions",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC9"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Values cached at sign-in are a wiring defect between the session and the users table, visible only through the wired app.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in; GET /api/auth/me with that cookie returned role \"Lead\"",
+          "the Lead's users row is then changed through the test's database handle (REQ-007 user management is not built): name 'Lead Renamed', email 'lead2@example.com', role 'Tester'"
+        ],
+        "when": "GET /api/auth/me with the same cookie",
+        "then": [
+          "status 200 and user is exactly { \"id\": <the Lead's id, unchanged>, \"name\": \"Lead Renamed\", \"email\": \"lead2@example.com\", \"role\": \"Tester\" }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-007",
+      "title": "With two tcm_session cookies, both live, the first one authenticates the request",
+      "section": "Access/Sessions",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC9"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Which cookie the session check reads is only observable as the user the wired app answers with; a last-wins parser shows the other user.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin's live session A and PER-004 Viewer's live session B"
+        ],
+        "when": "GET /api/auth/me with the header Cookie: tcm_session=<A>; tcm_session=<B>",
+        "then": [
+          "status 200 and user.role is \"Admin\" (session A's user), not \"Viewer\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-008",
+      "title": "With two tcm_session cookies, an unknown first one and a live second one, the request gets 401 Not signed in",
+      "section": "Access/Sessions",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC3"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "An 'any valid cookie wins' check is a wiring choice in the session check, visible only as the answer of the wired app.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin's live session A",
+          "a 43-char base64url token U that was never issued"
+        ],
+        "when": "GET /api/auth/me with the header Cookie: tcm_session=<U>; tcm_session=<A>",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Not signed in\" }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-009",
+      "title": "A successful sign-in carrying two tcm_session cookies ends only the first carried session; the second stays live",
+      "section": "Access/Sessions",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC6"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Which carried session the sign-in transaction ends is decided across the cookie parser, login route and session store; only the wired app shows it.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead's live session A and PER-004 Viewer's live session B"
+        ],
+        "when": "PER-003 Tester signs in successfully with POST /api/auth/login and the header Cookie: tcm_session=<A>; tcm_session=<B>",
+        "then": [
+          "GET /api/auth/me with only A's cookie returns 401 { \"error\": \"Not signed in\" }",
+          "GET /api/auth/me with only B's cookie returns 200 with user.role \"Viewer\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-010",
+      "title": "Over plain HTTP the session cookie is tcm_session, HttpOnly, SameSite=Lax, Path=/, with no Expires, Max-Age or Secure",
+      "section": "Access/Sessions",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The Set-Cookie header is written by Express from the login route's options and req.secure; only an HTTP response from the wired app shows its attributes.",
+      "scenario": {
+        "given": [
+          "app from createApp served by a plain Node HTTP server; PER-003 Tester's seeded credentials"
+        ],
+        "when": "POST /api/auth/login with the correct credentials over plain HTTP, with no X-Forwarded-Proto header",
+        "then": [
+          "status 200 and exactly one Set-Cookie header for tcm_session, whose value is non-empty",
+          "its attributes include HttpOnly, SameSite=Lax and Path=/",
+          "its attributes include none of Expires, Max-Age or Secure"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-011",
+      "title": "Over HTTPS terminated at the app the session cookie is Secure, with HttpOnly, SameSite=Lax, Path=/ and no Expires or Max-Age",
+      "section": "Access/Sessions",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "req.secure is true only when TLS terminates at the app, so the app must run on a Node HTTPS server; no lower layer has a TLS socket.",
+      "scenario": {
+        "given": [
+          "app from createApp served by https.createServer with a self-signed test certificate generated for the test; the client accepts that certificate",
+          "PER-003 Tester's seeded credentials"
+        ],
+        "when": "POST /api/auth/login with the correct credentials over HTTPS",
+        "then": [
+          "status 200 and the tcm_session Set-Cookie includes Secure, HttpOnly, SameSite=Lax and Path=/",
+          "it includes neither Expires nor Max-Age"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-012",
+      "title": "A plain-HTTP sign-in with X-Forwarded-Proto: https gets a session cookie without Secure (trust proxy is off)",
+      "section": "Access/Sessions",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC4"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Whether a forwarded header makes req.secure true depends on the app's Express 'trust proxy' setting; only the wired app shows it.",
+      "scenario": {
+        "given": [
+          "app from createApp served by a plain Node HTTP server; PER-003 Tester's seeded credentials"
+        ],
+        "when": "POST /api/auth/login with the correct credentials over plain HTTP and the header X-Forwarded-Proto: https",
+        "then": [
+          "status 200 and the tcm_session Set-Cookie does not include Secure"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-013",
+      "title": "What a sign-in does to the session its request carried depends on the carried session and the sign-in outcome (carried session × outcome)",
+      "section": "Access/Sessions",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC3",
+        "REQ-005.AC5",
+        "REQ-005.AC6",
+        "REQ-005.AC7"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Ending the carried session runs across the cookie parser, the login route's validation, lockout (REQ-004) and the session store in one transaction; only the wired app shows the old token's state afterwards.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-005-TC-013.model.json",
+        "strength": "full",
+        "rows": "artifacts/pairwise/REQ-005-TC-013.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "app from createApp with in-memory SQLite, the 4 seeded users and an injected clock at t0; the sign-in in When is PER-003 Tester's",
+          "each row runs on a fresh seededApp({ now })",
+          "carried row (the cookie the sign-in sends): live_same_user = Tester's session S signed in at t0, sign-in at t0 + 1 h; live_other_user = PER-002 Lead's session S at t0, sign-in at t0 + 1 h; expired = Tester's session S at t0, sign-in at t0 + 28,800,000 ms; ended = Tester's session S already ended by an earlier successful sign-in that carried it; unknown_token = a 43-char base64url token S that was never issued",
+          "outcome row: ok_200 = correct Tester credentials; bad_request_400 = Tester email and password ''; bad_credentials_401 = Tester email and a wrong password; too_large_413 = a valid JSON object of 16,385 bytes; locked_429 = correct credentials after the Tester's email was locked by 5 failures at the same clock reading (REQ-004.AC3, AC4); fault_5xx = correct credentials while a SQLite trigger on the test's database handle aborts every INSERT into sessions",
+          "the lock (locked_429) and the trigger (fault_5xx) are set up after S exists"
+        ],
+        "when": "POST /api/auth/login with the row's body and the header Cookie: tcm_session=<S>",
+        "then": [
+          "the sign-in response status is the row's outcome (200, 400, 401, 413, 429, or 500–599)",
+          "expect_old_token_not_signed_in rows: GET /api/auth/me with S at the same clock returns 401 { \"error\": \"Not signed in\" } (an expired S that was ended answers 'Not signed in', not 'Session expired')",
+          "expect_old_token_authenticated rows: GET /api/auth/me with S at the same clock returns 200 with S's user (Tester or Lead), and GET /api/auth/me with S at t0 + 28,800,000 ms returns 401 { \"error\": \"Session expired\" } (S unchanged: its sign-in time was not refreshed)",
+          "expect_old_token_session_expired rows: GET /api/auth/me with S at the same clock returns 401 { \"error\": \"Session expired\" }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-014",
+      "title": "When creating the new session fails, the sign-in session swap leaves the carried session live and stores no new session",
+      "section": "Access/Sessions",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Atomicity is a property of the session repository's transaction on the real SQLite engine; a real trigger failure on one integration point shows it without HTTP.",
+      "scenario": {
+        "given": [
+          "a SQLite database with the 4 seeded users and PER-003 Tester's live session A",
+          "a trigger BEFORE INSERT ON sessions that raises ABORT"
+        ],
+        "when": "the sign-in session swap is called to end A and create a new session for the Tester",
+        "then": [
+          "the call fails",
+          "session A's row is exactly as before (not ended) and the sessions table has the same row count as before"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-015",
+      "title": "When ending the carried session fails, the sign-in session swap creates no new session",
+      "section": "Access/Sessions",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Atomicity is a property of the session repository's transaction on the real SQLite engine; a real trigger failure on one integration point shows it without HTTP.",
+      "scenario": {
+        "given": [
+          "a SQLite database with the 4 seeded users and PER-003 Tester's live session A",
+          "triggers BEFORE UPDATE ON sessions and BEFORE DELETE ON sessions that raise ABORT"
+        ],
+        "when": "the sign-in session swap is called to end A and create a new session for the Tester",
+        "then": [
+          "the call fails",
+          "the sessions table holds exactly the rows it held before (no new session; A unchanged)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-016",
+      "title": "NFR-6 (a)–(c), 401 half: A 401 refusal reads at most 1,048,576 body bytes: at or under the cap the connection stays open, over it the 401 carries Connection: close and the server closes (endpoint × body class × refusal)",
+      "section": "Access/Sessions",
+      "persona": "PER-005",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC8"
+      ],
+      "technique": [
+        "Pairwise",
+        "Boundary"
+      ],
+      "why_layer": "Connection handling is visible only on a real socket against the listening app; Supertest cannot hold a body back or send a second request on the same connection, so the test uses a raw net.Socket. Traces to NFR-6 (a)–(c) as well as AC8; NFR-6 is named in the title because the cases schema accepts only REQ ids in refs.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-005-TC-016.model.json",
+        "strength": 3,
+        "rows": "artifacts/pairwise/REQ-005-TC-016.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "app from createApp listening on an ephemeral port with in-memory SQLite, the 4 seeded users and an injected clock; the client is a raw net.Socket sending HTTP/1.1",
+          "each row runs on a fresh app instance",
+          "refusal row: not_signed_in = no Cookie header (PER-005); session_expired = PER-003 Tester's cookie, signed in at t0, clock at t0 + 28,800,000 ms",
+          "endpoint row: auth_me = GET /api/auth/me; guarded_read = GET /api/users; unknown_path = GET /api/nope",
+          "body row (Content-Type: application/json on every row, so a JSON body parser mounted before the session check would answer 413 and fail the row): none = no Content-Length or Transfer-Encoding; cl_1048576_full = Content-Length: 1048576 and all 1,048,576 bytes sent; cl_1048577_headers_only = Content-Length: 1048577 and no body byte sent; chunked_1048576_terminated = Transfer-Encoding: chunked, 16 chunks of 65,536 bytes then '0\\r\\n\\r\\n'; chunked_1048577_unterminated = the same 16 chunks plus the exact bytes '1\r\nX\r\n' and no '0\r\n\r\n'"
+        ],
+        "when": "the client writes the row's request bytes exactly as listed and then only reads",
+        "then": [
+          "every row: the first response is status 401 with body exactly { \"error\": \"Not signed in\" } (not_signed_in) or { \"error\": \"Session expired\" } (session_expired)",
+          "expect_401_connection_kept_open rows: the 401 has no 'Connection: close' header, and a second request GET /api/health written on the same socket afterwards gets 200",
+          "expect_401_connection_close_then_eof rows: the 401 has the header Connection: close, then the socket receives EOF (end) from the server with no reset, within the test timeout, without the client sending any further byte"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-017",
+      "title": "NFR-6 (b), 403 half: a Viewer's GET /api/users with Content-Length: 1048577 gets the REQ-002.AC2 403 with Connection: close and the server closes the connection",
+      "section": "Access/Sessions",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: security, permissions (bindings §4)",
+      "refs": [
+        "REQ-005",
+        "REQ-002",
+        "REQ-002.AC2"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The 401 and 403 share the refusal REQ-005 rebuilds; connection handling is visible only on a raw socket against the listening app (owner decision 2026-12-08, 'who proves the 403 half of NFR-6': one L3 case in REQ-005's cases file). Traces to NFR-6 (b); NFR-6 is named in the title because the cases schema accepts only REQ ids in refs.",
+      "scenario": {
+        "given": [
+          "app from createApp listening on an ephemeral port with in-memory SQLite and the 4 seeded users; the client is a raw net.Socket sending HTTP/1.1",
+          "PER-004 Viewer's live session cookie"
+        ],
+        "when": "the client writes GET /api/users with the Viewer's cookie, Content-Type: application/json and Content-Length: 1048577, sends no body byte, then only reads",
+        "then": [
+          "status 403 with body exactly { \"error\": \"You are not allowed to perform this action.\" } and the header Connection: close",
+          "the socket then receives EOF from the server with no reset, within the test timeout"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-005-TC-018",
+      "title": "A successful sign-in carrying an unknown token first and a live session second leaves the second session live",
+      "section": "Access/Sessions",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "persona": "PER-003",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC5",
+        "REQ-005.AC6"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "A sign-in that ends the first carried cookie that matches a session (instead of only the first cookie) is a lookup choice in the login route, visible only through the wired app.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer's live session B",
+          "a 43-char base64url token U that was never issued"
+        ],
+        "when": "PER-003 Tester signs in successfully with POST /api/auth/login and the header Cookie: tcm_session=<U>; tcm_session=<B>",
+        "then": [
+          "the sign-in returns 200",
+          "GET /api/auth/me with only B's cookie returns 200 with user.role \"Viewer\" (B is never ended)"
+        ]
+      }
+    },
+    {
+      "key": "REQ-005-TC-019",
+      "title": "A session cookie with broken percent-encoding gets 401 Not signed in, not a 5xx",
+      "section": "Access/Sessions",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "persona": "PER-005",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC3",
+        "REQ-005.AC9"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "A parser that decodes the value and throws on bad percent-encoding turns the AC3 401 into a 500. The cookie parser is not exported (the stub's sessionToken() is private), so the observable answer of the wired app is the lowest public interface; if the dev exports the parser, move this to L1 and keep one L3 row.",
+      "scenario": {
+        "given": [
+          "PER-005 signed-out visitor",
+          "app from createApp with in-memory SQLite and the 4 seeded users"
+        ],
+        "when": "GET /api/auth/me with the header Cookie: tcm_session=%E0%A4%A",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Not signed in\" }"
+        ]
+      }
+    },
+    {
+      "key": "REQ-005-TC-020",
+      "title": "A 4,096-character session cookie value gets 401 Not signed in",
+      "section": "Access/Sessions",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "persona": "PER-005",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC3",
+        "REQ-005.AC9"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "A very long value must still be treated as matching no session, not fail in hashing or the lookup. The cookie parser is not exported (the stub's sessionToken() is private), so the observable answer of the wired app is the lowest public interface; if the dev exports the parser, move this to L1 and keep one L3 row.",
+      "scenario": {
+        "given": [
+          "PER-005 signed-out visitor",
+          "app from createApp with in-memory SQLite and the 4 seeded users"
+        ],
+        "when": "GET /api/auth/me with the header Cookie: tcm_session= followed by 4,096 'A' characters",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Not signed in\" }"
+        ]
+      }
+    },
+    {
+      "key": "REQ-005-TC-021",
+      "title": "Look-alike cookie names carrying a live token, with no tcm_session cookie, get 401 Not signed in",
+      "section": "Access/Sessions",
+      "layer": "L3",
+      "risk": "High: security, sessions (bindings §4)",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "persona": "PER-001",
+      "refs": [
+        "REQ-005",
+        "REQ-005.AC3",
+        "REQ-005.AC9"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "A name match by startsWith or includes would authenticate the request as A. The cookie parser is not exported (the stub's sessionToken() is private), so the observable answer of the wired app is the lowest public interface; if the dev exports the parser, move this to L1 and keep one L3 row.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin's live session A",
+          "app from createApp with in-memory SQLite and the 4 seeded users"
+        ],
+        "when": "GET /api/auth/me with the header Cookie: tcm_session2=<A>; xtcm_session=<A>",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Not signed in\" }"
+        ]
+      }
+    }
+  ]
+}

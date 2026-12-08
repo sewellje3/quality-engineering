@@ -22,6 +22,7 @@ split from REQ-001 (Decision Q1, 2026-12-07). Origin: review-1 F1 of artifacts/r
 - 2026-12-07 Jeff Sewell: Q "does a password lockout block API-key access (REQ-003)" (F1) → no; the lock applies to password sign-in only, API keys keep working. (copied from REQ-001)
 - 2026-12-07 Jeff Sewell: Q "how are failures counted" (F1) → a successful sign-in resets the count; attempts during a lock are not counted and do not extend it; the count is 0 when the lock ends. (copied from REQ-001)
 - 2026-12-07 Jeff Sewell: Q1 "how to split REQ-001" (round 2) → option A: four REQs plus NFR-5. REQ-001 Sign in, REQ-004 Sign-in lockout, REQ-005 Sessions and protected pages, REQ-006 Sign out, NFR-5 credential and token handling. References to the lockout move from REQ-001.AC4 to REQ-004. Each new REQ is refined in its own ticket. (copied from REQ-001)
+- 2026-12-08 Jeff Sewell (REQ-005 ticket, build order): REQ-004 is built before REQ-005; REQ-004.AC6 runs on the session check shipped with REQ-002 until REQ-005 replaces it.
 
 ## Findings log
 | Round | Finding | Author response |

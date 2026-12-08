@@ -1,0 +1,47 @@
+{
+  "feature": "REQ-005 session check: session state x endpoint class x Authorization header decides 200 / 401 Not signed in / 401 Session expired / 404 (High: security, 3-way = full product)",
+  "refs": ["REQ-005", "REQ-005.AC1", "REQ-005.AC2", "REQ-005.AC3", "REQ-005.AC9"],
+  "strength": 3,
+  "parameters": {
+    "session": ["none", "live", "expired", "unknown_token", "empty_value", "ended_by_ac6"],
+    "endpoint": ["auth_me", "guarded_read", "guarded_write", "unknown_path", "unregistered_method", "public_health"],
+    "authorization": ["absent", "basic", "bearer"]
+  },
+  "constraints": [
+    {
+      "if": { "endpoint": "public_health" },
+      "then": "expect_200_health",
+      "why": "GET /api/health is public: 200 to a signed-out caller as to a signed-in one, whatever cookie it carries (intro 'Session-authenticated endpoints')."
+    },
+    {
+      "if": { "session": ["none", "unknown_token", "empty_value", "ended_by_ac6"], "endpoint": ["auth_me", "guarded_read", "guarded_write", "unknown_path", "unregistered_method"] },
+      "then": "expect_401_not_signed_in",
+      "why": "AC3 (and AC9 for GET /api/auth/me): no cookie, a cookie that matches no session, or an ended session's cookie; the Authorization header is ignored outside /api/v2 (intro)."
+    },
+    {
+      "if": { "session": "expired", "endpoint": ["auth_me", "guarded_read", "guarded_write", "unknown_path", "unregistered_method"] },
+      "then": "expect_401_session_expired",
+      "why": "AC1 (clock at sign-in + 28,800,000 ms) and AC2; AC9 for GET /api/auth/me."
+    },
+    {
+      "if": { "session": "live", "endpoint": "auth_me" },
+      "then": "expect_200_user",
+      "why": "AC1 (clock at sign-in + 28,799,999 ms) and AC9."
+    },
+    {
+      "if": { "session": "live", "endpoint": "guarded_read" },
+      "then": "expect_200_users",
+      "why": "AC1: authenticated; the session's user is PER-001 Admin, so the REQ-002.AC8 guard allows GET /api/users."
+    },
+    {
+      "if": { "session": "live", "endpoint": "guarded_write" },
+      "then": "expect_201_probe_written",
+      "why": "AC1: authenticated; Admin passes the probe route's guard, so its handler runs (the positive control for 'changes nothing' in AC2, AC3)."
+    },
+    {
+      "if": { "session": "live", "endpoint": ["unknown_path", "unregistered_method"] },
+      "then": "expect_404_not_found",
+      "why": "AC1: authenticated; REQ-002 answers an unmatched /api/ path or method with 404 only after authentication (REQ-002.AC6)."
+    }
+  ]
+}

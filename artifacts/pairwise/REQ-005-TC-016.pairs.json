@@ -1,0 +1,349 @@
+{
+  "feature": "REQ-005.AC8 / NFR-6 refused request body: endpoint x body class x refusal reason decides connection handling of the 401 (High: security, 3-way = full product)",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "8243bd31644f04b1",
+  "strength": "full",
+  "parameters": [
+    "endpoint",
+    "body",
+    "refusal"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "endpoint": "auth_me",
+        "body": "none",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "endpoint": "auth_me",
+        "body": "none",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "endpoint": "auth_me",
+        "body": "cl_1048576_full",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "endpoint": "auth_me",
+        "body": "cl_1048576_full",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "endpoint": "auth_me",
+        "body": "cl_1048577_headers_only",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "endpoint": "auth_me",
+        "body": "cl_1048577_headers_only",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "endpoint": "auth_me",
+        "body": "chunked_1048576_terminated",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "endpoint": "auth_me",
+        "body": "chunked_1048576_terminated",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "endpoint": "auth_me",
+        "body": "chunked_1048577_unterminated",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "endpoint": "auth_me",
+        "body": "chunked_1048577_unterminated",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "endpoint": "guarded_read",
+        "body": "none",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "endpoint": "guarded_read",
+        "body": "none",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "endpoint": "guarded_read",
+        "body": "cl_1048576_full",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "endpoint": "guarded_read",
+        "body": "cl_1048576_full",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "endpoint": "guarded_read",
+        "body": "cl_1048577_headers_only",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "endpoint": "guarded_read",
+        "body": "cl_1048577_headers_only",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    },
+    {
+      "id": 17,
+      "values": {
+        "endpoint": "guarded_read",
+        "body": "chunked_1048576_terminated",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 18,
+      "values": {
+        "endpoint": "guarded_read",
+        "body": "chunked_1048576_terminated",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 19,
+      "values": {
+        "endpoint": "guarded_read",
+        "body": "chunked_1048577_unterminated",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    },
+    {
+      "id": 20,
+      "values": {
+        "endpoint": "guarded_read",
+        "body": "chunked_1048577_unterminated",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    },
+    {
+      "id": 21,
+      "values": {
+        "endpoint": "unknown_path",
+        "body": "none",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 22,
+      "values": {
+        "endpoint": "unknown_path",
+        "body": "none",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 23,
+      "values": {
+        "endpoint": "unknown_path",
+        "body": "cl_1048576_full",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 24,
+      "values": {
+        "endpoint": "unknown_path",
+        "body": "cl_1048576_full",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 25,
+      "values": {
+        "endpoint": "unknown_path",
+        "body": "cl_1048577_headers_only",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    },
+    {
+      "id": 26,
+      "values": {
+        "endpoint": "unknown_path",
+        "body": "cl_1048577_headers_only",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    },
+    {
+      "id": 27,
+      "values": {
+        "endpoint": "unknown_path",
+        "body": "chunked_1048576_terminated",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 28,
+      "values": {
+        "endpoint": "unknown_path",
+        "body": "chunked_1048576_terminated",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_kept_open"
+      ]
+    },
+    {
+      "id": 29,
+      "values": {
+        "endpoint": "unknown_path",
+        "body": "chunked_1048577_unterminated",
+        "refusal": "not_signed_in"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    },
+    {
+      "id": 30,
+      "values": {
+        "endpoint": "unknown_path",
+        "body": "chunked_1048577_unterminated",
+        "refusal": "session_expired"
+      },
+      "expect": [
+        "expect_401_connection_close_then_eof"
+      ]
+    }
+  ],
+  "coverage": {
+    "exhaustive": 30,
+    "valid_rows": 30,
+    "excluded_by_constraints": 0
+  },
+  "warnings": []
+}

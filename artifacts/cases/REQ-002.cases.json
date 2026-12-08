@@ -727,7 +727,7 @@
       "why_layer": "Two sessions of one user exist only through the wired sign-in and session store; a per-session cached role would leave one of them on Admin.",
       "scenario": {
         "given": [
-          "PER-001 Admin signed in twice from two clients with no cookie carried (sessions A and B, both live; REQ-005.AC12 does not end either)",
+          "PER-001 Admin signed in twice from two clients with no cookie carried (sessions A and B, both live; REQ-005.AC6 does not end either)",
           "both A and B got 200 on GET /api/users",
           "users.role then set to \"Lead\" directly in the database"
         ],
