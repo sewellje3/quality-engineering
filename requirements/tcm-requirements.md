@@ -40,7 +40,7 @@ form is `signin-alert`; the field messages are `signin-email-error` and `signin-
 linked to its input by `aria-describedby` (NFR-2, NFR-3). Enter in either input submits the form. The
 UI shows the message under every invalid field at once (AC8, AC9). Each submit first removes the
 alert and the field messages from the previous submit. A sign-in request is *in flight* from submit
-until its response arrives or the 30-second timeout aborts it (AC17); while it is in flight the
+until its response arrives or the 15-second timeout aborts it (AC17); while it is in flight the
 "Sign in" button is disabled, so a second submit sends no second request, and when it ends without a
 successful sign-in the button is enabled again. The Projects dashboard is the route `/projects`; its
 page root is `data-testid="projects-dashboard"` (owner decision 2026-12-08).
@@ -98,12 +98,18 @@ No other response (400, 413, 429, 5xx) is a failed sign-in.
   `{ "error": "Request body must be a JSON object." }`; it is not a failed sign-in.
 - AC15 A `POST /api/auth/login` request whose body is over 16 KB (16,384 bytes) returns **413**
   `{ "error": "Request body is too large." }`; it is not a failed sign-in.
-- AC16 When the sign-in request gets any status other than 200, 400, 401 or 429, or no response within
-  30 seconds (network error, timeout), the UI shows "Sign in failed. Please try again." as an alert
-  (`role="alert"`, `signin-alert`) above the form, and both fields keep their values.
-- AC17 When a sign-in request has no response within 30 seconds, the UI aborts it at 30 seconds and
+- AC16 When the sign-in request gets any status other than 200, 400 (AC18), 401 or 429, or no
+  response within 15 seconds (network error, timeout), the UI shows "Sign in failed. Please try
+  again." as an alert (`role="alert"`, `signin-alert`) above the form, and both fields keep their
+  values.
+- AC17 When a sign-in request has no response within 15 seconds, the UI aborts it at 15 seconds and
   ignores any later response to it: a late **200** does not navigate, the user stays on Sign in with
-  the AC16 alert, and the "Sign in" button is enabled.
+  the AC16 alert, and the "Sign in" button is enabled (owner decision 2026-12-08: 15 s, was 30 s).
+- AC18 When the sign-in request gets **400** (for example the AC14 body error, or an AC8/AC9 field
+  error the UI validator did not catch), the UI shows the response's `error` text (for example
+  "Request body must be a JSON object.") as the alert (`role="alert"`, `signin-alert`) above the
+  form, and both fields keep their values; it is not a failed sign-in (owner decision Q5 A,
+  2026-12-08).
 - Depends on: none (owner decision Q4, 2026-12-07) · Out of scope: password reset, deactivated users,
   admin unlock, per-IP rate limiting, equal response timing for unknown and known emails.
 

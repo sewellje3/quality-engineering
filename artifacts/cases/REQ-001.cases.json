@@ -307,7 +307,7 @@
       "section": "Access/Sign in",
       "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
       "refs": ["REQ-001", "REQ-001.AC16"], "technique": ["Equivalence"],
-      "why_layer": "Mapping response outcomes to the form is UI logic; a mocked fetch produces every outcome on demand.",
+      "why_layer": "Mapping response outcomes to the form is UI logic; a mocked fetch produces every outcome on demand. 400 is not a class here: it shows the response's error text (AC18, REQ-001-TC-063).",
       "scenario": {
         "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1'", "fetch mocked per row (rows: 413, 500, 503, 404, fetch rejects with a TypeError)"],
         "when": "the Tester clicks \"Sign in\"",
@@ -316,40 +316,40 @@
     },
     {
       "key": "REQ-001-TC-025",
-      "title": "With no response by 30,000 ms the request is aborted, the 'Sign in failed' alert shows and the button is enabled",
+      "title": "With no response by 15,000 ms the request is aborted, the 'Sign in failed' alert shows and the button is enabled",
       "section": "Access/Sign in",
       "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
       "refs": ["REQ-001", "REQ-001.AC17", "REQ-001.AC16"], "technique": ["Boundary"],
-      "why_layer": "Fake timers and a never-resolving mocked fetch show the timeout without waiting 30 s (TP §6.3: no sleeps).",
+      "why_layer": "Fake timers and a never-resolving mocked fetch show the timeout without waiting 15 s (TP §6.3: no sleeps).",
       "scenario": {
         "given": ["PER-003 Tester on /signin with valid email and password", "fake timers", "fetch mocked to never resolve unless aborted"],
-        "when": "the Tester clicks \"Sign in\" and the clock advances to 30,000 ms",
+        "when": "the Tester clicks \"Sign in\" and the clock advances to 15,000 ms",
         "then": ["the fetch's AbortSignal is aborted", "signin-alert has the text \"Sign in failed. Please try again.\"", "both fields keep their values", "the \"Sign in\" button is enabled"] },
       "automation": "planned", "status": "draft", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-026",
-      "title": "A response that arrives after the 30-second abort is ignored",
+      "title": "A response that arrives after the 15-second abort is ignored",
       "section": "Access/Sign in",
       "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
       "refs": ["REQ-001", "REQ-001.AC17"], "technique": ["Error guessing"],
       "why_layer": "A controllable mocked fetch can deliver a late response after the abort, which no real server does on demand.",
       "scenario": {
-        "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1', whose sign-in request was aborted at 30,000 ms (fake timers)", "the 'Sign in failed. Please try again.' alert is shown"],
+        "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1', whose sign-in request was aborted at 15,000 ms (fake timers)", "the 'Sign in failed. Please try again.' alert is shown"],
         "when": "the mocked fetch then resolves with each row (rows: 200 with the Tester's user object; 401 { \"error\": \"Invalid email or password\" })",
         "then": ["the router location is still /signin", "signin-alert still has the text \"Sign in failed. Please try again.\"", "signin-email still holds 'tester@example.com' and signin-password still holds 'Secret-Pass1'", "current-user-name is not rendered", "the \"Sign in\" button is enabled"] },
       "automation": "planned", "status": "draft", "tcm_id": null
     },
     {
       "key": "REQ-001-TC-027",
-      "title": "A 401 that arrives at 29,999 ms is handled as a failed sign-in, not a timeout",
+      "title": "A 401 that arrives at 14,999 ms is handled as a failed sign-in, not a timeout",
       "section": "Access/Sign in",
       "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
       "refs": ["REQ-001", "REQ-001.AC17", "REQ-001.AC4"], "technique": ["Boundary"],
       "why_layer": "Fake timers place the response 1 ms before the limit, which only a mocked fetch can do deterministically.",
       "scenario": {
-        "given": ["PER-003 Tester on /signin", "fake timers", "fetch mocked to answer 401 { \"error\": \"Invalid email or password\" } at 29,999 ms"],
-        "when": "the Tester clicks \"Sign in\" and the clock advances to 30,000 ms",
+        "given": ["PER-003 Tester on /signin", "fake timers", "fetch mocked to answer 401 { \"error\": \"Invalid email or password\" } at 14,999 ms"],
+        "when": "the Tester clicks \"Sign in\" and the clock advances to 15,000 ms",
         "then": ["signin-alert has the text \"Invalid email or password\"", "the request's AbortSignal was not aborted", "signin-password is ''"] },
       "automation": "planned", "status": "draft", "tcm_id": null
     },
@@ -827,6 +827,19 @@
         "given": ["PER-003 Tester", "the password hasher"],
         "when": "'Secret-Pass1' is hashed twice",
         "then": ["the two PHC strings have different salt segments", "each PHC string verifies 'Secret-Pass1'"] },
+      "automation": "planned", "status": "draft", "tcm_id": null
+    },
+    {
+      "key": "REQ-001-TC-063",
+      "title": "A 400 shows the response's error text as the alert and keeps both fields",
+      "section": "Access/Sign in",
+      "persona": "PER-003", "layer": "L1", "risk": "High: authentication (bindings §4)",
+      "refs": ["REQ-001", "REQ-001.AC18"], "technique": ["Equivalence"],
+      "why_layer": "Mapping a 400 to the form is UI logic; only a mocked fetch can return the AC14 body error or a field error the UI validator passed, because the real form never sends such a request.",
+      "scenario": {
+        "given": ["PER-003 Tester on /signin with Email 'tester@example.com' and Password 'Secret-Pass1'", "fetch mocked per row to answer POST /api/auth/login with 400 and body { \"error\": E } (rows E: \"Request body must be a JSON object.\" (AC14); \"Field :email is too long.\" (AC9); \"Field :password is required.\" (AC8))"],
+        "when": "the Tester clicks \"Sign in\"",
+        "then": ["data-testid=\"signin-alert\" has role=\"alert\", text exactly E, and comes before the form fields", "signin-email still has the value 'tester@example.com' and signin-password still has the value 'Secret-Pass1'", "the router location is still /signin and current-user-name is not rendered", "the \"Sign in\" button is enabled"] },
       "automation": "planned", "status": "draft", "tcm_id": null
     }
   ]
