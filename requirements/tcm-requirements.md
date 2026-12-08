@@ -29,8 +29,10 @@ Fields:
   `String.prototype.toLowerCase` (locale-independent, so `İ` is not lower-cased the Turkish way);
   *chars* are Unicode code points, counted after trimming and before lower-casing; no Unicode
   normalisation (NFC) is applied. The UI and the API use the same validator (`packages/core`).
-- Each normalised email belongs to at most one user; the places that create users (the seed,
-  REQ-002) must reject a duplicate.
+- Stored email: every place that creates users (the seed, REQ-002) stores the normalised email, and a
+  unique index on the stored email rejects a duplicate, so each normalised email belongs to at most
+  one user. Sign-in finds the user whose stored email equals the submitted email's normalised form
+  exactly (owner decision 2026-12-08).
 
 Form: the inputs have the visible labels "Email" and "Password" and the `data-testid`s
 `signin-email` and `signin-password`; the button "Sign in" is `signin-submit`; the alert above the
@@ -40,7 +42,8 @@ UI shows the message under every invalid field at once (AC8, AC9). Each submit f
 alert and the field messages from the previous submit. A sign-in request is *in flight* from submit
 until its response arrives or the 30-second timeout aborts it (AC17); while it is in flight the
 "Sign in" button is disabled, so a second submit sends no second request, and when it ends without a
-successful sign-in the button is enabled again.
+successful sign-in the button is enabled again. The Projects dashboard is the route `/projects`; its
+page root is `data-testid="projects-dashboard"` (owner decision 2026-12-08).
 
 Sign-in API (session-based, outside `/api/v2`): `POST /api/auth/login` with JSON `{ "email", "password" }`.
 Unknown extra fields in the body are ignored. A request body over 16 KB (16,384 bytes) is rejected
@@ -57,13 +60,13 @@ No other response (400, 413, 429, 5xx) is a failed sign-in.
 - AC3 `POST /api/auth/login` with valid credentials returns **200**
   `{ "user": { "id", "name", "email", "role" } }` and sets the session cookie (REQ-005.AC7): `id` is
   an integer; `role` is one of "Admin", "Lead", "Tester", "Viewer" (REQ-002); `email` is the stored
-  email, not the submitted text; the body contains no password hash or session token (NFR-5).
+  (normalised) email, not the submitted text; the body contains no password hash or session token (NFR-5).
 - AC4 After a failed sign-in, the UI shows "Invalid email or password" as an alert (`role="alert"`)
   above the form; the email field keeps its value and the password field is cleared.
 - AC5 A failed sign-in returns **401** `{ "error": "Invalid email or password" }` with the same status
   and the same body for an unknown email as for a known email with a wrong password.
-- AC6 An email that differs from the stored email only by surrounding spaces or letter case (for
-  example `" Lead@Example.com "` for `lead@example.com`) signs in with the correct password.
+- AC6 A submitted email whose normalised form equals the stored email (for example
+  `" Lead@Example.com "` for `lead@example.com`) signs in with the correct password.
 - AC7 A password that differs from the stored password in letter case or in a leading or trailing
   space is a failed sign-in (AC4, AC5).
 - AC8 Submitting with the email empty (after trimming) or the password empty is a validation error:
@@ -186,7 +189,7 @@ Sign in, and every session-authenticated endpoint, needs a valid session. Rules:
   its query string.
 - AC6 After signing in with a return target that is not valid (for example `https://evil.example`,
   `//evil.example`, `/\evil.example`, `javascript:alert(1)`, `/api/v2/get_projects`, or an unknown
-  route), the user lands on the Projects dashboard.
+  route), the user lands on the Projects dashboard (`/projects`, REQ-001 intro).
 - AC7 The session cookie is `HttpOnly`, `SameSite=Lax` and `Path=/`, and is `Secure` when the app is
   served over HTTPS.
 - AC8 When a save is rejected with **401** `{ "error": "Session expired" }` (AC2), the UI keeps the
@@ -206,7 +209,7 @@ Sign in, and every session-authenticated endpoint, needs a valid session. Rules:
   **200** (for example 400, 401, 413 or 429, REQ-001, REQ-004.AC4), that session is unchanged: a later
   request with its token is authenticated.
 - AC14 A signed-in user (PER-001 to PER-004, valid session) who opens the Sign in page by URL, with or
-  without a return target, is redirected to the Projects dashboard and no Sign in form is shown (owner
+  without a return target, is redirected to the Projects dashboard (`/projects`, REQ-001 intro) and no Sign in form is shown (owner
   decision 2026-12-07; to switch accounts the user signs out first, REQ-006).
 - Depends on: REQ-001; REQ-004 for AC13's 429 case · Out of scope: idle timeout, "remember me", listing or ending other sessions,
   restoring unsaved work after the tab is closed or in another tab or browser.
@@ -323,7 +326,7 @@ Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{pr
     API key or a session token, except the one response that shows a newly generated API key to its
     owner (REQ-003.AC1).
   - Verified by: (a) L1 hashing: two 128-char passwords that differ only in the last char do not
-    match; (b) L3: a seeded user's stored password value matches the PHC string above with m ≥ 19456,
+    match; (b) L2: a seeded user's stored password value matches the PHC string above with m ≥ 19456,
     t ≥ 2, p = 1; (c) L3 canary: the suite signs in (once successfully, once failing) with a unique
     canary password and asserts that no captured server log line and no response body contains the
     canary or the session token; (d) E2E: the E2E pipeline masks password values in Playwright `fill`
