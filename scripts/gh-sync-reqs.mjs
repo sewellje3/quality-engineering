@@ -12,8 +12,9 @@
 // One issue per REQ, per NFR and per epic. The md files are the source of truth: each issue body is
 // generated and carries a marker <!-- req-sync KEY hash=… -->, so reruns update instead of duplicating.
 // The sync never closes, deletes or unlabels anything. When a requirement that was already signed off
-// (ticket status ready or later) changes, it comments on the issue and moves the board item back to
-// the reopen status; ready-check then fails until the ticket is refined and signed off again.
+// (ticket status ready or later) has changed since its sign-off (ready-check's req_hash), it comments on
+// the issue and moves the board item back to the reopen status; ready-check fails until the ticket is
+// refined and signed off again.
 // Exit codes: 0 ok · 1 errors (apply) or refused · 2 usage or config error.
 
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
@@ -153,6 +154,14 @@ function ticketStatus(key) {
   if (!existsSync(p)) return null;
   const m = readFileSync(p, 'utf8').replace(/\r\n/g, '\n').match(/^---\n[\s\S]*?^status:\s*(\S+)[\s\S]*?\n---/m);
   return m ? m[1].replace(/^["']|["']$/g, '') : null;
+}
+
+// A signed-off ticket needs re-refinement only when its requirement text changed since the sign-off,
+// which is what ready-check checks (req_hash). An issue body that is merely behind the md file (for
+// example, the first sync after the refinement PR merged) is not a reason to reopen the ticket.
+function signoffStale(key) {
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'ready-check.mjs'), key], { encoding: 'utf8' });
+  return /Requirement text changed since sign-off/.test(`${r.stdout}${r.stderr}`);
 }
 
 // ---------- render ----------
@@ -326,7 +335,7 @@ function main() {
     if (ms && existing.milestone?.title !== ms) changes.push(`milestone → ${ms}`);
     if (!changes.length) { plan.unchanged.push({ item, existing }); continue; }
     const st = ticketStatus(item.key);
-    const resign = textChanged && existing.syncHash && READY_STATES.includes(st);
+    const resign = textChanged && existing.syncHash && READY_STATES.includes(st) && signoffStale(item.key);
     const u = { item, existing, changes, textChanged, missingLabels, ms, status: st, resign };
     plan.update.push(u);
     if (resign) plan.resignoff.push(u);
