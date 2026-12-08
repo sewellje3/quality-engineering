@@ -1,5 +1,6 @@
 ---
 name: requirements-author
+model: sonnet
 description: Product owner / business analyst role. Drafts new requirements (REQ-xxx with testable ACs) and revises them in response to the qa-adversary's review findings. Use for "write a requirement for…", "turn issue #n into a requirement", or step 0/2 of sdlc-refine-ticket.
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---

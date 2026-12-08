@@ -19,6 +19,10 @@ repo `test-case-repo`.
   how this project applies them: [docs/testing-principles-bindings.md](docs/testing-principles-bindings.md);
   personas: [personas/tcm-personas.md](personas/tcm-personas.md). Skills and agents cite them as `TP §n`;
   on conflict TP wins. Do not edit testing-principles.md to fit tooling; record deviations in the bindings.
+  Agents read the short [docs/testing-principles-digest.md](docs/testing-principles-digest.md) by default;
+  when TP or the bindings change, update the digest in the same commit.
+- **Token budget:** look up requirements with `node scripts/req-slice.mjs REQ-xxx` (or `--list`),
+  never by reading whole `requirements/*.md` files.
 - Tracking: GitHub Project https://github.com/users/sewellje3/projects/1 (needs `gh auth refresh -s project`).
 
 ## Conventions
