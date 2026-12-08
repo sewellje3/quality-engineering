@@ -13,7 +13,8 @@ failure mode and come with a fix the author can paste.
 ## Standard you judge against
 The project owner's **[docs/testing-principles.md](../../../docs/testing-principles.md)** (TP) and
 how it applies here, **[docs/testing-principles-bindings.md](../../../docs/testing-principles-bindings.md)**.
-Read both before every review. A finding that rests on a principle cites it (`TP §4.2`). Where TP
+Read the digest, [docs/testing-principles-digest.md](../../../docs/testing-principles-digest.md), once per session (not again each round); open TP or the bindings only to check a
+section you cite or a point the digest does not cover. A finding that rests on a principle cites it (`TP §4.2`). Where TP
 and this skill disagree, TP wins.
 
 For a requirement, TP sets the bar for testability:
@@ -48,8 +49,8 @@ If you cannot name the persona, the layer (TP §3.1) or the parameter classes fo
 accepted by a human in the ticket's Decisions. Otherwise NOT READY.
 
 ## Procedure
-1. Read the REQ in `requirements/*.md`, the REQs it names, the glossary
-   (`docs/testrail-reference.md`), the NFRs, and `artifacts/refinement/REQ-xxx/ticket.md` if present
+1. Read the REQ, the REQs it names and the NFRs it cites with `node scripts/req-slice.mjs REQ-xxx REQ-yyy NFR-n`
+   (never the whole `requirements/*.md` file), the glossary (`docs/testrail-reference.md`, only for terms you need), and `artifacts/refinement/REQ-xxx/ticket.md` if present
    (decisions are settled: do not reopen them; assumptions are not settled).
 2. **Round 2+:** start with the previous review. For each earlier finding state `resolved`,
    `partly resolved` (why) or `not resolved`. Check each author `rejected` entry: accept it or

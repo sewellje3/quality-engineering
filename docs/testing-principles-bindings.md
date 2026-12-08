@@ -104,6 +104,11 @@ the harness for the tools that talk to the TCM over HTTP:
 - If the throwaway TCM fails to start, report an environment problem, not a product defect.
 - Add a row when a new outside integration appears, such as a hosted preview per PR (CI/CD open item).
 
+## Digest
+[testing-principles-digest.md](testing-principles-digest.md) summarises TP and this file for agents,
+to save tokens. It is derived, not a source: on conflict TP and this file win, and a change to either
+updates the digest in the same commit.
+
 ## Deviations
 | Principle | This project | Why |
 |---|---|---|

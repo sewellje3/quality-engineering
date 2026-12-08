@@ -16,7 +16,8 @@ strictly, and leave evidence a reviewer can check without re-running anything.
   `test-case-repo/.env` or `.env.example` (REQ-101.AC5). If no API URL is set, try the web origin
   (the Vite dev server may proxy `/api`).
 - Run ID: `<yyyy-mm-dd>-<REQ or label>-<n>`, e.g. `2026-12-02-REQ-021-1`.
-- Optional: `--gif` (also record a GIF per case), `--post <tcm_run_id>` (post results to the app).
+- Optional: `--evidence all` (screenshot every checked step; default is checkpoints only, see §3),
+  `--gif` (also record a GIF per case; off by default, GIFs are costly), `--post <tcm_run_id>` (post results to the app).
 
 ## 1. Preflight (stop and report if any fails)
 1. **Host is a test environment.** Only `localhost`, `127.0.0.1`, `[::1]`, `*.localhost`, `*.test`,
@@ -57,12 +58,16 @@ strictly, and leave evidence a reviewer can check without re-running anything.
 2. With `--gif`: `gif_creator start_recording`, then a screenshot (first frame) — only after sign-in,
    so no credentials are recorded.
 3. For each step:
-   - Do exactly the `action`. Prefer `find`/`read_page` refs over pixel coordinates; take a screenshot
-     before clicking by coordinate.
+   - Do exactly the `action`. Use `find`/`read_page` refs, not pixel coordinates; take a screenshot
+     before clicking by coordinate only when no ref can be found.
    - Check the `expected` result **from the page text** (`get_page_text` / `read_page`), not only by
-     looking: quoted messages must match exactly, counts must be equal, URLs must match.
-   - Screenshot with `save_to_disk: true` after every step that has an expected result, and always
-     on failure. Copy the saved file to
+     looking: quoted messages must match exactly, counts must be equal, URLs must match. Keep the
+     read small: `find` for the element or text you expect, or `read_page` with `ref_id` / `filter:
+     "interactive"`; `get_page_text` on the whole page only when those cannot show the result.
+   - **Screenshots cost far more tokens than text, so take them only as evidence at checkpoints:**
+     the last step of each case, any step whose expected result is visual (layout, colour, an image)
+     and cannot be checked from text, and always on failure or Blocked. With `--evidence all`, also
+     after every step that has an expected result. Use `save_to_disk: true`. Copy the saved file to
      `evidence/<case-key>/step-<nn>-<passed|failed|blocked>.png` (`Copy-Item` / `cp`).
    - Record the step: status (1 Passed, 5 Failed, 2 Blocked), `actual` (what you observed, quoting
      text), and the evidence path.
@@ -93,7 +98,7 @@ strictly, and leave evidence a reviewer can check without re-running anything.
    tcm_case_id, status_id, steps: [{ status_id, actual, evidence }], comment, elapsed, evidence: [paths] }] }`
 2. `artifacts/runs/<run-id>/report.md` — the proof report: run summary (counts per status, pass rate),
    environment (base URL, app commit `git -C ../test-case-repo rev-parse --short HEAD`, browser), then
-   one section per case with each step's expected, actual, status and the screenshot embedded
+   one section per case with each step's expected, actual, status and its screenshot embedded where one was taken
    (`![step 2](evidence/REQ-021-TC-003/step-02-failed.png)`).
 3. With `--post <tcm_run_id>`: `POST /api/v2/add_result_for_case/<run>/<case>` for each case
    (status, comment with evidence paths, elapsed, per-step results). Only against the test host

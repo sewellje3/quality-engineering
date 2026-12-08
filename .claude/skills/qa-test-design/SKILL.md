@@ -7,14 +7,15 @@ description: Draft test cases from a requirement's acceptance criteria before an
 
 The rules come from **[docs/testing-principles.md](../../../docs/testing-principles.md)** (TP), the
 project owner's document. [docs/testing-principles-bindings.md](../../../docs/testing-principles-bindings.md)
-says how TP applies to this stack (layers, journeys, personas, risk tiers, JSON fields). **Read both
-first.** If this skill and TP disagree, TP wins: follow it and report the conflict.
+says how TP applies to this stack (layers, journeys, personas, risk tiers, JSON fields). **Read the
+digest first** ([docs/testing-principles-digest.md](../../../docs/testing-principles-digest.md)); open TP or the bindings only for a section you cite or a
+point the digest does not cover. If this skill and TP disagree, TP wins: follow it and report the conflict.
 
 Cases are written **from the requirement, before the feature exists** (TP §2.10). They are the
 contract the developer builds to and the script the browser agent runs.
 
 ## Inputs
-- The REQ in `requirements/*.md`, after it passed `qa-adversarial-review` (or with its open items
+- The REQ, printed with `node scripts/req-slice.mjs REQ-xxx` (do not read whole `requirements/*.md` files), after it passed `qa-adversarial-review` (or with its open items
   listed in the ticket).
 - The latest `artifacts/refinement/REQ-xxx/review-<n>.md`. Its *Test-design notes* list the
   parameters, classes, boundaries and states.

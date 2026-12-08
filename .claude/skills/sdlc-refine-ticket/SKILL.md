@@ -11,7 +11,8 @@ adversary's review stays independent of the author, and it owns every human gate
 Every role works to **[docs/testing-principles.md](../../../docs/testing-principles.md)** (TP), the
 project owner's testing principles. [docs/testing-principles-bindings.md](../../../docs/testing-principles-bindings.md)
 applies them to this stack: layers L1–L4, the critical journeys, the personas, risk tiers and agent
-autonomy. Tell each subagent to read both files.
+autonomy. Tell each subagent to read the digest, [docs/testing-principles-digest.md](../../../docs/testing-principles-digest.md),
+and open TP or the bindings only for sections it cites (never both whole files on every spawn).
 
 ## Roles
 | Agent (`.claude/agents/`) | Skill(s) | Owns | Must not |
@@ -55,16 +56,34 @@ Statuses: `draft` → `in-review` → `needs-human` → `awaiting-signoff` → `
 `in-test` → `done`. `ready-check` treats `ready` and later as signed off, and re-checks hashes, so
 a requirement or case edit after sign-off sends the ticket back.
 
+## Reusing agents (token budget)
+Each new spawn starts cold and re-reads the skill, the digest and the REQ. Within one ticket, keep one
+agent per role and **continue it with SendMessage** (its agent ID from the first spawn) instead of
+spawning again:
+- **Author:** one `requirements-author` for intake and every revision round.
+- **Adversary:** one `qa-adversary` reviews every round, and the same agent then drafts the test
+  cases in step 4 (it already holds the REQ and its own test-design notes).
+- **Stay fresh** only where independence or a clean slate matters: the coverage review of the cases
+  in step 4 (a reviewer must not check its own cases), and a new ticket (never carry one ticket's
+  agents into another).
+- Follow-up messages carry only what is new: "review-<n>.md is written; revise REQ-xxx", or
+  "REQ-xxx was revised; review round n" (the agent re-reads the REQ with `node scripts/req-slice.mjs`).
+  Never paste the author's reasoning to the adversary; file paths only.
+- If an agent can no longer be continued, or its context is near full, spawn a fresh one with the
+  file paths it needs.
+
 ## Procedure
 **0. Intake.** Resolve the input to one REQ ID. A raw idea or issue → `requirements-author` drafts
 it (`req-author`) and creates the ticket (status `draft`). An existing REQ → create the ticket if
 missing. If the REQ looks bigger than one PR, have the author split it first; refine each part separately.
 
-**1. Adversarial review (round n).** Status `in-review`. Spawn `qa-adversary`: "Review REQ-xxx,
+**1. Adversarial review (round n).** Status `in-review`. Round 1: spawn `qa-adversary`; later rounds:
+continue the same agent (SendMessage). Ask: "Review REQ-xxx,
 round n, write `artifacts/refinement/REQ-xxx/review-<n>.md`; return verdict, counts, human
 questions." Do not pass the author's reasoning, only file paths.
 
-**2. Author response.** If NOT READY, spawn `requirements-author`: "Revise REQ-xxx against
+**2. Author response.** If NOT READY, continue the ticket's `requirements-author` (spawn it if this is
+its first task): "Revise REQ-xxx against
 review-<n>.md; log every finding; list questions and assumptions." Then increase `round`.
 
 **3. Gate H1 — questions (only if there are open Blocker questions or disputed findings).**
@@ -78,7 +97,7 @@ sync, as an issue comment).
 remaining findings and ask whether to accept them as risks (recorded in Decisions), split the
 ticket, or park it.
 
-**4. Test cases before dev.** Spawn `qa-adversary` with `qa-test-design`: "Draft cases for REQ-xxx
+**4. Test cases before dev.** Continue the round's `qa-adversary` with `qa-test-design`: "Draft cases for REQ-xxx
 from the requirement and review-<n> test-design notes." Then a **coverage review** of those cases
 by a fresh `qa-adversary` (`review-cases-<n>.md`); have the case author fix Blocker/Major gaps.
 Run `node scripts/ready-check.mjs REQ-xxx --report` — everything except the sign-off must pass.

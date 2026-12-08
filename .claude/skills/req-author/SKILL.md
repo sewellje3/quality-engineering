@@ -22,7 +22,10 @@ anyone. You do not judge your own work ready: the `qa-adversary` does that, and 
 | `requirements/cicd-requirements.md` | REQ-200–299 | GitHub Actions pipeline |
 | new document | next free hundred block (REQ-300–399, …) | a new area |
 
-1. Search before you number: `grep -rhoE "REQ-[0-9]+" requirements/ | sort -u`. Never reuse or
+0. Read only what you need: `node scripts/req-slice.mjs REQ-xxx [REQ-yyy NFR-n]` prints single
+   requirements, `--list` prints every ID and title. Open a whole requirements file only to edit it,
+   and then read just the lines around the REQ (Grep for its heading, then Read with offset/limit).
+1. Search before you number: `node scripts/req-slice.mjs --list` (or `grep -rhoE "REQ-[0-9]+" requirements/ | sort -u`). Never reuse or
    renumber an ID, even a deleted one. A dropped requirement stays with the line `Status: Withdrawn`.
 2. A new feature in an existing epic takes the next free number in that epic's tens.
 3. A new document copies the header style of `requirements/cicd-requirements.md` (status line,
