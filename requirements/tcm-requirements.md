@@ -29,7 +29,7 @@ Fields:
   `String.prototype.toLowerCase` (locale-independent, so `İ` is not lower-cased the Turkish way);
   *chars* are Unicode code points, counted after trimming and before lower-casing; no Unicode
   normalisation (NFC) is applied. The UI and the API use the same validator (`packages/core`).
-- Stored email: every place that creates users (the seed, REQ-002) stores the normalised email, and a
+- Stored email: every place that creates users (the seed, REQ-007) stores the normalised email, and a
   unique index on the stored email rejects a duplicate, so each normalised email belongs to at most
   one user. Sign-in finds the user whose stored email equals the submitted email's normalised form
   exactly (owner decision 2026-12-08).
@@ -114,20 +114,167 @@ No other response (400, 413, 429, 5xx) is a failed sign-in.
   admin unlock, per-IP rate limiting, equal response timing for unknown and known emails.
 
 ### REQ-002 Roles and permissions
-Roles: Admin, Lead, Tester, Viewer.
-| Action | Admin | Lead | Tester | Viewer |
-|---|---|---|---|---|
-| Manage projects & users | ✔ | ✖ | ✖ | ✖ |
-| Create/edit milestones, create/close runs | ✔ | ✔ | ✖ | ✖ |
-| Create/edit/delete cases & sections | ✔ | ✔ | ✔ | ✖ |
-| Record results | ✔ | ✔ | ✔ | ✖ |
-| View everything | ✔ | ✔ | ✔ | ✔ |
-- AC1 UI hides controls the role cannot use.
-- AC2 API returns **403** for forbidden actions regardless of UI.
+Every signed-in user acts with one role. The app allows or refuses each action by that role, in the
+API and in the UI alike, so a forbidden action never succeeds and its control is never offered. This
+REQ is the core (owner decision Q1, 2026-12-08): the role model, the action catalogue,
+`can(role, action)`, the API guard and its route registry, the forbidden page and the UI's response
+to a 403. User management is REQ-007. Each feature REQ (REQ-003, REQ-007, REQ-010–REQ-012,
+REQ-020–REQ-022, REQ-030, REQ-031) has its own permission AC that names its controls, pages and
+endpoints and cites an action ID below; that REQ's cases hold the allowed and forbidden rows for them.
+A rule below that names the REQ that proves it has its cases in that REQ, not here (owner decisions
+Q11 A and Q12 A, 2026-12-08: the cases go in the REQ that ships the request they call). Rules:
+- *Role*: each user has exactly one role, one of "Admin", "Lead", "Tester", "Viewer" (`users.role`,
+  the values of REQ-001.AC3). The role applies in every project. Permissions do not depend on who
+  created an item or to whom a run or test is assigned (owner decision Q8).
+- *Action catalogue* (action IDs are the persona permission IDs, `personas/tcm-personas.md`; owner
+  decision Q5 for the rows not in the original matrix). The rights are nested: Viewer ⊂ Tester ⊂
+  Lead ⊂ Admin.
+
+  | Action ID | Admin | Lead | Tester | Viewer | API requests | UI controls and pages |
+  |---|---|---|---|---|---|---|
+  | `view` | ✔ | ✔ | ✔ | ✔ | every `get_*` and `get_statuses` (REQ-030), run export as CSV or JUnit XML (REQ-023.AC3) | every page not restricted below; Export |
+  | `manage_projects_users` | ✔ | ✖ | ✖ | ✖ | `add_project`, marking a project completed (REQ-010); `GET /api/users` (AC8) and the REQ-007 user endpoints | Add project, Complete project; header link "Users"; the Users page |
+  | `manage_milestones_runs` | ✔ | ✔ | ✖ | ✖ | `add_milestone`, editing and completing a milestone (REQ-020); `add_run`, `close_run` (REQ-021) | Add milestone, Edit milestone, Complete milestone, Add run, Close run |
+  | `edit_cases_sections` | ✔ | ✔ | ✔ | ✖ | `add_section`, editing, reordering and deleting a section, including one that contains cases (REQ-011; owner decision Q9); `add_case`, `update_case`, `delete_case`, copying and moving cases (REQ-012) | Add section, Add case, Edit, Delete, Copy, Move, Move up/down; the Case editor |
+  | `record_results` | ✔ | ✔ | ✔ | ✖ | `add_result_for_case`, `add_results_for_cases` (REQ-022), `import_junit` (REQ-031) | Add result, Pass & Next; the Test execution panel |
+  | `own_api_key` | ✔ | ✔ | ✔ | ✔ | generating one's own API key (REQ-003.AC1) | My API key |
+- *Not in v1 for any role* (owner decision Q5): deleting a milestone, deleting or reopening a run,
+  editing or deleting a result (REQ-022.AC3), deleting or deactivating a user (REQ-007). No control and
+  no endpoint exists for them.
+- *View scope*: `view` covers the requests and pages in its row only. The users list is
+  `manage_projects_users` (AC8). No role can read any user's API key after the one response that
+  shows a newly generated key to its owner (NFR-5, REQ-003.AC1).
+- *`can(role, action)`*: a pure function in `packages/core` that returns `true` exactly for the ✔
+  cells of the catalogue (AC7). The API guard and the UI both decide with it; no other code holds a
+  copy of the table.
+- *Restricted pages*: a page whose purpose is one write action needs that action: the Users page
+  `/admin/users` (`manage_projects_users`), Add run (`manage_milestones_runs`), the Case editor
+  (`edit_cases_sections`) and the Test execution panel (`record_results`). Every other page needs
+  `view`. The page decides from the role, before it sends any data request, whether to show the
+  forbidden page (AC3), so an ID in the URL that does not exist still gets the forbidden page for a
+  role without the action (proven per page in REQ-012, REQ-021 and REQ-022). Each feature REQ gives
+  its page's route (REQ-012, REQ-021 and REQ-022 set theirs in their own refinement).
+- *Guarded endpoints and route registry*: every route under `/api/` is guarded except the *unguarded
+  routes* `GET /api/health`, `POST /api/auth/login`, `POST /api/auth/logout` and `GET /api/auth/me`,
+  which need no action ID. `GET /api/health` and `POST /api/auth/login` need no authentication:
+  `GET /api/health` answers **200** to a signed-out caller (owner decision 2026-12-08, "GET /api/health
+  auth"; REQ-005 intro); the authentication rules of the other unguarded routes are in REQ-001,
+  REQ-005 and REQ-006. The route registry is the one place a guarded route is registered: each
+  guarded route is registered there with exactly one action ID of the catalogue, and that
+  registration mounts the guard, which decides with `can(role, <that ID>)` before the route's
+  handler and body parser run; there is no separate guard call to add or forget (AC10). A path under `/api/` that matches no route returns **404**
+  `{ "error": "Not found" }` to an authenticated caller and **401** to an unauthenticated one (AC6).
+  A request whose method is not registered for its path counts as a path that matches no route
+  (owner decision 2026-12-08, "unsupported method on a known path"): for example `POST /api/health`,
+  where only `GET /api/health` is registered, returns **401** to a signed-out caller and **404**
+  `{ "error": "Not found" }` to a signed-in one (AC6).
+  The UI reads the user's role from `GET /api/auth/me` (REQ-005) when the app loads (AC1).
+- *Authentication* (owner decision 2026-12-08, "API keys scope"): API keys (REQ-003) authenticate
+  `/api/v2` requests only. Every other guarded route is session-only: an `Authorization` header there
+  is ignored, so a request with an API key and no session cookie gets **401**
+  `{ "error": "Not signed in" }` (REQ-005.AC3; proven by AC6 for any `Authorization` header and by
+  REQ-003.AC5 for a valid key). A `/api/v2` request authenticated by API key is decided by the
+  current role of the key's owner, read on every request, with the same order of checks and responses
+  as a session request (owner decision Q6; proven in REQ-003.AC4, whose cases run on the first
+  `/api/v2` write, `add_case` of REQ-012, owner decision Q12 A).
+- *Order of checks* for a guarded route (owner decision Q3); the first failing check decides the
+  response: (1) authentication → **401** (REQ-005.AC2, AC3 for a session; REQ-003.AC2 for an API key);
+  (2) role → **403** (AC2); (3) request validation: body size (a body over 1 MB, 1,048,576 bytes →
+  **413** `{ "error": "Request body is too large." }`), JSON parsing, body fields and unknown IDs →
+  **400** (REQ-030.AC1, AC2); (4) resource state: a completed project (REQ-010.AC3), a completed
+  milestone (REQ-020.AC3) or a closed run (REQ-021.AC4) → that REQ's read-only error. The role is
+  checked before the body is read, so a caller without the action gets the AC2 **403** even when the
+  body is too large, is not valid JSON, has invalid fields, names an ID that does not exist, or
+  targets a read-only item, and so can not learn which IDs exist (for example a Viewer's `add_case`
+  for a section ID that does not exist gets 403, not 400 `Field :section_id is not a valid ID.`).
+  Proven in REQ-007.AC10 and in each feature REQ's permission AC.
+- *Read-only states* bind every role, Admin included (owner decision Q7): a write by a role that has
+  the action to a completed project, a completed milestone or a closed run gets the read-only error
+  that REQ defines, neither 403 nor a success; a role without the action gets 403 (order of checks).
+  The REQ that owns the state defines its read-only error (REQ-010.AC3, REQ-020.AC3, REQ-021.AC4);
+  the cases are in the REQ that ships each write (owner decision Q12 A): a completed project in
+  REQ-011.AC5 (section writes), REQ-012.AC9 (case writes) and REQ-021.AC7 (run writes); a completed
+  milestone in REQ-021.AC7 (`add_run`); a closed run in REQ-022.AC7 (`add_result_for_case`,
+  `add_results_for_cases`) and REQ-031.AC4 (`import_junit`).
+- *UI response to a 403 on a save*: when a save or action that the UI sent returns **403**, the UI
+  shows "You do not have permission to do this." as an alert (`role="alert"`,
+  `data-testid="forbidden-alert"`) on the same page, keeps the form's field values, and does not
+  navigate. (A page rendered before a role change can still show a control the role no longer has;
+  acting on it ends here.) Proven in REQ-007.AC11. A 403 on a page's data request is AC5.
+- `data-testid`s (NFR-3): forbidden page `forbidden` and its link `forbidden-home-link`; 403 alert
+  `forbidden-alert`; header link `nav-admin-users`; Users page root `admin-users`, one
+  `admin-users-row` per user.
+- AC1 A control for an action the signed-in user's role does not have (a button, link, menu item or
+  header navigation link) is not rendered: no element with its `data-testid` is in the DOM (it is not
+  hidden by CSS or disabled instead). Until `GET /api/auth/me` has returned, no control that needs an
+  action other than `view` is rendered. In this REQ the control is the header link "Users"
+  (`nav-admin-users`, to `/admin/users`): rendered for Admin once `GET /api/auth/me` has returned, and
+  never rendered for Lead, Tester and Viewer. Each feature REQ's permission AC lists its own controls.
+- AC2 A request to a guarded route for an action the caller's role does not have returns **403**
+  `{ "error": "You are not allowed to perform this action." }` (the same message for every action) and
+  changes nothing. In this REQ: `GET /api/users` (AC8) by a Lead, Tester or Viewer returns this 403
+  and no user data.
+- AC3 A signed-in user who opens by URL a restricted page whose action their role does not have sees,
+  in place of the page's content, "You do not have permission to view this page." in
+  `data-testid="forbidden"` and a link "Go to Projects dashboard" (`forbidden-home-link`) to
+  `/projects` (owner decision Q4). None of that page's data or controls is rendered, the header is
+  shown as on any page, the URL is unchanged, and the page sends none of its data requests. In this
+  REQ: a Lead, Tester or Viewer opening `/admin/users` gets the forbidden page and no
+  `GET /api/users` request is sent. A signed-out visitor is redirected to Sign in instead
+  (REQ-005.AC4).
+- AC4 The API reads the caller's role from the user's record on every request: after a user's role
+  changes (REQ-007, or a direct change of `users.role`), that user's next request is decided by the new
+  role, in every session they have, without signing out (owner decision Q6; for an API key,
+  REQ-003.AC4). For example, an Admin changed to Viewer gets the AC2 403 on their next
+  `GET /api/users` with the same session cookie, and a Viewer changed to Admin gets **200**.
+- AC5 When a request that loads a page's data returns **403**, the UI shows the AC3 forbidden page in
+  place of that page's content, with the URL unchanged, and renders none of that page's data. For
+  example, an Admin whose role is changed to Lead (AC4) after the app loaded selects the
+  still-rendered header link "Users": `GET /api/users` returns 403 and the forbidden page is shown,
+  not an empty table, a spinner that does not end, or an error.
+- AC6 A request to a guarded route, or to a path under `/api/` that matches no route, with no valid
+  authentication gets **401**, never 403 or 404: for example `GET /api/users` with no session cookie
+  returns **401** `{ "error": "Not signed in" }` (REQ-005.AC3), also when it carries an
+  `Authorization: Basic` header (API keys do not authenticate outside `/api/v2`).
+- AC7 `can(role, action)` returns `true` for exactly the 17 ✔ cells of the catalogue and `false` for
+  the 7 ✖ cells (4 roles × 6 actions); it returns `false` for a role or an action ID that is not in
+  the catalogue.
+- AC8 `GET /api/users` by an Admin returns **200** `{ "users": [ { "id", "name", "email", "role" } ] }`
+  with one entry per user, ordered by `id` ascending, with the value types and values of REQ-001.AC3;
+  no entry contains a password hash, an API key or its hash, or lockout state (NFR-5).
+- AC9 An Admin who opens `/admin/users` (header link "Users") sees the Users page (`admin-users`) with
+  one row (`admin-users-row`) per user showing name, email and role, in the AC8 order.
+- AC10 Every route registered under `/api/` other than the unguarded routes declares exactly one
+  action ID of the catalogue, and the unguarded routes declare none. An L3 test lists every route
+  registered in the app and fails when a route under `/api/` is not an unguarded route and declares no
+  action ID, declares more than one, or declares an ID that is not in the catalogue. A second L3 test,
+  driven by the registry, sends to every guarded route one request as each role for which
+  `can(role, <that route's action>)` is `false` (with a valid session, every path parameter set to
+  `1` and no body) and fails unless each gets the AC2 **403**; a route registered with an action but
+  served without the guard fails this test. In this REQ the registry holds `GET /api/users` →
+  `manage_projects_users`, so the sweep sends 3 requests (Lead, Tester, Viewer).
+- Depends on: REQ-001, REQ-005 (sessions, `GET /api/auth/me`) · Out of scope: creating users and
+  changing roles (REQ-007), per-project roles, custom roles, ownership or assignee rules,
+  impersonation, an audit log of refused requests, re-reading the role after a 403.
 
 ### REQ-003 API keys
 - AC1 Users generate a personal API key; API accepts `Authorization: Basic base64(email:apikey)`.
 - AC2 Missing/invalid credentials → **401** with JSON error body.
+- AC3 Permissions: every role (Admin, Lead, Tester, Viewer) generates their own API key, per REQ-002
+  `own_api_key`; no control or endpoint generates or shows another user's key.
+- AC4 A `/api/v2` request authenticated by API key is decided by the key owner's current role, read on
+  every request, with the same order of checks and responses as a session request (REQ-002 intro
+  "Authentication" and "Order of checks"; owner decision Q6, 2026-12-08): for example a Viewer's key
+  gets the REQ-002.AC2 **403** on `add_case`, also for a section ID that does not exist; after the
+  owner's role changes to Tester (REQ-007), the next request with the same key is decided by Tester,
+  without a new key. AC4's cases run on the first `/api/v2` write, `add_case` (REQ-012), with the role
+  changed by REQ-007 (owner decision Q12 A, 2026-12-08).
+- AC5 API keys authenticate `/api/v2` requests only (owner decision 2026-12-08): a request with a
+  valid key and no session cookie to a session-only endpoint (for example `GET /api/users`,
+  `POST /api/users`) returns **401** `{ "error": "Not signed in" }` and no data, whatever the owner's
+  role, Admin included.
+- Depends on: REQ-007 (role change, for AC4), REQ-012 (`add_case`, the first `/api/v2` write, for
+  AC4).
 
 ### REQ-004 Sign-in lockout
 Password guessing is slowed by locking an email after repeated failed sign-ins, without revealing
@@ -164,8 +311,13 @@ which emails have accounts. Rules:
 A successful sign-in (REQ-001) starts a session that lasts 8 hours from sign-in; every page except
 Sign in, and every session-authenticated endpoint, needs a valid session. Rules:
 - Lifetime is absolute: activity does not extend it. Expiry is computed from an injectable clock (TP §6.3).
-- *Session-authenticated endpoints*: every `/api/` endpoint except `POST /api/auth/login`, when the
-  request carries no `Authorization` header (`/api/v2` requests with an API key follow REQ-003).
+- *Session-authenticated endpoints*: every `/api/` endpoint except `POST /api/auth/login` and
+  `GET /api/health`. `GET /api/health` is public: it answers **200** to a signed-out caller, as to a
+  signed-in one (owner decision 2026-12-08, "GET /api/health auth"; REQ-002 unguarded routes). On
+  `/api/v2`, a request that carries an `Authorization` header is authenticated by API key instead
+  (REQ-003). On every other endpoint an `Authorization` header is ignored, so a request with an API
+  key and no session cookie gets **401** `{ "error": "Not signed in" }` (AC3; REQ-002 intro
+  "Authentication", owner decision 2026-12-08).
   `GET /api/auth/me` returns **200** `{ "user": { "id", "name", "email", "role" } }` for a valid session,
   with the same value types and values as REQ-001.AC3.
 - *Session at sign-in*: the rules for a sign-in request that already carries a session cookie, and
@@ -174,7 +326,7 @@ Sign in, and every session-authenticated endpoint, needs a valid session. Rules:
   `/signin?returnTo=<path>` (URL-encoded path with its query string). It is *valid* only if it is a
   relative path starting with a single `/`, does not start with `//` or `/\`, is not under `/api/`, is
   not the Sign in page, and matches a route of the app. The target page's own rules still apply after
-  sign-in (for example a Viewer returned to an Admin page sees that page's forbidden state, REQ-002).
+  sign-in (for example a Viewer returned to an Admin page sees the forbidden page, REQ-002.AC3).
 - *Unsaved work*: the field values of the create or edit form open when a save is rejected because the
   session expired (for example the Case editor including Steps-template steps, a result in the Test
   execution panel, Add run including its case selection). It is kept in the browser only, in the
@@ -235,17 +387,118 @@ user's other sessions (other browsers or devices) stay signed in.
   header that clears the session cookie.
 - Depends on: REQ-001, REQ-005.
 
+### REQ-007 User management
+An Admin (PER-001) adds users and changes their roles on the Users page (`/admin/users`,
+REQ-002.AC9), so each team member can sign in (REQ-001) with the right role (owner decision Q2,
+2026-12-08). Users are never deleted or deactivated in v1. An Admin can change their own role while
+another Admin exists; their next request is decided by the new role (REQ-002.AC4). Fields of a new
+user (trimming, chars and the normalised email as in the REQ-001 intro; the UI and the API use the
+same validator in `packages/core`):
+- Name: required; trimmed; 1–80 chars after trimming; not unique.
+- Email: required; trimmed; 1–254 chars after trimming; no format check (as REQ-001).
+- Role: required; exactly one of "Admin", "Lead", "Tester", "Viewer" (REQ-002).
+- Initial password: required; not trimmed; 12–128 chars; stored per NFR-5. The Admin gives it to the
+  user outside the app.
+- Stored email (carried in from REQ-001): every place that creates users (the seed and this REQ) stores
+  the normalised email, and a unique index on the stored email rejects a duplicate, so each normalised
+  email belongs to at most one user (REQ-001 intro "Stored email").
+
+API (session-only, REQ-005; outside `/api/v2`, so an API key does not authenticate them, REQ-002
+intro "Authentication", REQ-003.AC5): `POST /api/users` with JSON
+`{ "name", "email", "role", "password" }`, and `PATCH /api/users/{id}` with JSON `{ "role" }`, both
+guarded by `manage_projects_users`. After the REQ-002 checks (401, then 403; REQ-002 intro "Order of
+checks"), checks run in this order and the first failing one decides the response: body size (over
+1 MB → **413** `{ "error": "Request body is too large." }`, REQ-002 intro); body is a JSON object (`{ "error": "Request body must be a JSON object." }`); for POST: name
+required, name too long, email required, email too long, role, password required, password too short,
+password too long, duplicate email; for PATCH: id, role, last Admin. A missing, `null` or non-string
+field is treated as empty (as REQ-001.AC13). API messages, each in **400** `{ "error": "<message>" }`:
+"Field :name is required.", "Field :name is too long.", "Field :email is required.", "Field :email is
+too long.", "Field :role must be one of Admin, Lead, Tester, Viewer.", "Field :password is required.",
+"Field :password is too short.", "Field :password is too long.", "Email is already in use.",
+"Field :id is not a valid ID.", "The last Admin can not be demoted."
+
+Form: on the Users page, the button "Add user" (`users-add`) opens a form with the labelled inputs
+"Name", "Email", "Role" (a select with no default) and "Password" (`user-form-name`,
+`user-form-email`, `user-form-role`, `user-form-password`), the button "Add user" (`user-form-submit`),
+field messages `user-form-<field>-error` linked by `aria-describedby`, and the alert
+`user-form-alert` (NFR-2, NFR-3). Each `admin-users-row` has a role select (`user-role-select`) and a
+button "Save role" (`user-role-save`). UI field messages: "Name is required", "Name must be at most
+80 characters", "Email is required", "Email must be at most 254 characters", "Role is required",
+"Password is required", "Password must be at least 12 characters", "Password must be at most 128
+characters".
+- AC1 An Admin who submits Add user with valid fields creates the user: `POST /api/users` returns
+  **201** `{ "user": { "id", "name", "email", "role" } }` with the value types of REQ-001.AC3 and no
+  password hash (NFR-5), and the Users page shows a new row for the user.
+- AC2 A user created by AC1 can sign in (REQ-001) with the email and the initial password, and
+  `GET /api/auth/me` returns the role the Admin chose.
+- AC3 The stored email is the normalised email: an Admin who submits `" New.User@Example.com "` gets
+  `"email": "new.user@example.com"` in the AC1 response and in `GET /api/users` (REQ-002.AC8).
+- AC4 A new user whose normalised email equals an existing user's stored email (for example
+  `" LEAD@example.com "` when `lead@example.com` exists) is rejected: the API returns **400**
+  `{ "error": "Email is already in use." }` and creates no user; the UI shows "Email is already in
+  use." as the alert (`role="alert"`, `user-form-alert`) and keeps the field values.
+- AC5 Submitting Add user with an empty, over-length or (password) too-short field, or with no role, is
+  a validation error: the UI shows that field's message under the field for every invalid field and
+  sends no request; the API returns only the **400** body of the first failing check in the order
+  above (for example an empty name with an empty email returns `{ "error": "Field :name is required." }`).
+- AC6 An Admin who picks a different role in a row and selects "Save role" changes that user's role:
+  `PATCH /api/users/{id}` returns **200** `{ "user": { "id", "name", "email", "role" } }` with the new
+  role, the row shows it, and that user's next request is decided by it (REQ-002.AC4). Saving the
+  user's current role returns **200** and changes nothing.
+- AC7 A role change that would leave no user with the role Admin (changing the only Admin, including
+  an Admin changing themselves, to Lead, Tester or Viewer) is rejected: the API returns **400**
+  `{ "error": "The last Admin can not be demoted." }`, the role is unchanged, and the UI shows the
+  message as an alert (`role="alert"`) on the Users page. The check and the change run in one database
+  transaction, so two Admins who demote each other at the same moment leave at least one Admin.
+- AC8 `PATCH /api/users/{id}` with an `id` that is not the id of a user (unknown, not a positive
+  integer) returns **400** `{ "error": "Field :id is not a valid ID." }`; with a `role` that is not one
+  of the four roles it returns **400** `{ "error": "Field :role must be one of Admin, Lead, Tester,
+  Viewer." }`; neither changes any user.
+- AC9 Permissions: "Add user", the role selects and "Save role" are not rendered for Lead, Tester and
+  Viewer (they get the REQ-002.AC3 forbidden page on `/admin/users`), and `POST /api/users` and
+  `PATCH /api/users/{id}` return 403 for them, per REQ-002 `manage_projects_users` (REQ-002.AC1, AC2,
+  AC3).
+- AC10 A Lead, Tester or Viewer gets the REQ-002.AC2 **403** from `POST /api/users` and
+  `PATCH /api/users/{id}` before any check of the body or the id, and no user is created or changed
+  (REQ-002 intro "Order of checks", owner decision Q11 A): also when the body is over 1 MB, is not
+  valid JSON, is not a JSON object, has a missing or invalid field, repeats an existing email, or the
+  id is not a user's. For example a Viewer's `PATCH /api/users/999999` with `{ "role": "Admin" }` gets
+  403, not 400 `{ "error": "Field :id is not a valid ID." }`.
+- AC11 When "Add user" or "Save role" returns **403** (for example the Admin's role was changed to
+  Lead in another session after the Users page loaded, REQ-002.AC4), the UI shows "You do not have
+  permission to do this." as an alert (`role="alert"`, `data-testid="forbidden-alert"`) on the Users
+  page, keeps the Add user form's field values and the row's selected role, and does not navigate
+  (REQ-002 intro "UI response to a 403 on a save", owner decision Q11 A).
+- Depends on: REQ-001, REQ-002, REQ-005 · Out of scope: deleting or deactivating a user, editing a
+  user's name or email, changing or resetting a password, admin unlock of a locked email (REQ-004),
+  a history of role changes.
+
 ## Epic B — Projects & repository
 
 ### REQ-010 Projects
 - AC1 Admin creates a project with name (1–80 chars, unique, trimmed) and optional announcement.
 - AC2 Projects list shows case count, active run count and last activity.
 - AC3 Projects can be marked completed (read-only for cases and runs).
+- AC4 Permissions: Add project and Complete project are not rendered for Lead, Tester and Viewer, and
+  `add_project` and marking a project completed return 403 for them, per REQ-002
+  `manage_projects_users`.
+- The AC3 read-only error's status and message are set when this REQ is refined. The cases proving
+  that it binds every role are in the REQs that ship the writes: REQ-011.AC5, REQ-012.AC9 and
+  REQ-021.AC7 (REQ-002 intro "Read-only states", owner decision Q12 A, 2026-12-08).
 
 ### REQ-011 Sections
 - AC1 Sections nest to any depth; sibling names are unique.
 - AC2 Deleting a section that contains cases requires confirmation and deletes child cases.
 - AC3 Sections can be reordered by drag-and-drop or "Move up/down".
+- AC4 Permissions: the controls to add, edit, reorder and delete sections are not rendered for Viewer,
+  and those requests return 403 for Viewer, per REQ-002 `edit_cases_sections`. Tester, Lead and Admin
+  can delete a section that contains cases, after the AC2 confirmation (owner decision Q9,
+  2026-12-08).
+- AC5 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
+  a completed project (REQ-010.AC3), adding, editing, reordering or deleting a section by a Tester,
+  Lead or Admin gets the REQ-010.AC3 read-only error, not 403 and not a success, and changes nothing;
+  the same request by a Viewer gets the REQ-002.AC2 **403** (role before state).
+- Depends on: REQ-010 (completed project, for AC5).
 
 ### REQ-012 Test cases
 Fields: title (1–250 chars, required), section, template (**Text** | **Steps**), priority
@@ -260,6 +513,15 @@ Performance, Usability, Other; default Functional), refs (comma list), estimate 
 - AC5 Invalid estimate shows "Estimate must look like 30s, 5m or 1h 30m".
 - AC6 Copy and move cases between sections.
 - AC7 Every save creates a history entry (who, when, changed fields).
+- AC8 Permissions: Add case, Edit, Delete, Copy and Move are not rendered for Viewer, the Case editor
+  shows the REQ-002.AC3 forbidden page to Viewer, and `add_case`, `update_case`, `delete_case`, copy
+  and move return 403 for Viewer, per REQ-002 `edit_cases_sections`.
+- AC9 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
+  a completed project (REQ-010.AC3), `add_case`, `update_case`, `delete_case`, copying or moving a case
+  by a Tester, Lead or Admin gets the REQ-010.AC3 read-only error, not 403 and not a success, and
+  changes nothing; the same request by a Viewer gets the REQ-002.AC2 **403** (role before state), also
+  for a section ID that does not exist.
+- Depends on: REQ-010 (completed project, for AC9).
 
 ### REQ-013 Search & filter
 - AC1 Filter cases by section (incl. children), priority, type, automation status, refs text.
@@ -269,28 +531,54 @@ Performance, Usability, Other; default Functional), refs (comma list), estimate 
 ## Epic C — Execution
 
 ### REQ-020 Milestones
-- AC1 Lead creates a milestone with name, optional description, start and due dates
+- AC1 A Lead or Admin creates a milestone with name, optional description, start and due dates
   (due ≥ start).
 - AC2 Milestone shows progress aggregated from its runs.
 - AC3 Completed milestones cannot receive new runs.
+- AC4 Permissions: Add milestone, Edit milestone and Complete milestone are not rendered for Tester
+  and Viewer, and `add_milestone`, editing and completing a milestone return 403 for them, per REQ-002
+  `manage_milestones_runs`.
+- The AC3 read-only error's status and message are set when this REQ is refined. The cases proving
+  that it binds every role are in REQ-021.AC7, which ships `add_run` (REQ-002 intro "Read-only
+  states", owner decision Q12 A, 2026-12-08).
 
 ### REQ-021 Test runs
-- AC1 Lead creates a run with name, optional milestone, optional assignee, and case selection:
+- AC1 A Lead or Admin creates a run with name, optional milestone, optional assignee, and case selection:
   **all cases** or **selected cases** (picker with filters from REQ-013).
 - AC2 Creating a run snapshots each selected case as a **test** with status Untested.
 - AC3 Selecting zero cases in "selected" mode is rejected: "Select at least one test case".
 - AC4 Runs can be closed; closed runs are read-only and show a "Closed" badge.
 - AC5 Editing a case after the run was created does not change the run's snapshot.
+- AC6 Permissions: Add run and Close run are not rendered for Tester and Viewer, the Add run page shows
+  the REQ-002.AC3 forbidden page to them, and `add_run` and `close_run` return 403 for them, per
+  REQ-002 `manage_milestones_runs`.
+- AC7 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A):
+  `add_run` in a completed project (REQ-010.AC3) and `close_run` on a run of a completed project by a
+  Lead or Admin get the REQ-010.AC3 read-only error, and `add_run` naming a completed milestone
+  (REQ-020.AC3) by a Lead or Admin gets the REQ-020.AC3 read-only error; in each case not 403 and not
+  a success, and nothing is created or closed. The same requests by a Tester or Viewer get the
+  REQ-002.AC2 **403** (role before state). The AC4 read-only error of a closed run (status and message
+  set when this REQ is refined) is proven where results are written: REQ-022.AC7 and REQ-031.AC4.
+- Depends on: REQ-010 (completed project), REQ-020 (completed milestone), for AC7.
 
 ### REQ-022 Recording results
 Statuses: Passed(1), Blocked(2), Untested(3), Retest(4), Failed(5).
-- AC1 Tester records a result with status (required, not Untested), comment, elapsed, defects
+- AC1 A Tester, Lead or Admin records a result with status (required, not Untested), comment, elapsed, defects
   (comma list), version.
 - AC2 For Steps-template tests, each step can get its own status; overall status defaults to
   the worst step status (Failed > Blocked > Retest > Passed).
 - AC3 Results are append-only; the test shows the latest status and full history.
 - AC4 Comment is required when status is Failed or Blocked.
 - AC5 "Pass & Next" records Passed and opens the next untested test in the run.
+- AC6 Permissions: Add result and Pass & Next are not rendered for Viewer, the Test execution panel
+  shows the REQ-002.AC3 forbidden page to Viewer, and `add_result_for_case` and
+  `add_results_for_cases` return 403 for Viewer, per REQ-002 `record_results`, whoever the test is
+  assigned to (REQ-002 role rule).
+- AC7 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): on
+  a closed run (REQ-021.AC4), `add_result_for_case` and `add_results_for_cases` by a Tester, Lead or
+  Admin get the REQ-021.AC4 read-only error, not 403 and not a success, and record nothing; the same
+  requests by a Viewer get the AC6 **403** (role before state).
+- Depends on: REQ-021 (runs, closing a run).
 
 ### REQ-023 Run reporting
 - AC1 Run page shows counts and percentages per status and a progress bar.
@@ -310,11 +598,24 @@ Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{pr
 - AC2 Unknown IDs → **400** with `"Field :<name> is not a valid ID."` (TestRail style).
 - AC3 `get_*` list endpoints support `limit` (≤250) and `offset`, return `{ offset, limit, size, _links, <items> }`.
 - AC4 Bulk result endpoint is atomic: any invalid entry rejects the whole request.
+- AC5 Permissions: each endpoint needs the REQ-002 action of its catalogue row (`get_*` and
+  `get_statuses`: `view`; `add_project`: `manage_projects_users`; `add_milestone`, `add_run`,
+  `close_run`: `manage_milestones_runs`; `add_section`, `add_case`, `update_case`, `delete_case`:
+  `edit_cases_sections`; `add_result_for_case`, `add_results_for_cases`: `record_results`); a caller
+  without it gets the REQ-002.AC2 403, before the AC1 and AC2 400 checks (REQ-002 intro "Order of
+  checks").
 
 ### REQ-031 Automation import
 - AC1 `POST /api/v2/import_junit/{run_id}` maps `<testcase name="C123 ...">` to case 123 and
   records Passed/Failed/Blocked(skipped).
 - AC2 Unmapped test cases are reported in the response, not silently dropped.
+- AC3 Permissions: `import_junit` returns 403 for Viewer, per REQ-002 `record_results`, and records
+  nothing.
+- AC4 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A):
+  `import_junit` on a closed run (REQ-021.AC4) by a Tester, Lead or Admin gets the REQ-021.AC4
+  read-only error, not 403 and not a success, and records nothing; by a Viewer it gets the AC3 **403**
+  (role before state).
+- Depends on: REQ-021 (runs, closing a run).
 
 ## Non-functional
 - NFR-1 Pages load < 1 s with 5,000 cases (local SQLite).

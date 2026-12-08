@@ -1,0 +1,46 @@
+{
+  "run_id": "2026-12-08-REQ-002-1",
+  "executor": "claude-in-chrome",
+  "base_url": "http://localhost:5173",
+  "api_url": "http://localhost:3000",
+  "app_commit": "3bd13c7 (dev/REQ-002-roles)",
+  "started": "2026-12-08T12:50:20-05:00",
+  "finished": "2026-12-08T12:51:50-05:00",
+  "results": [
+    {
+      "case_key": "REQ-002-TC-008",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Signed in as Vic Viewer (viewer@example.com); opened /admin/users by URL. URL stayed /admin/users; data-testid=\"forbidden\" shows \"You do not have permission to view this page.\" and link \"Go to Projects dashboard\" (href /projects); no admin-users table, 0 admin-users-row, no nav-admin-users link; header shows \"Vic Viewer\".",
+          "evidence": "evidence/REQ-002-TC-008/step-01-passed.jpg"
+        }
+      ],
+      "comment": "Passed. No console errors. Persona PER-004 -> seeded viewer.",
+      "elapsed": "20s",
+      "evidence": ["evidence/_login-viewer.jpg", "evidence/REQ-002-TC-008/step-01-passed.jpg"]
+    },
+    {
+      "case_key": "REQ-002-TC-011",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Signed in as Ada Admin; opened /projects. Header shows link \"Users\" (data-testid=\"nav-admin-users\", href /admin/users, visible).",
+          "evidence": "evidence/REQ-002-TC-011/step-01-passed.jpg"
+        },
+        {
+          "status_id": 1,
+          "actual": "Clicked header \"Users\". URL /admin/users; data-testid=\"admin-users\" visible with 4 admin-users-row in order: \"Ada Admin | admin@example.com | Admin\", \"Lee Lead | lead@example.com | Lead\", \"Tess Tester | tester@example.com | Tester\", \"Vic Viewer | viewer@example.com | Viewer\".",
+          "evidence": "evidence/REQ-002-TC-011/step-02-passed.jpg"
+        }
+      ],
+      "comment": "Passed. Precondition checked first: GET /api/users (Admin session) returned 200 with exactly the 4 seeded users, ids 1-4. No console errors.",
+      "elapsed": "30s",
+      "evidence": ["evidence/_login-admin.jpg", "evidence/REQ-002-TC-011/step-01-passed.jpg", "evidence/REQ-002-TC-011/step-02-passed.jpg"]
+    }
+  ]
+}

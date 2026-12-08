@@ -1,0 +1,239 @@
+{
+  "feature": "REQ-002 guard on GET /api/users: role x credential x body (the role decides, before the body is read and whatever Authorization header rides along)",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "5bc1474346b5df57",
+  "strength": "full",
+  "parameters": [
+    "role",
+    "credential",
+    "body"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "role": "Admin",
+        "credential": "session",
+        "body": "none"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "role": "Admin",
+        "credential": "session_plus_basic_header",
+        "body": "none"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "role": "Lead",
+        "credential": "session",
+        "body": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "role": "Lead",
+        "credential": "session",
+        "body": "invalid_json"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "role": "Lead",
+        "credential": "session",
+        "body": "over_1mb"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "role": "Lead",
+        "credential": "session_plus_basic_header",
+        "body": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "role": "Lead",
+        "credential": "session_plus_basic_header",
+        "body": "invalid_json"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "role": "Lead",
+        "credential": "session_plus_basic_header",
+        "body": "over_1mb"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "role": "Tester",
+        "credential": "session",
+        "body": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "role": "Tester",
+        "credential": "session",
+        "body": "invalid_json"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "role": "Tester",
+        "credential": "session",
+        "body": "over_1mb"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "role": "Tester",
+        "credential": "session_plus_basic_header",
+        "body": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "role": "Tester",
+        "credential": "session_plus_basic_header",
+        "body": "invalid_json"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "role": "Tester",
+        "credential": "session_plus_basic_header",
+        "body": "over_1mb"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "role": "Viewer",
+        "credential": "session",
+        "body": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "role": "Viewer",
+        "credential": "session",
+        "body": "invalid_json"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 17,
+      "values": {
+        "role": "Viewer",
+        "credential": "session",
+        "body": "over_1mb"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 18,
+      "values": {
+        "role": "Viewer",
+        "credential": "session_plus_basic_header",
+        "body": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 19,
+      "values": {
+        "role": "Viewer",
+        "credential": "session_plus_basic_header",
+        "body": "invalid_json"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 20,
+      "values": {
+        "role": "Viewer",
+        "credential": "session_plus_basic_header",
+        "body": "over_1mb"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    }
+  ],
+  "coverage": {
+    "exhaustive": 24,
+    "valid_rows": 20,
+    "excluded_by_constraints": 4
+  },
+  "warnings": []
+}

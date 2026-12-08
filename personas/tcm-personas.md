@@ -14,15 +14,15 @@ name: Admin
 role: Admin (REQ-002)
 context:
   auth: ui-session
-  permissions: [manage_projects_users, manage_milestones_runs, edit_cases_sections, record_results, view]
-goal: Set up projects and users so the team can work
+  permissions: [manage_projects_users, manage_milestones_runs, edit_cases_sections, record_results, view, own_api_key]
+goal: Set up projects (REQ-010) and users (REQ-007) so the team can work
 ---
 persona: PER-002
 name: Test Lead
 role: Lead (REQ-002)
 context:
   auth: ui-session
-  permissions: [manage_milestones_runs, edit_cases_sections, record_results, view]
+  permissions: [manage_milestones_runs, edit_cases_sections, record_results, view, own_api_key]
 goal: Plan milestones and runs and track progress
 ---
 persona: PER-003
@@ -30,7 +30,7 @@ name: Tester
 role: Tester (REQ-002)
 context:
   auth: ui-session
-  permissions: [edit_cases_sections, record_results, view]
+  permissions: [edit_cases_sections, record_results, view, own_api_key]
 goal: Write test cases and record results
 ---
 persona: PER-004
@@ -38,7 +38,7 @@ name: Viewer (restricted user)
 role: Viewer (REQ-002)
 context:
   auth: ui-session
-  permissions: [view]
+  permissions: [view, own_api_key]
 goal: Read progress without changing anything; the negative-authorization persona
 ---
 persona: PER-005
@@ -51,7 +51,7 @@ goal: Reach the app; must be sent to Sign in (REQ-005.AC4)
 ---
 persona: PER-006
 name: Integration client (system actor)
-role: API user of any REQ-002 role; role varies per case
+role: API user of any REQ-002 role; role varies per case (decided by the key owner's current role, REQ-003.AC4; keys work on `/api/v2` only, REQ-003.AC5)
 context:
   auth: api-key            # Basic base64(email:apikey), REQ-003
   ui: false

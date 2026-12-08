@@ -5,8 +5,8 @@ status: done
 round: 4
 issue: 2
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-08T13:22:06.185Z
-req_hash: 0d3883b1cd9231ee
+signoff_at: 2026-12-08T15:27:50.495Z
+req_hash: b206a3fd82e7738a
 cases_hash: 3cf1f8ec4230c1dd
 ---
 
@@ -67,6 +67,7 @@ Round 2, applied to the REQ text after Decision Q1 (split). Assumptions for lock
 - 2026-12-08 Jeff Sewell: AC18 field messages → alert only; whether a 400 field error also shows under the field stays unspecified (TC-063 checks the alert only).
 - 2026-12-08 Jeff Sewell: H2 final approval of REQ-001 (18 ACs, 63 cases) as Ready for dev.
 - 2026-12-08 Jeff Sewell: REQ-001 Done. Built in sewellje3/test-case-repo#83, 62 L1–L3 cases automated (sewellje3/quality-engineering#11), TC-058 passed in Chrome (browser run 2026-12-08-REQ-001-1, no failures, so no H3 review). Board → Done, issue #2 closed. TC-058 automation in Chrome and WebKit follows with the E2E framework (REQ-1xx).
+- 2026-12-08 Jeff Sewell: re-signed REQ-001 after a cross-reference-only edit made during REQ-002 refinement (intro "Stored email": "the seed, REQ-002" → "the seed, REQ-007"); no behaviour change. Status kept done.
 
 ## Findings log
 | Round | Finding | Author response |

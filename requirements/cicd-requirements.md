@@ -109,7 +109,8 @@ test-case-repo/.github/
 - AC2 Migrations are applied from scratch on an empty database in this job, and the job fails if a
   migration fails or if Drizzle reports schema drift between the schema files and the migrations.
 - AC3 JUnit goes to `results/integration-junit.xml` and coverage is merged with REQ-212's report.
-- AC4 The full role × action permission matrix from REQ-002 runs here (architecture §8).
+- AC4 The L3 permission rows (role × action × resource state) of REQ-002 and of each feature REQ's
+  permission AC (REQ-002 action catalogue) run here (architecture §8).
 
 ### REQ-214 Build (`build` job)
 - AC1 `npm run build` builds `packages/core`, `apps/api` (compiled JS) and `apps/web` (Vite production bundle).
