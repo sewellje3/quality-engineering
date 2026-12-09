@@ -37,7 +37,8 @@ quality-engineering/
 ├─ scripts/         ready-check.mjs (Definition-of-Ready gate), pairwise.mjs, gen-playwright.mjs,
 │                   sync-tcm.mjs, gh-sync-reqs.mjs (+ .config.json: REQ docs → issues, board)
 ├─ artifacts/       (generated, committed)
-│  ├─ refinement/   REQ-xxx/ticket.md, review-<n>.md, review-cases-<n>.md ← refinement record
+│  ├─ refinement/   REQ-xxx/ticket.md, review-<n>.md, req-r<n>.txt, review-cases-<n>.md ← refinement record
+│  │                EPIC-x/epic.md, epic-review-<n>.md ← epic pass (shared rules, cross-story)
 │  ├─ cases/        REQ-xxx.cases.json + .coverage.md ← test cases (TestRail Steps shape)
 │  ├─ pairwise/     <feature>.model.json + .pairs.json
 │  ├─ strategy/     test-strategy.md               ← unit/integration/E2E recommendations
@@ -60,7 +61,8 @@ signed both off. `scripts/ready-check.mjs` enforces this and the `software-engin
  [requirements-author · req-author] ──► requirements/*.md + refinement/REQ-xxx/ticket.md
         ▼                                      ▲
  [qa-adversary · qa-adversarial-review] ──► review-<n>.md: READY / NOT READY,
-        │  NOT READY: author fixes, logs each finding ─┘   (max 3 rounds, then escalate)
+        │  NOT READY: author fixes + self-checks ───────┘   (round 2+ reviews the diff only; Minors
+        │                                                   never cost a round; max 3, then escalate)
         ▼
  ◆ H1 human answers open questions / disputed findings (only when there are any)
         ▼  READY
@@ -141,7 +143,7 @@ The GitHub Project board mirrors the flow: each REQ is an issue; status columns
 | `qa-automation-engineer` | playwright-gen | Read/Write/Edit, Bash(npx playwright) |
 | `software-engineer` | dev-* | full edit + Bash(npm, git, gh) · runs `ready-check` first, stops if not ready |
 
-Orchestration: the main session runs `sdlc-refine-ticket` per REQ. Author and adversary always
+Orchestration: the main session runs `sdlc-refine-ticket` per REQ, after one epic pass per epic. Author and adversary always
 run as separate subagents (fresh context) so the review stays independent. Humans: H1 answers
 questions, H2 signs off (Definition of Ready), H3 confirms defects before bug issues are filed.
 Several tickets can be refined in parallel; dev on a ticket starts only after its H2.

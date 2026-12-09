@@ -71,6 +71,26 @@ Rules for each AC (testability as defined in [docs/testing-principles.md](../../
    skill): status `draft`, source (issue link or "chat"), and an **Assumptions** list.
 4. Report: the REQ text, the assumptions, and the questions only a human can answer.
 
+## Self-check (before every hand-off to the adversary)
+Each finding the adversary would make costs a full review round, so catch the predictable ones
+yourself. Before you hand a draft or a revision over, walk
+[the adversary's checklist](../qa-adversarial-review/checklist.md) against **the ACs you wrote or
+changed** and fix what fails. Most Majors in Epic A were in:
+- **State:** completed/closed/read-only states, transitions, and what happens to related objects.
+- **Errors:** not found, duplicate, concurrent edit, session expired, partial failure.
+- **Consistency:** the same rule as a sibling REQ or the epic intro. Cite it (`per EPIC-B intro
+  *Read-only*`, `per REQ-002.AC2`) instead of restating it in other words.
+- **Roles:** every forbidden role is hidden in the UI and gets 403 from the API, role before state.
+- **Regressions from your own fix:** re-read the ACs next to each edited one; a fix that touches
+  a term used elsewhere must change it everywhere.
+Add one line to the Findings log: `self-check: <n> fixes (AC…)`.
+
+## Writing an epic intro (epic pass)
+When `sdlc-refine-ticket` runs an epic pass, write each rule that two or more stories share once,
+under the epic heading in the requirements file, before its first story (`node scripts/req-slice.mjs
+EPIC-B` prints it; use paragraphs or a list, no sub-headings, or the slice stops there). Give each rule a short italic name (*Read-only*), change the stories to cite it,
+and answer the epic review's findings in `artifacts/refinement/EPIC-x/epic.md` as below.
+
 ## Revising after an adversarial review
 Answer **every** finding in the review in the ticket's **Findings log**, one line each:
 - `fixed` — you changed the REQ; say how (quote the new AC).
@@ -81,7 +101,10 @@ Answer **every** finding in the review in the ticket's **Findings log**, one lin
 - `rejected` — you disagree; give a one-line reason. The adversary may push back next round, and
   a human settles a second disagreement.
 
-Then edit the REQ in place. Do not touch test cases, other REQs' meaning, or the review files.
+Apply Minor findings in the same pass (`fixed` or `rejected`): they are not re-reviewed, so a
+READY review with Minors does not start another round.
+
+Then edit the REQ in place, and do the self-check above on what you changed. Do not touch test cases, other REQs' meaning, or the review files.
 When a human answers a question, record it in **Decisions** (who, when, answer), tick the item
 (`- [x]`), and apply it to the REQ text.
 

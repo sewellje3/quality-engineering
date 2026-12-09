@@ -67,24 +67,63 @@ spawning again:
   in step 4 (a reviewer must not check its own cases), and a new ticket (never carry one ticket's
   agents into another).
 - Follow-up messages carry only what is new: "review-<n>.md is written; revise REQ-xxx", or
-  "REQ-xxx was revised; review round n" (the agent re-reads the REQ with `node scripts/req-slice.mjs`).
+  "REQ-xxx was revised; delta review round n" with the diff command (step 1). A continued agent
+  already holds the skill, digest and REQ: it reads only the diff and the files the diff names.
   Never paste the author's reasoning to the adversary; file paths only.
 - If an agent can no longer be continued, or its context is near full, spawn a fresh one with the
   file paths it needs.
+
+## Epic pass (before the first story of an epic)
+Cross-REQ "Consistency" findings were the largest category in Epic A, and one story at a time they
+turn up only after a sibling is signed off, so a signed story has to be re-opened. When the user asks
+to refine an epic, or the first story of an epic that has no epic record yet, run this pass once,
+then refine each story with the Procedure below. Sign-off and `ready-check` stay per REQ.
+
+Record: `artifacts/refinement/EPIC-<letter>/epic.md`, with the same front matter as a ticket
+(`req: EPIC-B`, `status`, `round`) and the sections Shared rules, Story order, Open questions,
+Decisions and Findings log.
+
+1. **Epic review.** Spawn a fresh `qa-adversary`: "Epic pass for Epic B: read REQ-010 to REQ-013 and
+   the REQs and NFRs they name with `req-slice`; write `artifacts/refinement/EPIC-B/epic-review-<n>.md`
+   (qa-adversarial-review, *Epic pass*)." It looks only across stories: rules stated twice or
+   differently, contradictions between stories and with signed-off REQs, missing shared definitions
+   (errors, states, role-before-state), dependency order and stories too big for one PR. It does not
+   review each AC in depth. Story-level problems it notices go in a short *Per-story notes* list
+   for the story rounds, not as findings.
+2. **Author.** Spawn a `requirements-author`: write each shared rule once, in an epic intro in the
+   requirements file (as the REQ-002 intro does), change the stories to point to it, and answer
+   every finding in `epic.md`.
+3. **One H1 gate for the whole epic.** Ask all the epic's Blocker questions together (AskUserQuestion,
+   up to 4 per call), including the business questions the stories will obviously need. Record them in
+   `epic.md` Decisions. Story tickets cite these decisions and never reopen them.
+4. At most **2 epic rounds** (round 2 is a delta review). Then set `status: ready` in `epic.md` (no
+   sign-off; the epic is not built on its own) and refine the stories in the Story order. Stories that
+   do not depend on each other can be refined in parallel. Each story ticket's Source line names
+   `EPIC-B/epic.md`, and its round-1 review reads it.
+
+A shared rule found later in a story round goes into the epic intro, not the story, and the author
+notes in `epic.md` which signed-off siblings it touches (they need a new sign-off).
 
 ## Procedure
 **0. Intake.** Resolve the input to one REQ ID. A raw idea or issue → `requirements-author` drafts
 it (`req-author`) and creates the ticket (status `draft`). An existing REQ → create the ticket if
 missing. If the REQ looks bigger than one PR, have the author split it first; refine each part separately.
 
-**1. Adversarial review (round n).** Status `in-review`. Round 1: spawn `qa-adversary`; later rounds:
-continue the same agent (SendMessage). Ask: "Review REQ-xxx,
-round n, write `artifacts/refinement/REQ-xxx/review-<n>.md`; return verdict, counts, human
-questions." Do not pass the author's reasoning, only file paths.
+**1. Adversarial review (round n).** Status `in-review`. Round 1: spawn `qa-adversary` for a full
+review. Later rounds: continue the same agent (SendMessage) for a **delta review**: "REQ-xxx was
+revised; delta review round n. Changes: `git diff --no-index req-r<n-1>.txt req-r<n>.txt`
+in `artifacts/refinement/REQ-xxx/`." Before every review round n (round 1 included), save the text
+it reviews: `node scripts/req-slice.mjs REQ-xxx [EPIC-<letter>] > artifacts/refinement/REQ-xxx/req-r<n>.txt` (the epic intro too, when the story has an epic record). Ask it to write `artifacts/refinement/REQ-xxx/review-<n>.md` and
+return verdict, counts and human questions. Do not pass the author's reasoning, only file paths.
 
 **2. Author response.** If NOT READY, continue the ticket's `requirements-author` (spawn it if this is
-its first task): "Revise REQ-xxx against
+its first task): "Self-check, then revise REQ-xxx against
 review-<n>.md; log every finding; list questions and assumptions." Then increase `round`.
+Round 1 for a new REQ starts with the author's self-check too (req-author, *Self-check*).
+
+**Minor findings never cost a round.** A review with 0 Blocker and every Major fixed or accepted is
+READY; the author applies its Minor fixes in the same pass and the adversary does not re-review them.
+Start another round only for open Blockers or Majors.
 
 **3. Gate H1 — questions (only if there are open Blocker questions or disputed findings).**
 Status `needs-human`. Ask the user with AskUserQuestion: up to 4 questions per call, each standing
