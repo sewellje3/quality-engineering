@@ -1,0 +1,1722 @@
+{
+  "req": "REQ-009",
+  "generated": "2026-12-09",
+  "cases": [
+    {
+      "key": "REQ-009-TC-001",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "packages/core/src/return-target.test.ts::REQ-009-TC-001 pairwise row %i: %s%s%s is valid and kept whole",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A return target that is a page route, with any search and hash, is valid and kept whole",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC3"
+      ],
+      "technique": [
+        "Pairwise",
+        "Equivalence"
+      ],
+      "why_layer": "The validator and matcher are pure functions in packages/core (REQ-009 intro); an input/output table at L1 is the whole behaviour, with no router, DOM or network.",
+      "scenario": {
+        "given": [
+          "the validator with PAGE_ROUTES = /signin, /projects, /admin/users plus a test pattern /projects/:id, and location.origin http://localhost:5173",
+          "one row per pairwise row: path class × search class × hash class"
+        ],
+        "when": "the validator is called with that row's returnTo value (as decoded once)",
+        "then": [
+          "every row is valid",
+          "the navigation target is exactly that URL's pathname + search + hash (for example /projects?x=1#top; /projects/a%2Fb stays percent-encoded)"
+        ]
+      },
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-009-TC-001.model.json",
+        "strength": 2,
+        "rows": "artifacts/pairwise/REQ-009-TC-001.pairs.json"
+      }
+    },
+    {
+      "key": "REQ-009-TC-002",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "packages/core/src/return-target.test.ts::REQ-009-TC-002 %j does not start with \"/\" and lands on /projects",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A return target that does not start with \"/\" is not valid",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The validator and matcher are pure functions in packages/core (REQ-009 intro); an input/output table at L1 is the whole behaviour, with no router, DOM or network.",
+      "scenario": {
+        "given": [
+          "the validator with PAGE_ROUTES = /signin, /projects, /admin/users plus a test pattern /projects/:id, and location.origin http://localhost:5173",
+          "one row per value (decoded once): https://evil.example · javascript:alert(1) · \" //evil.example\" (leading space) · evil.example · projects · \"\" (empty)"
+        ],
+        "when": "the validator is called with that row's value",
+        "then": [
+          "the value is not valid (rule (a))",
+          "the landing target is /projects"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-003",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "packages/core/src/return-target.test.ts::REQ-009-TC-003 %j resolves to another origin and lands on /projects",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A return target starting with \"/\" that resolves to another origin is not valid",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC4"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The validator and matcher are pure functions in packages/core (REQ-009 intro); an input/output table at L1 is the whole behaviour, with no router, DOM or network.",
+      "scenario": {
+        "given": [
+          "the validator with PAGE_ROUTES = /signin, /projects, /admin/users plus a test pattern /projects/:id, and location.origin http://localhost:5173",
+          "one row per value (decoded once): //evil.example · ///evil.example · //evil.example/projects · //localhost:5174/projects"
+        ],
+        "when": "the validator is called with that row's value",
+        "then": [
+          "the value is not valid (rule (c): new URL(value, location.origin) has another origin)",
+          "the landing target is /projects"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-004",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "packages/core/src/return-target.test.ts::REQ-009-TC-004 %j holds a control character or backslash and lands on /projects",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A return target holding an ASCII control character or a backslash is not valid",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC4"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "The validator and matcher are pure functions in packages/core (REQ-009 intro); an input/output table at L1 is the whole behaviour, with no router, DOM or network.",
+      "scenario": {
+        "given": [
+          "the validator with PAGE_ROUTES = /signin, /projects, /admin/users plus a test pattern /projects/:id, and location.origin http://localhost:5173",
+          "one row per value (decoded once): /\\evil.example · /<U+0009>/evil.example · /projects<U+0000> · /projects<U+001F> · /projects<U+007F> · /projects\\"
+        ],
+        "when": "the validator is called with that row's value",
+        "then": [
+          "the value is not valid (rule (b))",
+          "the landing target is /projects"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-005",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "packages/core/src/return-target.test.ts::REQ-009-TC-005 %j just outside the control-character ranges is valid and navigates to %s",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "The characters just outside the control-character ranges are allowed",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC3"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The validator and matcher are pure functions in packages/core (REQ-009 intro); an input/output table at L1 is the whole behaviour, with no router, DOM or network.",
+      "scenario": {
+        "given": [
+          "the validator with PAGE_ROUTES = /signin, /projects, /admin/users plus a test pattern /projects/:id, and location.origin http://localhost:5173",
+          "one row per value (decoded once): /projects/a<U+0020>b (just after U+001F) · /projects/a~b (U+007E, just before U+007F) · /projects/a<U+0080>b (just after U+007F; only ASCII controls are banned)"
+        ],
+        "when": "the validator is called with that row's value",
+        "then": [
+          "the value is valid",
+          "the navigation target is /projects/a%20b, /projects/a~b and /projects/a%C2%80b respectively"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-006",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "packages/core/src/return-target.test.ts::REQ-009-TC-006 %j is under /api and lands on /projects",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A return target under /api is not valid",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The validator and matcher are pure functions in packages/core (REQ-009 intro); an input/output table at L1 is the whole behaviour, with no router, DOM or network.",
+      "scenario": {
+        "given": [
+          "the validator with PAGE_ROUTES = /signin, /projects, /admin/users plus a test pattern /projects/:id, and location.origin http://localhost:5173",
+          "one row per value: /api · /api/ · /api/v2/get_projects · /api?x=1"
+        ],
+        "when": "the validator is called with that row's value",
+        "then": [
+          "the value is not valid (rule (d))",
+          "the landing target is /projects"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-007",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "packages/core/src/return-target.test.ts::REQ-009-TC-007 %j is Sign in and lands on /projects",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A return target of Sign in is not valid",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC4"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The validator and matcher are pure functions in packages/core (REQ-009 intro); an input/output table at L1 is the whole behaviour, with no router, DOM or network.",
+      "scenario": {
+        "given": [
+          "the validator with PAGE_ROUTES = /signin, /projects, /admin/users plus a test pattern /projects/:id, and location.origin http://localhost:5173",
+          "one row per value: /signin · /signin?returnTo=%2Fprojects · /signin#top"
+        ],
+        "when": "the validator is called with that row's value",
+        "then": [
+          "the value is not valid (rule (d): pathname /signin)",
+          "the landing target is /projects"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-008",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "packages/core/src/return-target.test.ts::REQ-009-TC-008 %j matches no page route and lands on /projects",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A return target whose pathname matches no page route is not valid",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC4"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The validator and matcher are pure functions in packages/core (REQ-009 intro); an input/output table at L1 is the whole behaviour, with no router, DOM or network.",
+      "scenario": {
+        "given": [
+          "the validator with PAGE_ROUTES = /signin, /projects, /admin/users plus a test pattern /projects/:id, and location.origin http://localhost:5173",
+          "one row per value (decoded once): /nope · /%5Cevil.example · /Projects · /projects/ · /SignIn/ · /projects// · /"
+        ],
+        "when": "the validator is called with that row's value",
+        "then": [
+          "the value is not valid (rule (d): no page route matches under strict matching)",
+          "the landing target is /projects"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-009",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "packages/core/src/return-target.test.ts::REQ-009-TC-009 %s matches a page route: %s",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "The core matcher applies case-sensitive, strict trailing-slash and :param rules to the encoded pathname",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC1",
+        "REQ-009.AC4"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The validator and matcher are pure functions in packages/core (REQ-009 intro); an input/output table at L1 is the whole behaviour, with no router, DOM or network.",
+      "scenario": {
+        "given": [
+          "PAGE_ROUTES = /signin, /projects, /admin/users plus a test pattern /projects/:id",
+          "one row per pathname with its expected result: /projects → match · /admin/users → match · /signin → match · /projects/abc → match · /projects/a%20b → match · /projects/a%2Fb → match · /Projects → no match · /projects/ → no match · /SignIn/ → no match · /projects// → no match · /admin → no match · / → no match"
+        ],
+        "when": "the matcher is called with that row's pathname",
+        "then": [
+          "the result equals that row's expected result"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-010",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-010 a signed-in Tester at %s is sent to /projects with no message",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A signed-in user on a path that matches no page route is sent to /projects with no message",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me returns 200 with PER-003 Tester",
+          "one row per start path: /nope · /Projects · /projects/ · /SignIn/ · /projects//"
+        ],
+        "when": "the app loads at that row's path",
+        "then": [
+          "the location is /projects and data-testid=\"projects-dashboard\" is shown",
+          "no alert or status message is shown",
+          "in the /SignIn/ row the Sign in form is never rendered"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-011",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-011 a signed-in user opening / is sent to /projects and the old HomePage is gone",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A signed-in user opening / is sent to /projects and the old HomePage is gone",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me returns 200 with PER-003 Tester"
+        ],
+        "when": "the app loads at /",
+        "then": [
+          "the location is /projects",
+          "no data-testid=\"api-status\" element is rendered and no GET /api/health is sent"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-012",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-012 pairwise row %i (%s session): a visitor opening %s is sent to the Sign in URL",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A visitor without a live session who opens a page is sent to the Sign in URL with that page as the return target",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC1",
+        "REQ-009.AC2"
+      ],
+      "technique": [
+        "Pairwise"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "one row per pairwise row: session (none: PER-005, GET /api/auth/me 401 \"Not signed in\" · expired: PER-003, 401 \"Session expired\" · ended: PER-003, 401 \"Not signed in\") × route (/projects · /admin/users · /projects/abc · /nope · /) × extras (none · ?x=1&y=a%20b · #top · both)"
+        ],
+        "when": "the app loads at that row's URL",
+        "then": [
+          "the location is /signin?returnTo=<encodeURIComponent(pathname + search + hash)> (for example /admin/users → /signin?returnTo=%2Fadmin%2Fusers); every / row, with or without search and hash, has returnTo=%2Fprojects exactly (intro \"Page routes\")",
+          "rows labelled expect_reason_expired end with &reason=expired and show \"Your session has expired. Please sign in again.\" (data-testid=\"signin-expired\", role=\"status\")",
+          "rows labelled expect_no_reason have no reason parameter and no data-testid=\"signin-expired\"",
+          "no project name and no user name was rendered at any point, and no page data request (for example GET /api/users) was sent"
+        ]
+      },
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-009-TC-012.model.json",
+        "strength": 2,
+        "rows": "artifacts/pairwise/REQ-009-TC-012.pairs.json"
+      }
+    },
+    {
+      "key": "REQ-009-TC-013",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-013 until the tab has a known user %s shows no content, sends no data request and no user header",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Until the tab has a known user, no page content, page data request or user header is shown",
+      "persona": "PER-001",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC1"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me for PER-001 Admin held pending by the test",
+          "one row per route: /projects · /admin/users"
+        ],
+        "when": "the app loads at that row's route and the test inspects the page before releasing GET /api/auth/me",
+        "then": [
+          "no data-testid=\"projects-dashboard\" and no Users table is rendered",
+          "fetch has been called only with /api/auth/me",
+          "the header shows no data-testid=\"current-user-name\" and no data-testid=\"nav-admin-users\""
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-014",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-014 Sign in shows the expired notice when its URL has reason=expired, also on a fresh load",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Sign in shows the expired notice when its URL has reason=expired, also on a fresh load",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me returns 401 { \"error\": \"Session expired\" }"
+        ],
+        "when": "the app loads (as after a reload) at /signin?returnTo=%2Fprojects&reason=expired",
+        "then": [
+          "\"Your session has expired. Please sign in again.\" is shown with data-testid=\"signin-expired\" and role=\"status\"",
+          "the Sign in form is shown and no role=\"alert\" element is shown"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-015",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-015 Sign in at %s shows no expired notice",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Sign in shows no expired notice without reason=expired",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC2"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me returns 401 { \"error\": \"Not signed in\" }",
+          "one row per URL: /signin · /signin?returnTo=%2Fprojects · /signin?reason=EXPIRED · /signin?reason=expired2 · /signin?reason="
+        ],
+        "when": "the app loads at that row's URL",
+        "then": [
+          "the Sign in form is shown",
+          "no data-testid=\"signin-expired\" element is rendered"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-016",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-016 signing in at %s lands on %s, decoded exactly once",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Signing in with a valid return target lands on that page with its search and hash, decoded exactly once",
+      "persona": "PER-002",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC3"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me 401 \"Not signed in\"; POST /api/auth/login returns 200 with PER-002 Test Lead",
+          "one row per Sign in URL: /signin?returnTo=%2Fprojects%3Fx%3D1%23top → /projects?x=1#top · /signin?returnTo=%2Fprojects%3Fy%3Da%2520b → /projects?y=a%20b (not \"a b\": no double decode)"
+        ],
+        "when": "the user submits a valid email and password on that row's Sign in URL",
+        "then": [
+          "the location (pathname + search + hash) equals that row's expected landing exactly",
+          "data-testid=\"projects-dashboard\" is shown with PER-002's name in the header"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-017",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-017 a Viewer returned to an Admin page after sign-in sees the forbidden page",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A Viewer returned to an Admin page after sign-in sees the forbidden page",
+      "persona": "PER-004",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC3"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /signin?returnTo=%2Fadmin%2Fusers with GET /api/auth/me 401 \"Not signed in\"",
+          "POST /api/auth/login returns 200 with PER-004 Viewer"
+        ],
+        "when": "the user submits a valid email and password",
+        "then": [
+          "the location is /admin/users",
+          "data-testid=\"forbidden\" is shown (REQ-002.AC3) and no GET /api/users is sent"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-018",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-018 signing in with %s lands on /projects",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Signing in with a return target that is not valid, as sent in the URL, lands on /projects",
+      "persona": "PER-002",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC4"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed. It also checks the wiring that decodes the value once from the real query string, which the validator tables (TC-002 to TC-008) do not cover.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me 401 \"Not signed in\"; POST /api/auth/login returns 200 with PER-002",
+          "one row per Sign in URL query (the AC4 list): returnTo=https%3A%2F%2Fevil.example · returnTo=%2F%2Fevil.example · returnTo=//evil.example (sent unencoded) · returnTo=%2F%5Cevil.example · returnTo=%2F%09%2Fevil.example · returnTo=%20%2F%2Fevil.example · returnTo=%2F%255Cevil.example · returnTo=javascript%3Aalert(1) · returnTo=%2Fapi%2Fv2%2Fget_projects · returnTo=%2Fsignin · returnTo=%2Fnope · returnTo="
+        ],
+        "when": "the user submits a valid email and password on that row's Sign in URL",
+        "then": [
+          "the location is /projects (no search, no hash)",
+          "no navigation outside the app origin was attempted"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-019",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-019 an Admin opening %s is sent to /projects and never sees the form",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A signed-in user who opens Sign in is sent to /projects and never sees the form",
+      "persona": "PER-001",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC5",
+        "REQ-009.AC10"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me returns 200 with PER-001 Admin",
+          "one row per URL: /signin · /signin?returnTo=%2Fadmin%2Fusers · /signin?returnTo=%2Fprojects&reason=expired"
+        ],
+        "when": "the app loads at that row's URL",
+        "then": [
+          "the location is /projects (not the return target)",
+          "data-testid=\"signin-form\" and data-testid=\"signin-expired\" were never rendered"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-020",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-020 after %s the URL and the expired notice stay",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "An unsuccessful sign-in leaves returnTo and reason in the URL unchanged",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC6",
+        "REQ-009.AC2"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed. Fake timers drive the 15 s time-out; there are no sleeps.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /signin?returnTo=%2Fadmin%2Fusers&reason=expired with GET /api/auth/me 401 \"Session expired\"",
+          "fake timers",
+          "one row per outcome: 401 (REQ-001.AC4) · empty email, no request sent (REQ-001.AC8) · 400 { \"error\": \"Request body is not valid JSON\" } (REQ-001.AC18) · 429 locked (REQ-004.AC4) · 500 (REQ-001.AC16) · no response, clock advanced 15,000 ms (REQ-001.AC17)"
+        ],
+        "when": "the user submits the form and that row's outcome happens",
+        "then": [
+          "the location is still /signin?returnTo=%2Fadmin%2Fusers&reason=expired",
+          "data-testid=\"signin-expired\" is still shown next to that row's REQ-001 or REQ-004 message"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-021",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-021 after an unsuccessful attempt the next successful sign-in still follows the return target",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "After an unsuccessful attempt, the next successful sign-in still follows the return target",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC6",
+        "REQ-009.AC3"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /signin?returnTo=%2Fadmin%2Fusers with GET /api/auth/me 401 \"Not signed in\"",
+          "POST /api/auth/login first returns 401, then 200 with PER-001 Admin",
+          "the first submission done and \"Invalid email or password\" shown"
+        ],
+        "when": "the user submits correct credentials",
+        "then": [
+          "the location is /admin/users"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-022",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-022 pairwise row %i (%s, body: %s): a 401 on %s goes to the Sign in URL",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A 401 on a page data request sends the user to the Sign in URL with the current page; only \"Session expired\" adds the notice",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC7",
+        "REQ-009.AC2"
+      ],
+      "technique": [
+        "Pairwise",
+        "Decision table"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the signed-in user shown (GET /api/auth/me 200): PER-003 Tester, or PER-001 Admin for /admin/users rows",
+          "one row per model row (full set of 12): request (page data after load · page data after an in-app navigation without reload) × 401 body (exactly { \"error\": \"Session expired\" } · { \"error\": \"Not signed in\" } · other or unreadable, one per row in turn: {} · { \"error\": \"session expired\" } · a non-JSON body) × page (/projects?x=1#top · /admin/users)"
+        ],
+        "when": "that page's data request returns that row's 401",
+        "then": [
+          "the location is /signin?returnTo=<encodeURIComponent of the page the user is on, with search and hash>",
+          "expect_reason_expired rows end with &reason=expired and show data-testid=\"signin-expired\"; expect_no_reason rows have no reason and no notice",
+          "none of that page's protected content (project names, user rows) is rendered"
+        ]
+      },
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-009-TC-022.model.json",
+        "strength": "full",
+        "rows": "artifacts/pairwise/REQ-009-TC-022.pairs.json"
+      }
+    },
+    {
+      "key": "REQ-009-TC-023",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-023 only the first of two concurrent 401s navigates, and the return target is the page ; apps/web/src/protected-pages.test.tsx::REQ-009-TC-023 a 401 for a request sent before the navigation is ignored, even when the user is back on that page",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Only the first of two concurrent 401s navigates, and the return target is the page, not Sign in",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "PER-003 on /projects?x=1, whose page sends two data requests, both held by the test",
+          "both will return 401 { \"error\": \"Session expired\" }"
+        ],
+        "when": "the test releases the first 401 and then the second",
+        "then": [
+          "the location is /signin?returnTo=%2Fprojects%3Fx%3D1&reason=expired",
+          "there was exactly one navigation to Sign in and no nested returnTo=%2Fsignin"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-024",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-024 a 401 for a page the user has already left is ignored",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A 401 for a page the user has already left is ignored",
+      "persona": "PER-001",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "PER-001 Admin shown; on /admin/users its GET /api/users held by the test",
+          "the user has navigated in-app to /projects, whose data returned 200"
+        ],
+        "when": "the held GET /api/users returns 401 { \"error\": \"Not signed in\" }",
+        "then": [
+          "the location stays /projects and the dashboard is shown",
+          "no navigation to /signin happens"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-025",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-025 after a later sign-in in the same tab a new 401 redirects again",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "After a later sign-in in the same tab, a new 401 redirects again",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC7"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "PER-003 on /projects; a data request returned 401 \"Session expired\" and the tab is on /signin?returnTo=%2Fprojects&reason=expired",
+          "the user signed in again (POST /api/auth/login 200) and is on /projects"
+        ],
+        "when": "a /projects data request sent after that sign-in returns 401 { \"error\": \"Session expired\" }",
+        "then": [
+          "the location is /signin?returnTo=%2Fprojects&reason=expired again",
+          "data-testid=\"signin-expired\" is shown"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-026",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-026 after a sign-in in this tab the known user comes from the login response: no GET /api/auth/me is sent ; apps/web/src/auth-notice.test.tsx::REQ-009-TC-026 the tab that signs in does not re-check its own signin notice",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "After a sign-in in this tab the known user comes from the login response, and the tab does not re-check its own signin notice: no GET /api/auth/me is sent",
+      "persona": "PER-002",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC1",
+        "REQ-009.AC3",
+        "REQ-009.AC8"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /signin?returnTo=%2Fprojects; its one GET /api/auth/me returned 401 \"Not signed in\"",
+          "POST /api/auth/login returns 200 with PER-002 Test Lead"
+        ],
+        "when": "the user submits valid credentials",
+        "then": [
+          "/projects renders its content and sends its own data request",
+          "no further GET /api/auth/me is sent after the login"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-027",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-027 a 401 clears the known user: the next page waits for GET /api/auth/me",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A 401 clears the known user: the next page waits for GET /api/auth/me",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC1",
+        "REQ-009.AC7"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "PER-003 shown on /projects; its data request returned 401 \"Not signed in\" and the tab is on /signin?returnTo=%2Fprojects",
+          "the next GET /api/auth/me held pending by the test"
+        ],
+        "when": "the router navigates in-app to /projects",
+        "then": [
+          "GET /api/auth/me is sent",
+          "until it returns: no data-testid=\"projects-dashboard\", no current-user-name and no /projects data request"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-028",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-028 %s: Back returns to the start entry, not to Sign in ; apps/web/src/protected-pages.test.tsx::REQ-009-TC-028 %s: Back returns to the start entry",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "The redirects of AC1, AC2, AC5 and AC7 and the landings of AC3 and AC4 replace the history entry",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC1",
+        "REQ-009.AC2",
+        "REQ-009.AC3",
+        "REQ-009.AC4",
+        "REQ-009.AC5",
+        "REQ-009.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "a route /start mounted by the test outside the app shell (not under its guard), rendering data-testid=\"history-start\", as the memory router's first entry; the current entry is the row's start",
+          "one row per navigation: AC1 /admin/users with no session → Sign in · AC2/AC7 data 401 \"Session expired\" on /projects → Sign in · AC3 sign-in with returnTo=%2Fadmin%2Fusers → /admin/users · AC4 sign-in with returnTo=%2Fnope → /projects · AC5 signed-in user at /signin → /projects"
+        ],
+        "when": "that row's navigation completes and the router goes back one entry",
+        "then": [
+          "after Back, data-testid=\"history-start\" is shown in every row (the redirect or landing replaced the entry it left; Back never returns to Sign in or to the redirected page)"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-029",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-029 a login %s posts %j on tcm-auth ; apps/web/src/auth-notice.test.tsx::REQ-009-TC-029 a login with no response at 15,000 ms posts no message",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Sign in posts { \"type\": \"signin\" } on tcm-auth only when login returns 200",
+      "persona": "PER-002",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC8",
+        "REQ-009.AC11"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case. Fake timers drive the 15 s time-out; there are no sleeps.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "a listener on new BroadcastChannel('tcm-auth') attached by the test",
+          "the app at /signin with GET /api/auth/me 401",
+          "fake timers",
+          "one row per login outcome: 200 → one message · 401 · 400 · 429 · 500 · no response at 15,000 ms → no message"
+        ],
+        "when": "the user submits the form and that row's outcome happens",
+        "then": [
+          "200 row: the listener receives exactly one message, deep-equal to { \"type\": \"signin\" } with no other fields",
+          "every other row: the listener receives no message"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-030",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "planned",
+      "status": "retired",
+      "tcm_id": null,
+      "title": "The tab that sends an Auth notice does not react to it",
+      "persona": "PER-002",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC8"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /signin?returnTo=%2Fprojects; GET /api/auth/me 401; POST /api/auth/login returns 200 with PER-002"
+        ],
+        "when": "the user signs in",
+        "then": [
+          "the location is /projects and stays there",
+          "no GET /api/auth/me is sent after the login (no re-check of its own notice)"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-031",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-031 the message %j is ignored by a tab that shows a page",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Other messages on tcm-auth are ignored",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC8"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "PER-003 shown on /projects (GET /api/auth/me 200)",
+          "one row per message posted by the test on BroadcastChannel('tcm-auth'): { \"type\": \"other\" } · \"signin\" (a string) · {} · { \"type\": \"SIGNIN\" }"
+        ],
+        "when": "the test posts that row's message",
+        "then": [
+          "no GET /api/auth/me is sent after the message",
+          "the location stays /projects"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-032",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-032 pairwise row %i: known user from GET /api/auth/me, notice %j, re-check %s on %s ; apps/web/src/auth-notice.test.tsx::REQ-009-TC-032 pairwise row %i: known user from POST /api/auth/login, notice %j, re-check %s on %s",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A tab that shows a page re-checks on an Auth notice: same user stays, other user goes to /projects, 401 goes to plain /signin",
+      "persona": "PER-001",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC8"
+      ],
+      "technique": [
+        "Pairwise"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "PER-001 Admin shown, known user from that row's source (GET /api/auth/me 200, or a sign-in in this tab)",
+          "one row per pairwise row: notice (signin · signout) × known user from (GET /api/auth/me · POST /api/auth/login) × re-check (200 same id · 200 other id = PER-004 Viewer · 401 \"Session expired\" · 401 \"Not signed in\") × page (/projects · /admin/users?x=1#top)"
+        ],
+        "when": "the test posts that row's notice on BroadcastChannel('tcm-auth') and the re-check GET /api/auth/me returns that row's result",
+        "then": [
+          "expect_stays_on_page: the location and content are unchanged",
+          "expect_projects_with_new_user: the location is /projects, the header shows PER-004's name and no data-testid=\"nav-admin-users\"",
+          "expect_signin_no_return_target: the location is exactly /signin (no returnTo, no reason) and no data-testid=\"signin-expired\""
+        ]
+      },
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-009-TC-032.model.json",
+        "strength": 2,
+        "rows": "artifacts/pairwise/REQ-009-TC-032.pairs.json"
+      }
+    },
+    {
+      "key": "REQ-009-TC-033",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-033 with %s there is one navigation to Sign in",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A data 401 racing an AC8 re-check 401 gives one navigation: whichever came first",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC7",
+        "REQ-009.AC8"
+      ],
+      "technique": [
+        "Error guessing",
+        "Decision table"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "PER-003 on /projects?x=1 with a data request held by the test",
+          "a signout notice posted; its re-check GET /api/auth/me held by the test; both will return 401 \"Not signed in\"",
+          "one row per order: data 401 first · re-check 401 first"
+        ],
+        "when": "the test releases the two responses in that row's order",
+        "then": [
+          "data-first row: the location is /signin?returnTo=%2Fprojects%3Fx%3D1",
+          "re-check-first row: the location is /signin",
+          "both rows: exactly one navigation to Sign in"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-034",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-034 at app load %s shows the alert, no content and no redirect",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "At app load, a GET /api/auth/me status other than 200 or 401 shows the error alert, no content and no redirect",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC9"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "one row per GET /api/auth/me result: 500 · 503 · 404 · 403 · 400 · network error (no status: counts as no response and is handled at once, AC9)"
+        ],
+        "when": "the app loads at /projects",
+        "then": [
+          "\"Something went wrong. Try again.\" is shown with role=\"alert\" and data-testid=\"app-load-error\"",
+          "a button \"Retry\" (data-testid=\"app-load-retry\") is shown",
+          "the location stays /projects; no dashboard content and no /projects data request"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-035",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-035 at app load the alert appears at 15,000 ms, not at 14,999 ms",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "At app load the alert appears at 15,000 ms without a response, not at 14,999 ms",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC9"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing. Fake timers drive the 15 s time-out; there are no sleeps.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me held by the test (no response until it is released)",
+          "fake timers"
+        ],
+        "when": "the app loads at /projects and the clock advances 14,999 ms, then 1 ms more, then the test releases a 200 with PER-003",
+        "then": [
+          "at 14,999 ms no data-testid=\"app-load-error\" is shown",
+          "at 15,000 ms data-testid=\"app-load-error\" and app-load-retry are shown and the location is /projects",
+          "the 200 released after 15,000 ms changes nothing: the alert stays and no dashboard and no current-user-name is rendered"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-036",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-036 Retry from an app-load alert with a %s follows AC1 ; apps/web/src/auth-notice.test.tsx::REQ-009-TC-036 Retry from an app-load alert that fails again shows the alert again ; apps/web/src/auth-notice.test.tsx::REQ-009-TC-036 Retry from an app-load alert with no response shows the alert again at 15,000 ms",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Retry from an app-load alert follows AC1",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC9",
+        "REQ-009.AC1",
+        "REQ-009.AC2"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The decision is made in the app shell (router, auth state, API client) and runs in jsdom with only fetch stubbed. REQ-005 cases already prove the server 401 bodies, so L3 would add nothing. Fake timers drive the 15 s time-out; there are no sleeps.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app loaded at /projects?x=1 and its GET /api/auth/me returned 500 (alert shown)",
+          "fake timers",
+          "one row per Retry result: 200 PER-003 · 401 \"Not signed in\" · 401 \"Session expired\" · 500 · no response at 15,000 ms"
+        ],
+        "when": "the user selects \"Retry\"",
+        "then": [
+          "200: the alert is gone and /projects?x=1 shows the dashboard",
+          "401 \"Not signed in\": the location is /signin?returnTo=%2Fprojects%3Fx%3D1",
+          "401 \"Session expired\": the same URL plus &reason=expired, with the notice",
+          "500 and time-out: the alert is shown again and the location is /projects?x=1"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-037",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-037 a re-check with %s removes the page content and shows the alert",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A failed AC8 re-check removes the page content and shows the alert",
+      "persona": "PER-001",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC9",
+        "REQ-009.AC8"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case. Fake timers drive the 15 s time-out; there are no sleeps.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "PER-001 Admin shown on /admin/users with its user rows",
+          "fake timers",
+          "one row per re-check result: 500 · no response, clock advanced 15,000 ms"
+        ],
+        "when": "the test posts { \"type\": \"signin\" } on tcm-auth and the re-check gives that row's result",
+        "then": [
+          "the user rows are no longer rendered",
+          "data-testid=\"app-load-error\" (\"Something went wrong. Try again.\", role=\"alert\") and app-load-retry are shown",
+          "the location stays /admin/users"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-038",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-038 Retry from a re-check alert with %s follows AC8",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Retry from an alert raised by an AC8 re-check follows AC8",
+      "persona": "PER-001",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC9",
+        "REQ-009.AC8"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "PER-001 Admin (known user) on /admin/users; an AC8 re-check returned 500 (alert shown)",
+          "one row per Retry result: 200 same id → page shown again · 200 PER-004 → /projects with PER-004's name · 401 → /signin with no return target · 500 → alert again"
+        ],
+        "when": "the user selects \"Retry\"",
+        "then": [
+          "the location and content match that row's expected result",
+          "200-same-id row: the user rows are shown again without a reload"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-039",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-039 while Sign in is waiting for GET /api/auth/me it shows neither the form nor an alert",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "While Sign in's GET /api/auth/me is pending it shows neither the form nor an alert",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC10"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me held pending by the test"
+        ],
+        "when": "the app loads at /signin?returnTo=%2Fprojects&reason=expired",
+        "then": [
+          "GET /api/auth/me has been sent once",
+          "no data-testid=\"signin-form\", no role=\"alert\" and no data-testid=\"app-load-error\" is rendered"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-040",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-040 after %s the form shows, with no alert",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Sign in shows the form after a 401 or a failed GET /api/auth/me, never the app-load alert",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC10"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /signin?returnTo=%2Fprojects (no reason)",
+          "one row per GET /api/auth/me result: 401 \"Not signed in\" · 401 \"Session expired\" · 500 · 404 · network error (handled at once, AC9 rule used by AC10)"
+        ],
+        "when": "GET /api/auth/me returns that row's result",
+        "then": [
+          "data-testid=\"signin-form\" is shown",
+          "no role=\"alert\", no data-testid=\"app-load-error\" and no data-testid=\"signin-expired\"",
+          "the location is unchanged"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-041",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-041 the form shows at 15,000 ms without a response, not at 14,999 ms",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Sign in shows the form at 15,000 ms without a /me response, not at 14,999 ms",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC10"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed. Fake timers drive the 15 s time-out; there are no sleeps.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me held by the test (no response until it is released)",
+          "fake timers"
+        ],
+        "when": "the app loads at /signin?returnTo=%2Fadmin%2Fusers and the clock advances 14,999 ms, then 1 ms more, then the test releases a 200 with PER-001",
+        "then": [
+          "at 14,999 ms no data-testid=\"signin-form\" is rendered",
+          "at 15,000 ms data-testid=\"signin-form\" is shown with no role=\"alert\"",
+          "the 200 released after 15,000 ms changes nothing: the form stays and the location is still /signin?returnTo=%2Fadmin%2Fusers"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-042",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-042 after a failed GET /api/auth/me, signing in still follows the return target",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "After a failed /me on Sign in, signing in still follows the return target",
+      "persona": "PER-001",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC10",
+        "REQ-009.AC3"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The Sign in page logic runs in jsdom with only fetch stubbed. The server responses are proven by REQ-001, REQ-004 and REQ-005 cases, so no higher layer is needed.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /signin?returnTo=%2Fadmin%2Fusers; GET /api/auth/me returned 500 and the form is shown",
+          "POST /api/auth/login returns 200 with PER-001 Admin"
+        ],
+        "when": "the user submits valid credentials",
+        "then": [
+          "the location is /admin/users"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-043",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-043 a signout notice is ignored and the URL stays",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A Sign in tab ignores a signout notice and keeps its URL",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC11"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /signin?returnTo=%2Fprojects&reason=expired; GET /api/auth/me returned 401 \"Session expired\"; form and notice shown"
+        ],
+        "when": "the test posts { \"type\": \"signout\" } on tcm-auth",
+        "then": [
+          "no further GET /api/auth/me is sent",
+          "the location is still /signin?returnTo=%2Fprojects&reason=expired and data-testid=\"signin-expired\" is still shown"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-044",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-044 a signin notice sends the tab at %s to %s",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A Sign in tab goes to its own return target when another tab signs in",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC11",
+        "REQ-009.AC3",
+        "REQ-009.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app on Sign in with GET /api/auth/me 401 (form shown)",
+          "the re-check GET /api/auth/me will return 200 with PER-003",
+          "one row per Sign in URL: ?returnTo=%2Fprojects%3Fx%3D1%23top → /projects?x=1#top · ?returnTo=%2F%2Fevil.example → /projects · no returnTo → /projects"
+        ],
+        "when": "the test posts { \"type\": \"signin\" } on tcm-auth",
+        "then": [
+          "the location is that row's expected landing",
+          "the header shows PER-003's name"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-045",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-045 a signin notice with a re-check of %s leaves the tab unchanged",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A Sign in tab stays unchanged, with no alert, when the signin re-check fails or returns 401",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC11"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case. Fake timers drive the 15 s time-out; there are no sleeps.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /signin?returnTo=%2Fprojects&reason=expired with form and notice shown",
+          "fake timers",
+          "one row per re-check result: 401 \"Not signed in\" · 401 \"Session expired\" · 500 · no response at 15,000 ms"
+        ],
+        "when": "the test posts { \"type\": \"signin\" } on tcm-auth and the re-check gives that row's result",
+        "then": [
+          "the location is still /signin?returnTo=%2Fprojects&reason=expired",
+          "the form and data-testid=\"signin-expired\" are shown; no role=\"alert\" and no app-load-error"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-046",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-046 a tab still waiting on its first request: after a signin notice, %s",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A Sign in tab still waiting on its first /me after a signin notice: 200 goes to its own return target (not by AC5), 401 shows the form",
+      "persona": "PER-001",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC11",
+        "REQ-009.AC5"
+      ],
+      "technique": [
+        "State transition",
+        "Error guessing",
+        "Decision table"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /signin?returnTo=%2Fadmin%2Fusers with its AC10 GET /api/auth/me held pending",
+          "the test has posted { \"type\": \"signin\" } on tcm-auth",
+          "one row per result: 200 with PER-001 Admin · 401 \"Not signed in\""
+        ],
+        "when": "the held GET /api/auth/me returns that row's result",
+        "then": [
+          "200 row: the location is /admin/users, not /projects",
+          "401 row: the Sign in form is shown, the URL is unchanged and GET /api/auth/me was sent exactly once (AC10 applies)"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-047",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-047 a tab still waiting on its first request ignores a signout notice",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A Sign in tab still waiting on its first /me ignores a signout notice",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC11",
+        "REQ-009.AC10"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /signin?returnTo=%2Fprojects&reason=expired with its AC10 GET /api/auth/me held pending",
+          "the test has posted { \"type\": \"signout\" } on tcm-auth"
+        ],
+        "when": "the held GET /api/auth/me returns 401 \"Session expired\"",
+        "then": [
+          "the form and data-testid=\"signin-expired\" are shown and the URL is unchanged",
+          "GET /api/auth/me was sent exactly once"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-048",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-048 a page tab still loading treats a notice as Retry: %s",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A page tab still loading treats an Auth notice as Retry and follows AC1",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC11",
+        "REQ-009.AC1"
+      ],
+      "technique": [
+        "State transition",
+        "Error guessing"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app loading at /projects with its first GET /api/auth/me held pending",
+          "the second GET /api/auth/me (the Retry) will return 200 with PER-003",
+          "one row per fate of the first request: never released · released after the second with 401 \"Not signed in\" (superseded)"
+        ],
+        "when": "the test posts { \"type\": \"signin\" } on tcm-auth",
+        "then": [
+          "a second GET /api/auth/me is sent",
+          "once it returns, /projects shows the dashboard with PER-003's name",
+          "superseded row: after the first request returns 401 the dashboard stays and the location is /projects"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-049",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-049 a page tab on an app-load alert treats a notice as Retry and follows AC1",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A page tab on an app-load alert treats an Auth notice as Retry and follows AC1",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC11",
+        "REQ-009.AC9",
+        "REQ-009.AC1"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "the app at /projects?x=1 showing the app-load alert (first GET /api/auth/me returned 500)",
+          "the next GET /api/auth/me will return 401 \"Not signed in\""
+        ],
+        "when": "the test posts { \"type\": \"signout\" } on tcm-auth",
+        "then": [
+          "a GET /api/auth/me is sent",
+          "the location is /signin?returnTo=%2Fprojects%3Fx%3D1 (AC1, with return target)"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-050",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-050 a page tab on a re-check alert treats a notice as Retry and follows AC8",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A page tab on an AC8 alert treats an Auth notice as Retry and follows AC8",
+      "persona": "PER-001",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC11",
+        "REQ-009.AC9",
+        "REQ-009.AC8"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "PER-001 Admin (known user) on /admin/users; an AC8 re-check returned 500 (alert shown)",
+          "the next GET /api/auth/me will return 401 \"Not signed in\""
+        ],
+        "when": "the test posts { \"type\": \"signout\" } on tcm-auth",
+        "then": [
+          "the location is exactly /signin (AC8: no return target), not /signin?returnTo=…"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-051",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/auth-notice.test.tsx::REQ-009-TC-051 %s: Back returns to the start entry",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "The navigations of AC8 and AC11 replace the history entry",
+      "persona": "PER-001",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC8",
+        "REQ-009.AC11"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Cross-tab delivery is proven at L1 by posting or listening on BroadcastChannel('tcm-auth'), the public interface between tabs; Node provides BroadcastChannel. Owner Decision 2026-12-09: no L4 case.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "a route /start mounted by the test outside the app shell (not under its guard), rendering data-testid=\"history-start\", as the memory router's first entry; the current entry is the row's start",
+          "one row per navigation: AC8 200 other id on /admin/users → /projects · AC8 401 on /projects → /signin · AC11 Sign in with returnTo=%2Fadmin%2Fusers, signin notice, re-check 200 → /admin/users"
+        ],
+        "when": "that row's navigation completes and the router goes back one entry",
+        "then": [
+          "after Back, data-testid=\"history-start\" is shown in every row (the redirect or landing replaced the entry it left; Back never returns to Sign in or to the redirected page)"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-052",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-052 after an AC7 navigation to Sign in a late 200 from an earlier data request is ignored ; apps/web/src/auth-notice.test.tsx::REQ-009-TC-052 after an AC7 navigation to Sign in a late 200 from an AC8 re-check is ignored",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "After an AC7 navigation to Sign in, a late 200 from an earlier data request or AC8 re-check is ignored",
+      "persona": "PER-003",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC7"
+      ],
+      "technique": [
+        "Error guessing",
+        "State transition"
+      ],
+      "why_layer": "Ordering of responses in the app shell; held deferreds in jsdom with only fetch stubbed show it without a server or browser.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "PER-003 on /projects?x=1 (GET /api/auth/me 200)",
+          "one row per held request: a second /projects data request (PR 1) · an AC8 re-check GET /api/auth/me after a { \"type\": \"signin\" } notice (PR 2)",
+          "a /projects data request returned 401 { \"error\": \"Session expired\" } and the tab is on /signin?returnTo=%2Fprojects%3Fx%3D1&reason=expired"
+        ],
+        "when": "the held request of that row returns 200 (data with project names; or the re-check with PER-001 Admin)",
+        "then": [
+          "the location is still /signin?returnTo=%2Fprojects%3Fx%3D1&reason=expired and the Sign in form and data-testid=\"signin-expired\" are shown",
+          "no project name, no data-testid=\"current-user-name\" and no data-testid=\"nav-admin-users\" is rendered",
+          "a later in-app navigation to /projects sends GET /api/auth/me (no known user was set)"
+        ]
+      }
+    },
+    {
+      "key": "REQ-009-TC-053",
+      "section": "Access/Protected pages",
+      "risk": "Standard",
+      "automation": "apps/web/src/protected-pages.test.tsx::REQ-009-TC-053 a visitor at %s is sent to Sign in with that path as the return target",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A visitor at a case or trailing-slash variant of a page route is sent to Sign in with that path as the return target",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-009",
+        "REQ-009.AC1"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The app-shell guard decides before React Router renders; jsdom with only fetch stubbed shows it, and the guard is the only defence against the router's case-insensitive match.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router, auth state and API client in a memory router; only fetch is stubbed",
+          "GET /api/auth/me returns 401 { \"error\": \"Not signed in\" }",
+          "one row per path: /SignIn/ · /Projects"
+        ],
+        "when": "the app loads at that row's path",
+        "then": [
+          "the location is /signin?returnTo=%2FSignIn%2F and /signin?returnTo=%2FProjects respectively",
+          "in the /SignIn/ row data-testid=\"signin-form\" was never rendered while the location was /SignIn/",
+          "no project name was rendered"
+        ]
+      }
+    }
+  ]
+}

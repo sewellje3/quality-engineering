@@ -1,0 +1,55 @@
+{
+  "feature": "REQ-009 AC1/AC2: a visitor without a live session opens a page by URL; session class x route class x URL extras decide the Sign in URL; / with any search or hash redirects to exactly /projects first (intro Page routes, review-cases-1 F4), so every root row has returnTo=%2Fprojects",
+  "refs": [
+    "REQ-009",
+    "REQ-009.AC1",
+    "REQ-009.AC2"
+  ],
+  "strength": 2,
+  "parameters": {
+    "session": [
+      "none_PER005",
+      "expired",
+      "ended"
+    ],
+    "route": [
+      "projects",
+      "admin_users",
+      "param_route",
+      "no_page_route",
+      "root"
+    ],
+    "extras": [
+      "none",
+      "search",
+      "hash",
+      "search_and_hash"
+    ]
+  },
+  "constraints": [
+    {
+      "if": {
+        "session": "expired"
+      },
+      "then": "expect_reason_expired",
+      "why": "AC2: a 401 'Session expired' at page load adds &reason=expired and Sign in shows the notice."
+    },
+    {
+      "if": {
+        "session": [
+          "none_PER005",
+          "ended"
+        ]
+      },
+      "then": "expect_no_reason",
+      "why": "REQ-005.AC3 'Not signed in': no reason, no notice."
+    }
+  ],
+  "seeds": [
+    {
+      "session": "none_PER005",
+      "route": "admin_users",
+      "extras": "none"
+    }
+  ]
+}

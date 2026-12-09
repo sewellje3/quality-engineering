@@ -1,0 +1,242 @@
+{
+  "feature": "REQ-009 AC1/AC2: a visitor without a live session opens a page by URL; session class x route class x URL extras decide the Sign in URL; / with any search or hash redirects to exactly /projects first (intro Page routes, review-cases-1 F4), so every root row has returnTo=%2Fprojects",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "08ba84fe131d9f35",
+  "strength": 2,
+  "parameters": [
+    "session",
+    "route",
+    "extras"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "session": "none_PER005",
+        "route": "admin_users",
+        "extras": "none"
+      },
+      "expect": [
+        "expect_no_reason"
+      ],
+      "seed": true
+    },
+    {
+      "id": 2,
+      "values": {
+        "session": "none_PER005",
+        "route": "projects",
+        "extras": "search"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "session": "none_PER005",
+        "route": "param_route",
+        "extras": "hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "session": "none_PER005",
+        "route": "no_page_route",
+        "extras": "search_and_hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "session": "none_PER005",
+        "route": "root",
+        "extras": "none"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "session": "expired",
+        "route": "projects",
+        "extras": "hash"
+      },
+      "expect": [
+        "expect_reason_expired"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "session": "expired",
+        "route": "admin_users",
+        "extras": "search"
+      },
+      "expect": [
+        "expect_reason_expired"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "session": "expired",
+        "route": "param_route",
+        "extras": "search_and_hash"
+      },
+      "expect": [
+        "expect_reason_expired"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "session": "expired",
+        "route": "no_page_route",
+        "extras": "none"
+      },
+      "expect": [
+        "expect_reason_expired"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "session": "expired",
+        "route": "root",
+        "extras": "search"
+      },
+      "expect": [
+        "expect_reason_expired"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "session": "ended",
+        "route": "projects",
+        "extras": "search_and_hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "session": "ended",
+        "route": "admin_users",
+        "extras": "hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "session": "ended",
+        "route": "param_route",
+        "extras": "none"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "session": "ended",
+        "route": "no_page_route",
+        "extras": "search"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "session": "ended",
+        "route": "root",
+        "extras": "hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "session": "none_PER005",
+        "route": "projects",
+        "extras": "none"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 17,
+      "values": {
+        "session": "none_PER005",
+        "route": "admin_users",
+        "extras": "search_and_hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 18,
+      "values": {
+        "session": "none_PER005",
+        "route": "param_route",
+        "extras": "search"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 19,
+      "values": {
+        "session": "none_PER005",
+        "route": "no_page_route",
+        "extras": "hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 20,
+      "values": {
+        "session": "none_PER005",
+        "route": "root",
+        "extras": "search_and_hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    }
+  ],
+  "coverage": {
+    "tuples_total": 47,
+    "tuples_covered": 47,
+    "percent": 100,
+    "excluded_by_constraints": 0,
+    "exhaustive": 60
+  },
+  "warnings": []
+}

@@ -1,0 +1,35 @@
+{
+  "run_id": "2026-12-09-REQ-006-1",
+  "executor": "claude-in-chrome",
+  "base_url": "http://localhost:5173",
+  "app_commit": "d0a1c68 (branch dev/REQ-006-sign-out)",
+  "started": "2026-12-09T15:05:00",
+  "finished": "2026-12-09T15:30:00",
+  "results": [
+    {
+      "case_key": "REQ-006-TC-021", "tcm_case_id": null, "status_id": 1,
+      "steps": [
+        {"status_id": 1, "actual": "/projects shows projects-dashboard (heading Projects) and current-user-name 'Tess Tester'", "evidence": "evidence/REQ-006-TC-021/step-01-passed.png"},
+        {"status_id": 1, "actual": "POST /api/auth/logout 204; URL path+search exactly /signin; signin-form visible; no signin-expired; current-user-name absent. Email/Password showed Chrome password-manager autofill (:-webkit-autofill), not app state", "evidence": "evidence/REQ-006-TC-021/step-02-passed.png"},
+        {"status_id": 1, "actual": "Opening /projects redirected to /signin?returnTo=%2Fprojects; projects-dashboard absent; no expired notice", "evidence": "evidence/REQ-006-TC-021/step-03-passed.png"}
+      ],
+      "comment": "Chrome only. No console errors read (read_console_messages tool not loaded). WebKit not run.",
+      "elapsed": null,
+      "evidence": ["evidence/REQ-006-TC-021/"]
+    },
+    {
+      "case_key": "REQ-006-TC-022", "tcm_case_id": null, "status_id": 2,
+      "steps": [
+        {"status_id": 2, "actual": "Dashboard shown but lists no projects; 'Signout Probe 6A' absent. The app has no project create route or UI (only /api/auth/*, /api/users, /api/health), so the given cannot be seeded. Blocked.", "evidence": "evidence/REQ-006-TC-022/step-01-blocked.png"},
+        {"status_id": 3, "actual": "Untested (case stops at first Blocked)", "evidence": null},
+        {"status_id": 3, "actual": "Untested", "evidence": null}
+      ],
+      "comment": "Blocked at step 1. SUPPLEMENTARY (not a case result): steps 2-3 were exercised anyway; Back showed the signed-in page, see report. WebKit half not run.",
+      "elapsed": null,
+      "evidence": ["evidence/REQ-006-TC-022/"]
+    }
+  ],
+  "exploratory": [
+    {"name": "AC8 two tabs same user", "outcome": "observed as expected", "evidence": "evidence/exploratory-AC8/other-tab-after-signout-in-first-tab.png"}
+  ]
+}

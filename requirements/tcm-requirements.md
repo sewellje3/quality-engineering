@@ -431,19 +431,61 @@ is REQ-008 (owner decisions 2026-12-08, both split from this REQ). Rules:
   `__Host-tcm_session`, which reopens the cookie name of AC4; owner decision 2026-12-08).
 
 ### REQ-006 Sign out
-A signed-in user ends their current session from the header. Sign-out ends this session only; the
-user's other sessions (other browsers or devices) stay signed in.
-- AC1 Selecting "Sign out" (`data-testid="sign-out"`) in the header invalidates this session on the
-  server: a later request carrying the old session cookie returns **401** `{ "error": "Not signed in" }`
-  (API, REQ-005.AC3) or redirects to Sign in (pages, REQ-009.AC1).
-- AC2 After signing out, the user lands on the Sign in page.
-- AC3 Signing out in one browser leaves the same user's session in another browser signed in: its
+A signed-in user (PER-001 to PER-004, every role) ends their current session from the header.
+Sign-out ends this session only; the user's other sessions (other browsers or devices) stay signed
+in. Sign out is shown in the header to every signed-in user and not on the Sign in page;
+`POST /api/auth/logout` needs no action ID (REQ-002 registry, unguarded route) and is
+session-authenticated (REQ-005 intro). Owner decisions 2026-12-09 (REQ-006 ticket) are marked below.
+- AC1 Selecting the "Sign out" button (`data-testid="sign-out"`) in the header sends
+  `POST /api/auth/logout`. There is no confirmation dialog; the button can be reached and operated
+  by keyboard (NFR-2); it is disabled while the request is in flight (a double click sends one
+  request); unsaved work on the page is discarded without a prompt (REQ-008 covers rejected saves
+  only).
+- AC2 `POST /api/auth/logout` with a live session ends the carried session (REQ-005 intro "Carried
+  session": when the `Cookie` header holds several `tcm_session` values, only the first is ended and
+  the others are ignored). A later request with that token returns **401**
+  `{ "error": "Not signed in" }` (API, REQ-005.AC3) or, for a page, redirects to Sign in
+  (REQ-009.AC1); a second `POST /api/auth/logout` with that token returns the same 401.
+- AC3 When `POST /api/auth/logout` returns **204**, or **401** of either body (REQ-005.AC2, AC3),
+  the UI goes to `/signin` with no `returnTo` and no `reason`: the Sign in form is empty and no
+  notice is shown. REQ-009.AC7 does not apply to the sign-out request (owner decision 2026-12-09,
+  Q1 A).
+- AC4 Signing out in one browser leaves the same user's session in another browser signed in: its
   next request is authenticated.
-- AC4 After signing out, pressing Back in Google Chrome or WebKit (NFR-4) shows the Sign in page and
-  renders no protected content (project names, user name), including from the back/forward cache.
-- AC5 `POST /api/auth/logout` with a valid session returns **204** with no body and a `Set-Cookie`
-  header that clears the session cookie.
-- Depends on: REQ-001, REQ-005, REQ-009 (page redirect, used by AC1 and AC4).
+- AC5 After signing out, pressing Back in Google Chrome or WebKit (NFR-4) to a protected page leads
+  to Sign in as REQ-009.AC1 defines: `/signin?returnTo=<the page left>`, with no `reason=expired`
+  (the return target is only a path, REQ-009.AC4 validates it, and the next user's own role rules
+  apply on it; owner decision 2026-12-09, Q5 A). A brief paint of the cached page before Sign in
+  replaces it is accepted: once the Sign in form (`data-testid="signin-form"`) is visible, the page
+  contains no project names and no user name, and no request carrying the old cookie has returned
+  data. Every document the web server returns (the Vite server in dev and preview, `apps/web`),
+  except `/signin`, is served with `Cache-Control: no-store`, including `/` and a path that
+  matches no page route; a Vite middleware sets it, because Vite's `server.headers` would also
+  cover `/signin` (owner decisions 2026-12-09, Q4 A, "no-store scope", Q7 A). It is proven by an L2
+  test that starts the Vite server in-process, checks the header on each such path and its absence
+  on `/signin`; the case is in REQ-006's cases file (refs REQ-006.AC5) and is automated in
+  REQ-009's build (TP §2.10).
+- AC6 Every `POST /api/auth/logout` response with status **204** or **401** carries exactly one
+  `Set-Cookie` for `tcm_session` with an empty value, `Path=/`, `HttpOnly`, `SameSite=Lax`,
+  `Expires=Thu, 01 Jan 1970 00:00:00 GMT` (`Max-Age=0` allowed in addition), and `Secure` exactly
+  when the request reached the app over HTTPS (REQ-005.AC4, intro "HTTPS"). The 204 has no body; a
+  401 has the REQ-005.AC2 or AC3 body, and with an expired session the session stays expired, not
+  ended (owner decision 2026-12-09, Q2 B, narrowed to 204 and 401 by Q6 A). A response with any other
+  status sets no cookie.
+- AC7 If `POST /api/auth/logout` returns any status other than 204 or 401, the session is not ended
+  (ending it is the request's only write; if it fails nothing changes), and the user stays on the
+  page, which shows "Sign out failed. Try again." (`role="alert"`, `data-testid="sign-out-error"`);
+  the button is enabled again. If no response arrives within 15 seconds, the UI shows the same alert
+  and ignores any later response to that request, including a 204 or 401 (no navigation, no
+  notice to other tabs); the session may have ended, and the next Sign out gets 204 or 401 and
+  follows AC3 (owner decision 2026-12-09, Q1 A).
+- AC8 When a sign-out completes in a tab (AC3), the tab notifies the user's other open tabs in the
+  same browser profile as REQ-009's intro "Auth notice" defines; each other tab then follows
+  REQ-009.AC8 (a tab that shows a page goes to `/signin` with no return target) or REQ-009.AC11 (a
+  tab on Sign in keeps its URL) (owner decisions 2026-12-09: Q3 A, REQ-006 ships the notice and holds
+  its cases, REQ-009 provides the listener; REQ-009 review-2 F11, option C).
+- Depends on: REQ-001, REQ-002, REQ-005, REQ-009 (built first: redirect, used by AC2 and AC5; AC8
+  listener) · Out of scope: signing out of all devices, listing or ending other sessions (REQ-005).
 
 ### REQ-007 User management
 An Admin (PER-001) adds users and changes their roles on the Users page (`/admin/users`,
@@ -566,31 +608,59 @@ A visitor without a live session (REQ-005) who opens any page other than Sign in
 and after signing in lands on the page they asked for, never on another site; a signed-in user's open
 tabs follow a sign-in, a sign-out or an expired session (owner decision 2026-12-08: split from
 REQ-005, which keeps the server's session rules). Rules:
-- *Page routes*: a path the client router (`apps/web/src/routes.tsx`) renders as a page: today
-  `/signin`, `/projects` and `/admin/users`; each feature REQ adds its own. A route with a parameter
-  matches by its pattern (`/projects/abc` matches `/projects/:id`; whether that ID exists is the
-  page's own rule). `/` redirects to `/projects` before any other rule applies. There is no not-found
-  page: a signed-in user who opens a path that matches no page route is redirected to `/projects`; a
-  visitor without a live session is redirected to Sign in as from any page (AC1), and that return
-  target is not valid (AC4).
-- *Sign in URL*: every redirect to Sign in except AC8's goes to `/signin?returnTo=<T>`, where `<T>` is
-  the `encodeURIComponent` of the page's pathname + search + hash (for example
-  `/signin?returnTo=%2Fadmin%2Fusers`); when the cause was a 401 "Session expired" (REQ-005.AC2) the
-  URL ends with `&reason=expired` (AC2). AC8 (another tab signed out) goes to `/signin` with no return
-  target. Sign in shows the expired notice exactly when its URL has `reason=expired`, also after a
-  reload; any other `reason` value is ignored. An unsuccessful sign-in leaves the Sign in URL unchanged
-  (AC6).
+- *Page routes*: the page-route patterns are one list exported from `packages/core` (`PAGE_ROUTES`):
+  today `/signin`, `/projects` and `/admin/users`; each feature REQ adds its own pattern to that list
+  only. `apps/web/src/routes.tsx` is built from `PAGE_ROUTES` and the return-target validator reads it.
+  One core function decides whether a pathname *matches a page route*: the validator calls it, and the
+  app shell calls it before it renders any route (React Router has no setting that rejects a
+  trailing slash, so the router alone does not enforce this rule). The matcher takes the pathname as
+  `URL.pathname` gives it (still percent-encoded). Matching is case-sensitive; a trailing slash
+  matches only a pattern written with it (`/projects/` does not match `/projects`); a `:param`
+  segment matches one or more characters other than `/`, so `/projects/abc`, `/projects/a%20b` and
+  `/projects/a%2Fb` (five characters, none of them `/`) match `/projects/:id` and `/projects//` does
+  not (whether that ID exists is the page's own rule). A
+  path that does not match by this rule is treated as matching no page route, even if the router
+  library would render it (`/Projects`, `/projects/`, `/SignIn/`). `/` (with any search or hash) redirects to
+  exactly `/projects` before any other rule applies; the REQ-009 build removes the `HomePage` at `/` and retires
+  `HomePage.test.tsx` (owner decision 2026-12-09). There is no not-found page: a signed-in user who
+  opens a path that matches no page route is redirected to `/projects` with no message; a visitor
+  without a live session is redirected to Sign in as from any page (AC1), and that return target is
+  not valid (AC4).
+- *Sign in URL*: every redirect to Sign in except the one in AC8 (a 401 after an Auth notice) goes to
+  `/signin?returnTo=<T>`, where `<T>` is the `encodeURIComponent` of the page's pathname + search +
+  hash (for example `/signin?returnTo=%2Fadmin%2Fusers`); when the cause was a 401 "Session expired"
+  (REQ-005.AC2) the URL ends with `&reason=expired` (AC2). The AC8 redirect goes to `/signin` with no
+  return target. Sign in shows the expired notice exactly when its URL has `reason=expired`, also
+  after a reload; any other `reason` value is ignored. An unsuccessful sign-in leaves the Sign in URL
+  unchanged (AC6).
 - *Return target*: the `returnTo` value as read by `URLSearchParams` (decoded once). It is *valid*
   only if all of these hold: (a) it starts with `/`; (b) it contains no ASCII control character
   (U+0000–U+001F, U+007F) and no backslash `\`; (c) `new URL(value, location.origin)` has the app's
   origin; (d) that URL's pathname is not `/api` or under `/api/`, is not `/signin`, and matches a page
-  route. After sign-in the UI navigates to that URL's pathname + search + hash. The validator is a
-  pure function in `packages/core`. The target page's own rules still apply after sign-in (for
-  example a Viewer returned to an Admin page sees the forbidden page, REQ-002.AC3).
+  route (rule "Page routes"). After sign-in the UI navigates to that URL's pathname + search + hash.
+  The validator is a pure function in `packages/core`. The target page's own rules still apply after
+  sign-in (for example a Viewer returned to an Admin page sees the forbidden page, REQ-002.AC3).
+- *Auth notice*: tabs of the same browser profile share sign-in and sign-out on
+  `new BroadcastChannel('tcm-auth')`. The message is `{ "type": "signin" }`, sent by the Sign in page
+  when `POST /api/auth/login` returns 200 (REQ-001), before it navigates, or `{ "type": "signout" }`,
+  sent as REQ-006.AC8 defines. The tab that sends a message does not react to it. Any other message on
+  the channel is ignored. A tab that receives a message sends `GET /api/auth/me` (a *re-check*; AC8,
+  AC10, AC11). A request a tab starts between the other tab's sign-in and the notice arriving is
+  decided by the new session; that window is accepted.
+- *Known user* of a tab: the user from the last 200 of `GET /api/auth/me` or of
+  `POST /api/auth/login` received in that tab (the app takes the user from the login response and
+  sends no `GET /api/auth/me` after it). The tab keeps the known user's `id` in memory while an AC9
+  alert replaces the page. A 401 from any request in that tab, a navigation of that tab to Sign in by
+  AC7 or AC8, and a sign-out in that tab (REQ-006.AC3) clear the known user.
+- *History*: every navigation or redirect that this REQ makes (AC1, AC2, AC3, AC4, AC5, AC7, AC8,
+  AC10, AC11) replaces the current history entry (`navigate(..., { replace: true })`), so Back from
+  the landing page does not return to Sign in.
 - AC1 A visitor without a live session (PER-005, or PER-001 to PER-004 whose session expired or was
   ended, REQ-005) who opens or reloads by URL any page other than Sign in is redirected to the Sign in
   URL with that page as the return target (for example `/admin/users` →
-  `/signin?returnTo=%2Fadmin%2Fusers`); no protected content (project names, user name) is rendered.
+  `/signin?returnTo=%2Fadmin%2Fusers`). Until the tab has a known user, no page route renders
+  its content or sends its own data requests, and the header shows no user name and no role-based
+  controls; after the redirect no protected content (project names, user name) has been rendered.
 - AC2 When a page load (AC1) or a UI request (AC7) gets **401** `{ "error": "Session expired" }`
   (REQ-005.AC2), the UI goes to the Sign in URL with `&reason=expired`, and Sign in shows "Your
   session has expired. Please sign in again." (`data-testid="signin-expired"`, `role="status"`).
@@ -613,20 +683,52 @@ REQ-005, which keeps the server's session rules). Rules:
   sign-in follows AC3 or AC4 (owner decision 2026-12-08).
 - AC7 After a page is shown, when a session-authenticated request the UI sends (a page's data
   request, including one made by in-app navigation without a reload, or a save) returns **401**, the
-  UI navigates to the Sign in URL with the current page as the return target (with `&reason=expired`
-  for "Session expired", AC2) and renders none of that page's protected content. A save rejected this
-  way keeps its unsaved work (REQ-008.AC1).
-- AC8 When a sign-in or a sign-out completes in one tab, every other open tab of the app in the same
-  browser profile sends `GET /api/auth/me` again (owner decision 2026-12-08): if it returns a user
-  whose `id` differs from the user the tab shows, the tab navigates to `/projects` and shows that
-  user's name (REQ-001.AC2) and role-based controls (REQ-002.AC1); if it returns **401**, the tab
-  navigates to `/signin` with no return target; if the `id` is unchanged, the tab stays on its page.
-- AC9 When `GET /api/auth/me` (at app load, on Retry, or for AC8) returns any status other than
-  **200** or **401**, or no response within 15 seconds, the page shows "Something went wrong. Try
-  again." as an alert (`role="alert"`, `data-testid="app-load-error"`) with a button "Retry"
-  (`app-load-retry`), renders no protected content and does not redirect to Sign in (owner decision
-  2026-12-08). Retry sends `GET /api/auth/me` again and its result is treated as at app load: **200**
-  shows the page, **401** follows AC1.
+  UI navigates to the Sign in URL with the page the user is on at that moment as the return target
+  (with `&reason=expired` for "Session expired", AC2) and renders none of that page's protected
+  content. Only the first 401 navigates; a 401 that arrives after it, or for a page the user has
+  already left, is ignored. Once a tab has navigated to Sign in by AC7 or AC8, the response to a request
+  sent before that navigation, and the result of an AC8 re-check begun before it, are ignored; the tab
+  then follows AC10 and AC11 (a save's 401 and an AC8 re-check 401 that race give the AC7 URL or the
+  AC8 URL, whichever navigated first, and no second navigation). A request sent after a later sign-in
+  in that tab follows AC7 again. AC7 does not apply to `POST /api/auth/login` (REQ-001), to
+  `POST /api/auth/logout` (REQ-006.AC3) or to the `GET /api/auth/me` re-checks (AC8 to AC11). A 401
+  whose body is not exactly `{ "error": "Session expired" }` is treated as "Not signed in": no
+  `reason`, no notice. A save rejected this way keeps its unsaved work (REQ-008.AC1).
+- AC8 When a tab that shows a page (its *shown user* is the tab's known user) receives an Auth
+  notice, its re-check decides: **200** with a user `id` that differs from the shown user: the tab navigates to `/projects` and shows that user's name
+  (REQ-001.AC2) and role-based controls (REQ-002.AC1); **200** with the same `id`: the tab stays on
+  its page; **401** (either body): the tab navigates to `/signin` with no return target (owner
+  decision 2026-12-08). A failed re-check follows AC9.
+- AC9 When `GET /api/auth/me` returns any status other than **200** or **401**, or gives no response
+  within 15 seconds, at app load, on a re-check of a tab that shows a page (AC8), or on Retry, the
+  tab removes the page's content, shows "Something went wrong. Try again." as an alert
+  (`role="alert"`, `data-testid="app-load-error"`) with a button "Retry" (`app-load-retry`), and does
+  not redirect to Sign in (owner decision 2026-12-08). AC9 does not apply on the Sign in page (AC10).
+  Retry sends `GET /api/auth/me` again: from an alert raised at app load its result follows AC1
+  (**200** shows the page; **401** goes to the Sign in URL, AC2); from an alert raised by an AC8
+  re-check its result follows AC8 (**200** with a different `id` → `/projects`; **200** with the same
+  `id` → the page is shown again; **401** → `/signin` with no return target); a Retry that fails
+  shows the alert again. A `GET /api/auth/me` with no response within 15 seconds is aborted at 15
+  seconds (as REQ-001.AC17) and any later response is ignored; a request that fails with no status
+  (network error) counts as no response and is handled at once. When a tab sends a new
+  `GET /api/auth/me` (Retry, a re-check, or a notice treated as Retry), the result of any earlier one
+  still pending is ignored. AC10 and AC11 use this rule.
+- AC10 When the Sign in page loads, it sends `GET /api/auth/me`. While that request is pending, Sign
+  in shows neither the form nor an alert. **200** follows AC5; **401** shows the Sign in form (with
+  the AC2 notice when the URL has `reason=expired`); any other status, or no response within 15
+  seconds, shows the Sign in form with no alert (owner decision 2026-12-09); a user who then signs in
+  follows AC3 or AC4.
+- AC11 When a tab on the Sign in page receives an Auth notice: a `signout` message is ignored and the
+  URL stays as it is (its `returnTo` and `reason` included); a `signin` message sends a re-check:
+  **200** → the tab navigates to its own return target, valid by AC3 or invalid by AC4 so
+  `/projects` (owner decision 2026-12-09); **401**, any other status or no response within 15
+  seconds → the tab stays on Sign in unchanged, with no alert. A Sign in tab whose AC10 request is still
+  pending handles a notice when that request returns: if a `signin` notice arrived while it was
+  pending and it returns **200**, the tab goes to its own return target (AC3 or AC4), not by AC5;
+  otherwise AC10 applies, and a `signout` notice is ignored. A tab on another page
+  that has not yet received its first `GET /api/auth/me` response, or that shows the AC9 alert,
+  treats any Auth notice as Retry (AC9: for an alert raised at app load it follows AC1; for one
+  raised by an AC8 re-check it follows AC8).
 - Depends on: REQ-005 (sessions, `GET /api/auth/me`, the 401 bodies); REQ-001 (Sign in page);
   REQ-002 (forbidden page, role-based controls; done); REQ-004 (AC6's locked response; built before
   REQ-005) · Out of scope: a not-found page, a warning before expiry, keeping unsaved work (REQ-008).
