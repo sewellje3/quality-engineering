@@ -1,14 +1,102 @@
 {
   "req": "REQ-006",
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "cases": [
     {
       "key": "REQ-006-TC-001",
-      "title": "A Viewer's signed-out session gets 401 Not signed in on GET /api/users, not 403",
       "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/api/src/auth/logout.int.test.ts::REQ-006-TC-001 a signed-out Viewer gets 401 Not signed in on GET /api/users, not 403",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A Viewer's signed-out session gets 401 Not signed in on GET /api/users, not 403",
       "persona": "PER-004",
       "layer": "L3",
-      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC2",
+        "REQ-005.AC3"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "A guard that resolves the user from a token whose session has ended shows up only with sign-out, session store and role guard wired together.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in, then signed out with POST /api/auth/logout (204)",
+          "the old session cookie kept by the test"
+        ],
+        "when": "GET /api/users with the old session cookie",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Not signed in\" }, not 403"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-002",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/web/src/sign-out.test.tsx::REQ-006-TC-002 the header shows the Sign out button for %s",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Sign out is shown in the header for every role",
+      "persona": "PER-001",
+      "layer": "L1",
+      "refs": [
+        "REQ-006"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule lives in one React component with fetch stubbed (and fake timers where time matters); no server or browser is needed to observe it.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with GET /api/auth/me stubbed to return a user, one row per role: Admin (PER-001), Lead (PER-002), Tester (PER-003), Viewer (PER-004)"
+        ],
+        "when": "the header renders",
+        "then": [
+          "a button named \"Sign out\" with data-testid=\"sign-out\" is visible, in every row"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-003",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/web/src/sign-out.test.tsx::REQ-006-TC-003 the Sign in page has no Sign out button",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Sign out is not shown on the Sign in page",
+      "persona": "PER-005",
+      "layer": "L1",
+      "refs": [
+        "REQ-006"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The rule lives in one React component with fetch stubbed (and fake timers where time matters); no server or browser is needed to observe it.",
+      "scenario": {
+        "given": [
+          "PER-005 signed-out visitor",
+          "GET /api/auth/me stubbed to 401 { \"error\": \"Not signed in\" }"
+        ],
+        "when": "the Sign in page (/signin) renders",
+        "then": [
+          "no element with data-testid=\"sign-out\" exists"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-004",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/web/src/sign-out.test.tsx::REQ-006-TC-004 a double click sends one logout request ; apps/web/src/sign-out.test.tsx::REQ-006-TC-004 the button is disabled while the request is in flight ; apps/web/src/sign-out.test.tsx::REQ-006-TC-004 no confirmation dialog is shown and window.confirm is not called",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A double click on Sign out sends one logout request, with no confirmation, and the button is disabled while it is in flight",
+      "persona": "PER-004",
+      "layer": "L1",
       "refs": [
         "REQ-006",
         "REQ-006.AC1"
@@ -16,20 +104,877 @@
       "technique": [
         "Error guessing"
       ],
-      "why_layer": "A guard that resolves the user from a token whose session has ended shows up only with sign-out, session store and guard wired together.",
+      "why_layer": "The rule lives in one React component with fetch stubbed (and fake timers where time matters); no server or browser is needed to observe it.",
       "scenario": {
         "given": [
-          "PER-004 Viewer signed in, then signed out with POST /api/auth/logout (REQ-006.AC5)",
-          "the old session cookie kept by the test",
-          "GET /api/users guarded with manage_projects_users (REQ-002; REQ-006 must list REQ-002 in \"Depends on\")"
+          "PER-004 Viewer shown as signed in (GET /api/auth/me stubbed 200)",
+          "POST /api/auth/logout stubbed to stay pending"
         ],
-        "when": "GET /api/users with the old session cookie",
+        "when": "the user double-clicks \"Sign out\" (data-testid=\"sign-out\")",
         "then": [
-          "status 401 and body exactly { \"error\": \"Not signed in\" }, not 403"
+          "exactly one POST /api/auth/logout was sent",
+          "the Sign out button is disabled while the request is pending",
+          "no dialog (role=\"dialog\" or \"alertdialog\") is shown and window.confirm is not called"
         ]
-      },
+      }
+    },
+    {
+      "key": "REQ-006-TC-005",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/web/src/sign-out.test.tsx::REQ-006-TC-005 Tab reaches the button and Enter sends one logout request ; apps/web/src/sign-out.test.tsx::REQ-006-TC-005 the Sign out control is a native button element",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Sign out can be reached and operated by keyboard",
+      "persona": "PER-004",
+      "layer": "L1",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The rule lives in one React component with fetch stubbed (and fake timers where time matters); no server or browser is needed to observe it.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer shown as signed in",
+          "POST /api/auth/logout stubbed to 204",
+          "focus moved to \"Sign out\" with Tab"
+        ],
+        "when": "the user presses Enter",
+        "then": [
+          "one POST /api/auth/logout was sent",
+          "the Sign out button is a native button element (also operable with Space)"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-006",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/web/src/sign-out.test.tsx::REQ-006-TC-006 a %s from logout goes to plain /signin with an empty form and no notice",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A 204 or either 401 from logout goes to plain /signin with an empty form and no notice",
+      "persona": "PER-004",
+      "layer": "L1",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The decision runs in the app shell (sign-out handler plus the REQ-009 401 handler) in jsdom; stubbing only fetch shows whether the 401 handler wrongly takes over, without a server or browser.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router and real API client (including REQ-009's 401 handling); only fetch is stubbed",
+          "PER-004 Viewer on /projects?x=1, shown as signed in",
+          "POST /api/auth/logout stubbed, one row per class: 204 no body · 401 { \"error\": \"Session expired\" } · 401 { \"error\": \"Not signed in\" }"
+        ],
+        "when": "the user clicks \"Sign out\"",
+        "then": [
+          "the location is exactly /signin (no returnTo, no reason) in every row",
+          "Email and Password are empty",
+          "no data-testid=\"signin-expired\" and no data-testid=\"sign-out-error\" is shown"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-007",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/web/src/sign-out.test.tsx::REQ-006-TC-007 a logout %s keeps the user on the page with the failure alert",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Any logout status other than 204 or 401 keeps the user on the page with \"Sign out failed. Try again.\"",
+      "persona": "PER-004",
+      "layer": "L1",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule lives in one React component with fetch stubbed (and fake timers where time matters); no server or browser is needed to observe it.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer on /projects, shown as signed in",
+          "POST /api/auth/logout stubbed, one row per class: 400 · 403 · 404 · 500 · 503 · network error"
+        ],
+        "when": "the user clicks \"Sign out\"",
+        "then": [
+          "the location stays /projects",
+          "data-testid=\"sign-out-error\" with role=\"alert\" shows exactly \"Sign out failed. Try again.\"",
+          "the Sign out button is enabled again",
+          "the header still shows the user (data-testid=\"current-user-name\")"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-008",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/web/src/sign-out.test.tsx::REQ-006-TC-008 with no response, the failure alert shows at 15,000 ms and not at 14,999 ms",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Logout with no response shows the failure alert at 15,000 ms, not at 14,999 ms",
+      "persona": "PER-004",
+      "layer": "L1",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC7"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The 15-second timeout is a timer in one component; fake timers make the boundary exact without sleeps (TP §6.3).",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer on /projects, shown as signed in",
+          "fake timers",
+          "POST /api/auth/logout stubbed to never respond",
+          "\"Sign out\" clicked"
+        ],
+        "when": "the fake clock advances 14,999 ms, then 1 ms more",
+        "then": [
+          "at 14,999 ms no data-testid=\"sign-out-error\" is shown and the location is /projects",
+          "at 15,000 ms \"Sign out failed. Try again.\" is shown (role=\"alert\") and the Sign out button is enabled again"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-009",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/web/src/sign-out.test.tsx::REQ-006-TC-009 a %s that arrives after the 15 s timeout is ignored: no navigation, no notice",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A 204 or 401 that arrives after the 15 s timeout is ignored: no navigation and no notice to other tabs",
+      "persona": "PER-004",
+      "layer": "L1",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC7",
+        "REQ-006.AC8"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The decision runs in the app shell (sign-out handler plus the REQ-009 401 handler) in jsdom; stubbing only fetch shows whether the 401 handler wrongly takes over, without a server or browser.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router and real API client (including REQ-009's 401 handling); only fetch is stubbed",
+          "PER-004 Viewer on /projects",
+          "fake timers",
+          "a listener on new BroadcastChannel('tcm-auth') (REQ-009 intro 'Auth notice'), opened by the test as a separate channel instance, so it receives what the sign-out tab posts",
+          "POST /api/auth/logout stubbed with a response the test releases by hand",
+          "\"Sign out\" clicked and the clock advanced 15,000 ms (alert shown)",
+          "the released response, one row per class: 204 no body · 401 { \"error\": \"Session expired\" } · 401 { \"error\": \"Not signed in\" }"
+        ],
+        "when": "the test releases that row's response for that request",
+        "then": [
+          "the location stays /projects (no /signin, no returnTo) and the alert stays, in every row",
+          "the tcm-auth listener receives no message (TC-010's rows show the same listener receives { \"type\": \"signout\" } when one is sent)"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-010",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/web/src/sign-out.test.tsx::REQ-006-TC-010 a logout %s sends the sign-out notice to other tabs as %j",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "The other-tab sign-out notice is sent after a 204 or 401, and not after another status",
+      "persona": "PER-004",
+      "layer": "L1",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC8"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The decision runs in the app shell (sign-out handler plus the REQ-009 401 handler) in jsdom; stubbing only fetch shows whether the 401 handler wrongly takes over, without a server or browser. The notice is observed on the tcm-auth BroadcastChannel itself (REQ-009 intro 'Auth notice'), its public interface, not through a spy on an internal function.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router and real API client (including REQ-009's 401 handling); only fetch is stubbed",
+          "PER-004 Viewer shown as signed in",
+          "a listener on new BroadcastChannel('tcm-auth') (REQ-009 intro 'Auth notice'), opened by the test as a separate channel instance, so it receives what the sign-out tab posts",
+          "POST /api/auth/logout stubbed, one row per class: 204 → message · 401 \"Session expired\" → message · 401 \"Not signed in\" → message · 500 → no message"
+        ],
+        "when": "the user clicks \"Sign out\"",
+        "then": [
+          "in the 204 and 401 rows the listener receives exactly one message, deep-equal to { \"type\": \"signout\" }, and no other message",
+          "in the 500 row the listener receives no message"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-011",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/api/src/auth/logout.int.test.ts::REQ-006-TC-011 a logout with a live session returns 204 with no body ; apps/api/src/auth/logout.int.test.ts::REQ-006-TC-011 after a 204 logout the same token gets 401 Not signed in on GET /api/auth/me",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Logout with a live session returns 204 with no body and ends that session",
+      "persona": "PER-003",
+      "layer": "L3",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC2",
+        "REQ-006.AC6"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Ending a session runs across route, session store and auth middleware; Supertest on the real app with in-memory SQLite observes it through the API.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in (live session, token T)"
+        ],
+        "when": "POST /api/auth/logout with Cookie: tcm_session=T",
+        "then": [
+          "status 204 with an empty body",
+          "GET /api/auth/me with T then returns 401 { \"error\": \"Not signed in\" }"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-012",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/api/src/auth/logout.int.test.ts::REQ-006-TC-012 with a live first cookie A and a live second B, the logout is 204 and ends A ; apps/api/src/auth/logout.int.test.ts::REQ-006-TC-012 with a live first cookie A and a live second B, B is not ended ; apps/api/src/auth/logout.int.test.ts::REQ-006-TC-012 with an unknown first cookie and a live second B, the logout is 401 Not signed in ; apps/api/src/auth/logout.int.test.ts::REQ-006-TC-012 with an unknown first cookie and a live second B, B is not ended",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "With two tcm_session cookies, logout reads only the first: it ends a live first and never ends the second",
+      "persona": "PER-003",
+      "layer": "L3",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC2",
+        "REQ-005.AC3"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Which cookie is read is decided by the session middleware and the logout route together; only the API shows which session row was ended.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester with two live sessions, tokens A and B",
+          "one row per Cookie header: tcm_session=A; tcm_session=B · tcm_session=<unknown token>; tcm_session=B"
+        ],
+        "when": "POST /api/auth/logout with that row's Cookie header",
+        "then": [
+          "row A;B: status 204; GET /api/auth/me with A returns 401 { \"error\": \"Not signed in\" }; with B returns 200 with the Tester",
+          "row unknown;B: status 401 { \"error\": \"Not signed in\" }; GET /api/auth/me with B returns 200 with the Tester (B never authenticates the logout and is not ended)"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-013",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/api/src/auth/logout.int.test.ts::REQ-006-TC-013 a second logout with the same token returns 401 Not signed in",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "A second logout with the same token returns 401 Not signed in",
+      "persona": "PER-003",
+      "layer": "L3",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC2"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The forbidden transition ended → ended is enforced by the session middleware in front of the route; the API is the lowest place it is visible.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in with token T, then POST /api/auth/logout with T returned 204"
+        ],
+        "when": "POST /api/auth/logout again with Cookie: tcm_session=T",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Not signed in\" }"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-014",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/api/src/auth/logout.int.test.ts::REQ-006-TC-014 signing out one session leaves the same user's other session signed in",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Signing out in one browser leaves the same user's other session signed in",
+      "persona": "PER-002",
+      "layer": "L3",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC4"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Two browsers are two cookie jars; two Supertest agents with separate sessions show that logout ends only the carried one.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in twice: agent 1 with token A, agent 2 with token B (both live)",
+          "agent 1 sent POST /api/auth/logout with A (204)"
+        ],
+        "when": "agent 2 sends GET /api/auth/me with B",
+        "then": [
+          "status 200 with the Lead's user"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-015",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/api/src/auth/logout.int.test.ts::REQ-006-TC-015 a %s session over %s clears tcm_session with exactly the AC6 attributes ; apps/api/src/auth/logout.int.test.ts::REQ-006-TC-015 a %s session over %s answers with the status and body of its class",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Every 204 and 401 logout response clears tcm_session with the exact attributes, Secure only when TLS terminates at the app",
+      "persona": "PER-003",
+      "layer": "L3",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC6"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The Set-Cookie header is built by the route and the shared 401 refusal; Supertest over plain HTTP and the TLS test server (src/testing/tls.ts) reads it exactly.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester",
+          "injected clock",
+          "exhaustive table, 15 rows: session class (live → 204 · expired → 401 Session expired · no cookie → 401 · unknown token → 401 · ended → 401 Not signed in) × transport (HTTP · HTTPS · HTTP with X-Forwarded-Proto: https)"
+        ],
+        "when": "POST /api/auth/logout with that row's cookie over that row's transport",
+        "then": [
+          "exactly one Set-Cookie for tcm_session, with an empty value, Path=/, HttpOnly, SameSite=Lax and Expires=Thu, 01 Jan 1970 00:00:00 GMT (Max-Age=0 also accepted)",
+          "Secure present in the HTTPS rows and absent in the HTTP and X-Forwarded-Proto rows",
+          "the status and body are the row's: 204 empty, or the REQ-005.AC2 / AC3 401 body"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-016",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/api/src/auth/logout.int.test.ts::REQ-006-TC-016 a logout with an expired session gets 401 Session expired ; apps/api/src/auth/logout.int.test.ts::REQ-006-TC-016 after that logout the session is still expired, not ended",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Logout with an expired session gets 401 Session expired and the session stays expired, not ended",
+      "persona": "PER-003",
+      "layer": "L3",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC6",
+        "REQ-005.AC2"
+      ],
+      "technique": [
+        "State transition",
+        "Boundary"
+      ],
+      "why_layer": "Expiry is decided by the session middleware with an injected clock; only the API shows that the refused logout left the row expired rather than ended.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in at time t0 with token T",
+          "the injected clock set to t0 + 28,800,000 ms"
+        ],
+        "when": "POST /api/auth/logout with Cookie: tcm_session=T",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Session expired\" }",
+          "a later GET /api/auth/me with T still returns 401 { \"error\": \"Session expired\" }, not \"Not signed in\""
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-017",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/api/src/auth/logout.int.test.ts::REQ-006-TC-017 a logout with %s gets 401 Not signed in ; apps/api/src/auth/logout.int.test.ts::REQ-006-TC-017 a logout with %s creates, changes and ends no session",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Logout with no cookie, an unknown token or an ended session gets 401 Not signed in",
+      "persona": "PER-003",
+      "layer": "L3",
+      "refs": [
+        "REQ-006",
+        "REQ-005.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The logout route is session-authenticated by the shared middleware; the API is the lowest layer that proves the route is mounted behind it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester",
+          "one row per class: no Cookie header · tcm_session=<random unknown token> · tcm_session=<token of a session ended by an earlier sign-out>"
+        ],
+        "when": "POST /api/auth/logout with that row's cookie",
+        "then": [
+          "status 401 and body exactly { \"error\": \"Not signed in\" } in every row",
+          "no session row is created, changed or ended"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-018",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/api/src/auth/logout.int.test.ts::REQ-006-TC-018 a refused logout with Content-Length 1048577 gets 401, Connection: close, the clearing cookie, and the connection closes",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Refused logout with Content-Length 1048577 gets 401 with Connection: close and the connection is closed (NFR-6 b)",
+      "persona": "PER-005",
+      "layer": "L3",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC6",
+        "REQ-005.AC8"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Connection handling is visible only on a real socket against the listening app; Supertest cannot hold the body back, so the test uses a raw net.Socket (as REQ-005-TC-016).",
+      "scenario": {
+        "given": [
+          "the app listening on an ephemeral port",
+          "PER-005 signed-out visitor: no session cookie",
+          "a raw socket that sends POST /api/auth/logout headers with Content-Length: 1048577 and no body byte"
+        ],
+        "when": "the socket waits for the response",
+        "then": [
+          "status 401 with body { \"error\": \"Not signed in\" } and header Connection: close, sent without any body byte",
+          "the server then closes the connection (lingering close, NFR-6); the test waits on the socket end/close event under a test timeout, no delay",
+          "the response carries the AC6 Set-Cookie clearing tcm_session"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-019",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/api/src/auth/logout.int.test.ts::REQ-006-TC-019 a failed session write returns a 5xx and sets no cookie ; apps/api/src/auth/logout.int.test.ts::REQ-006-TC-019 after a failed session write the session is still live",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "When ending the session fails, logout returns 5xx, sets no cookie and the session stays live",
+      "persona": "PER-003",
+      "layer": "L3",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC6",
+        "REQ-006.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The failure is in the route's only database write; SQLite triggers that abort UPDATE and DELETE on sessions make the real store fail, and only the API shows status, headers and the session afterwards.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in with token T (live)",
+          "triggers on the in-memory database: BEFORE UPDATE ON sessions and BEFORE DELETE ON sessions → RAISE(ABORT) (ending may be an UPDATE or a DELETE)"
+        ],
+        "when": "POST /api/auth/logout with Cookie: tcm_session=T",
+        "then": [
+          "a 5xx status",
+          "no Set-Cookie header",
+          "after dropping both triggers, GET /api/auth/me with T returns 200 with the Tester"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-020",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "apps/web/src/no-store.int.test.ts::REQ-006-TC-020 ${name}: GET %s is the HTML document with Cache-Control exactly no-store ; apps/web/src/no-store.int.test.ts::REQ-006-TC-020 ${name}: GET %s is the HTML document without no-store",
+      "status": "automated",
+      "tcm_id": null,
+      "title": "Every page document from the Vite server is Cache-Control: no-store except /signin",
+      "persona": "PER-005",
+      "layer": "L2",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The header is set by a Vite middleware, an integration point outside the Express app; starting Vite in-process (dev, and preview over the built apps/web/dist) checks it without a browser (owner decision Q7 A).",
+      "scenario": {
+        "given": [
+          "PER-005 signed-out visitor (no cookie)",
+          "Vite started in-process with the app's config, once as dev server and once as preview server",
+          "one row per path: / · /projects · /admin/users · /projects/abc · /nope (no page route) · /signinx (not Sign in) · /signin · /signin?returnTo=%2Fprojects"
+        ],
+        "when": "GET the path with Accept: text/html",
+        "then": [
+          "the response is the HTML document (200)",
+          "Cache-Control is exactly no-store on /, /projects, /admin/users, /projects/abc, /nope and /signinx",
+          "/signin and /signin?returnTo=%2Fprojects have no Cache-Control containing no-store"
+        ]
+      }
+    },
+    {
+      "key": "REQ-006-TC-021",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
       "automation": "planned",
       "status": "draft",
+      "tcm_id": null,
+      "title": "Tester signs out from the header and lands on an empty Sign in page (journey J1, sign-out part)",
+      "persona": "PER-003",
+      "layer": "L4",
+      "journey": "J1",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC1",
+        "REQ-006.AC3"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "J1 is a critical journey; L1–L3 cases cover each rule, and only a real browser against the running app shows the header control, logout request, cookie clearing and Sign in page working together. Runs in the chrome and webkit projects (NFR-4). Continues REQ-001-TC-058's signed-in state in the same spec (owner decision 2026-12-08).",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in, on the Projects dashboard (/projects)"
+        ],
+        "when": "the Tester clicks \"Sign out\" in the header",
+        "then": [
+          "the URL path+search is exactly /signin (no query string)",
+          "the Sign in form is visible with Email and Password empty and no notice",
+          "opening /projects again redirects to /signin?returnTo=%2Fprojects (the session is ended)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Projects dashboard (/projects) as the signed-in Tester",
+          "expected": "The dashboard and the Tester's name are shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "projects-dashboard"
+              }
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "current-user-name"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign out\" in the header",
+          "expected": "The Sign in page is shown; URL path+search is exactly /signin (no returnTo); no notice (empty Email and Password is proven at L1 by TC-006)",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "sign-out"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/signin"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-form"
+              }
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "signin-expired"
+              }
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "current-user-name"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open /projects",
+          "expected": "Redirected to /signin?returnTo=%2Fprojects; no dashboard is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects"
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/signin?returnTo=%2Fprojects"
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "projects-dashboard"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "REQ-006-TC-022",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "planned (hand-written Playwright: page.goBack, body text and network assertions are outside the op vocabulary)",
+      "status": "draft",
+      "tcm_id": null,
+      "title": "After signing out, Back shows Sign in with the page left as return target and no protected content (journey J1)",
+      "persona": "PER-003",
+      "layer": "L4",
+      "journey": "J1",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "J1 is a critical journey; L1–L3 cases cover each rule, and only a real browser against the running app shows the header control, logout request, cookie clearing and Sign in page working together. Runs in the chrome and webkit projects (NFR-4). The back/forward cache exists only in a real browser. Playwright's WebKit is not Safari: a WebKit pass is evidence for WebKit only.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in, on /projects",
+          "a project named \"Signout Probe 6A\" visible to PER-003 (API seed builder)",
+          "the Tester clicked \"Sign out\" and is on /signin"
+        ],
+        "when": "the Tester presses the browser Back button",
+        "then": [
+          "once data-testid=\"signin-form\" is visible, the URL path+search is exactly /signin?returnTo=%2Fprojects (no reason=expired)",
+          "the page text contains neither \"Signout Probe 6A\" nor the Tester's name",
+          "no data-testid=\"signin-expired\" notice",
+          "no response to a request sent with the old tcm_session after sign-out had status 200 (page network log)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open /projects as the signed-in Tester",
+          "expected": "The dashboard is shown and lists \"Signout Probe 6A\"",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "projects-dashboard"
+              }
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "projects-dashboard"
+              },
+              "value": "Signout Probe 6A"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign out\"",
+          "expected": "The Sign in page is shown; URL path+search is exactly /signin",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "sign-out"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/signin"
+            }
+          ]
+        },
+        {
+          "action": "Press the browser Back button",
+          "expected": "Once signin-form is visible: URL exactly /signin?returnTo=%2Fprojects; the page text contains neither \"Signout Probe 6A\" nor the Tester's name; no response to a request sent with the old tcm_session after sign-out had status 200 (page network log)",
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-form"
+              }
+            },
+            {
+              "op": "url",
+              "value": "/signin?returnTo=%2Fprojects"
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "current-user-name"
+              }
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "projects-dashboard"
+              }
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "signin-expired"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "REQ-006-TC-023",
+      "section": "Access/Sign out",
+      "risk": "High: sessions and security (bindings §4)",
+      "automation": "planned (hand-written Playwright: opening a second page and switching tabs are outside the op vocabulary)",
+      "status": "retired",
+      "tcm_id": null,
+      "title": "Signing out in one tab sends the user's other tab that shows a page to /signin with no return target (journey J1, two tabs; REQ-009.AC8)",
+      "persona": "PER-003",
+      "layer": "L4",
+      "journey": "J1",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC8"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Delivery of the notice between two documents (the tcm-auth BroadcastChannel, REQ-009 intro 'Auth notice') happens only in a real browser; TC-010 proves at L1 when the notice is sent, this proves it arrives. New L4 case: needs human approval (bindings §7).",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in, with two tabs (pages in one browser context): tab 1 and tab 2 both on /projects"
+        ],
+        "when": "the Tester clicks \"Sign out\" in tab 1",
+        "then": [
+          "tab 2 navigates to /signin with no query string",
+          "tab 2 shows no user name and no dashboard"
+        ]
+      },
+      "steps": [
+        {
+          "action": "In tab 1 and tab 2, open /projects as the signed-in Tester",
+          "expected": "Both tabs show the dashboard",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "projects-dashboard"
+              }
+            }
+          ]
+        },
+        {
+          "action": "In tab 1, click \"Sign out\"",
+          "expected": "Tab 1 shows the Sign in page; URL path+search is exactly /signin",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "sign-out"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/signin"
+            }
+          ]
+        },
+        {
+          "action": "Switch to tab 2 without reloading it",
+          "expected": "Tab 2 has navigated: URL path+search is exactly /signin (no return target); no name or dashboard is shown",
+          "check": [
+            {
+              "op": "url",
+              "value": "/signin"
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "current-user-name"
+              }
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "projects-dashboard"
+              }
+            }
+          ]
+        }
+      ],
+      "retired_reason": "Declined as a new L4 case by the owner at sign-off (2026-12-09, bindings §7); AC8 rests on L1 TC-010/TC-009 plus REQ-009's listener cases."
+    },
+    {
+      "key": "REQ-006-TC-024",
+      "title": "After a timed-out sign-out, the next Sign out sends a new request and follows AC3",
+      "section": "Access/Sign out",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: sessions and security (bindings §4)",
+      "refs": [
+        "REQ-006",
+        "REQ-006.AC7",
+        "REQ-006.AC3"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The decision runs in the app shell (sign-out handler plus the REQ-009 401 handler) in jsdom; stubbing only fetch shows whether the 401 handler wrongly takes over, without a server or browser.",
+      "scenario": {
+        "given": [
+          "the app shell rendered with its real router and real API client (including REQ-009's 401 handling); only fetch is stubbed",
+          "PER-004 Viewer on /projects",
+          "fake timers",
+          "first POST /api/auth/logout never responds; the clock advanced 15,000 ms (alert shown)",
+          "the second POST /api/auth/logout stubbed to 401 { \"error\": \"Not signed in\" }"
+        ],
+        "when": "the user clicks \"Sign out\" again",
+        "then": [
+          "a second POST /api/auth/logout was sent",
+          "the location is exactly /signin (no returnTo, no reason)",
+          "no sign-out-error is shown"
+        ]
+      },
+      "automation": "apps/web/src/sign-out.test.tsx::REQ-006-TC-024 after a timed-out sign-out, the next Sign out sends a new request and follows AC3",
+      "status": "automated",
       "tcm_id": null
     }
   ]

@@ -1,0 +1,151 @@
+{
+  "feature": "REQ-009 AC7/AC2: a session-authenticated UI request returns 401 after a page is shown; request kind x 401 body x page decide the Sign in URL and notice",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "07fc9dc790d80d92",
+  "strength": "full",
+  "parameters": [
+    "request",
+    "body",
+    "page"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "request": "page_data_after_load",
+        "body": "session_expired_exact",
+        "page": "projects_with_search_and_hash"
+      },
+      "expect": [
+        "expect_reason_expired"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "request": "page_data_after_load",
+        "body": "session_expired_exact",
+        "page": "admin_users"
+      },
+      "expect": [
+        "expect_reason_expired"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "request": "page_data_after_load",
+        "body": "not_signed_in",
+        "page": "projects_with_search_and_hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "request": "page_data_after_load",
+        "body": "not_signed_in",
+        "page": "admin_users"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "request": "page_data_after_load",
+        "body": "other_or_unreadable",
+        "page": "projects_with_search_and_hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "request": "page_data_after_load",
+        "body": "other_or_unreadable",
+        "page": "admin_users"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "request": "page_data_after_in_app_navigation",
+        "body": "session_expired_exact",
+        "page": "projects_with_search_and_hash"
+      },
+      "expect": [
+        "expect_reason_expired"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "request": "page_data_after_in_app_navigation",
+        "body": "session_expired_exact",
+        "page": "admin_users"
+      },
+      "expect": [
+        "expect_reason_expired"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "request": "page_data_after_in_app_navigation",
+        "body": "not_signed_in",
+        "page": "projects_with_search_and_hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "request": "page_data_after_in_app_navigation",
+        "body": "not_signed_in",
+        "page": "admin_users"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "request": "page_data_after_in_app_navigation",
+        "body": "other_or_unreadable",
+        "page": "projects_with_search_and_hash"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "request": "page_data_after_in_app_navigation",
+        "body": "other_or_unreadable",
+        "page": "admin_users"
+      },
+      "expect": [
+        "expect_no_reason"
+      ]
+    }
+  ],
+  "coverage": {
+    "exhaustive": 12,
+    "valid_rows": 12,
+    "excluded_by_constraints": 0
+  },
+  "warnings": []
+}

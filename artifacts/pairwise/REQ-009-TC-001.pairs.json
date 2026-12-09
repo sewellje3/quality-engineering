@@ -1,0 +1,142 @@
+{
+  "feature": "REQ-009 return-target validator, valid targets: path class x search x hash; every row is valid and the UI navigates to exactly pathname + search + hash (intro 'Return target', AC3)",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "42cf20a7f687d597",
+  "strength": 2,
+  "parameters": [
+    "path",
+    "search",
+    "hash"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "path": "static_route_projects",
+        "search": "one_param",
+        "hash": "fragment"
+      },
+      "seed": true
+    },
+    {
+      "id": 2,
+      "values": {
+        "path": "static_route_projects",
+        "search": "none",
+        "hash": "none"
+      }
+    },
+    {
+      "id": 3,
+      "values": {
+        "path": "static_route_projects",
+        "search": "several_params_encoded",
+        "hash": "none"
+      }
+    },
+    {
+      "id": 4,
+      "values": {
+        "path": "static_route_admin_users",
+        "search": "none",
+        "hash": "fragment"
+      }
+    },
+    {
+      "id": 5,
+      "values": {
+        "path": "static_route_admin_users",
+        "search": "one_param",
+        "hash": "none"
+      }
+    },
+    {
+      "id": 6,
+      "values": {
+        "path": "static_route_admin_users",
+        "search": "several_params_encoded",
+        "hash": "fragment"
+      }
+    },
+    {
+      "id": 7,
+      "values": {
+        "path": "param_route_plain",
+        "search": "none",
+        "hash": "none"
+      }
+    },
+    {
+      "id": 8,
+      "values": {
+        "path": "param_route_plain",
+        "search": "one_param",
+        "hash": "fragment"
+      }
+    },
+    {
+      "id": 9,
+      "values": {
+        "path": "param_route_plain",
+        "search": "several_params_encoded",
+        "hash": "none"
+      }
+    },
+    {
+      "id": 10,
+      "values": {
+        "path": "param_route_encoded_space",
+        "search": "none",
+        "hash": "none"
+      }
+    },
+    {
+      "id": 11,
+      "values": {
+        "path": "param_route_encoded_space",
+        "search": "one_param",
+        "hash": "fragment"
+      }
+    },
+    {
+      "id": 12,
+      "values": {
+        "path": "param_route_encoded_space",
+        "search": "several_params_encoded",
+        "hash": "none"
+      }
+    },
+    {
+      "id": 13,
+      "values": {
+        "path": "param_route_encoded_slash",
+        "search": "none",
+        "hash": "none"
+      }
+    },
+    {
+      "id": 14,
+      "values": {
+        "path": "param_route_encoded_slash",
+        "search": "one_param",
+        "hash": "fragment"
+      }
+    },
+    {
+      "id": 15,
+      "values": {
+        "path": "param_route_encoded_slash",
+        "search": "several_params_encoded",
+        "hash": "none"
+      }
+    }
+  ],
+  "coverage": {
+    "tuples_total": 31,
+    "tuples_covered": 31,
+    "percent": 100,
+    "excluded_by_constraints": 0,
+    "exhaustive": 30
+  },
+  "warnings": []
+}

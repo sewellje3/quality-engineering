@@ -1,0 +1,17 @@
+{
+  "feature": "REQ-009 AC8: a tab that shows a page receives an Auth notice; notice x known-user source x re-check result x page decide where the tab goes",
+  "refs": ["REQ-009", "REQ-009.AC8"],
+  "strength": 2,
+  "parameters": {
+    "notice": ["signin", "signout"],
+    "known_user_from": ["get_auth_me", "post_auth_login"],
+    "recheck": ["ok_same_id", "ok_other_id", "unauth_session_expired", "unauth_not_signed_in"],
+    "page": ["projects", "admin_users_with_search_and_hash"]
+  },
+  "constraints": [
+    { "if": { "recheck": "ok_same_id" }, "then": "expect_stays_on_page", "why": "AC8: 200 with the same id, the tab stays on its page." },
+    { "if": { "recheck": "ok_other_id" }, "then": "expect_projects_with_new_user", "why": "AC8: 200 with a different id, the tab goes to /projects with that user's name and role-based controls." },
+    { "if": { "recheck": ["unauth_session_expired", "unauth_not_signed_in"] }, "then": "expect_signin_no_return_target", "why": "AC8: 401 of either body, /signin with no return target and no reason." }
+  ],
+  "seeds": [ { "notice": "signin", "known_user_from": "get_auth_me", "recheck": "ok_other_id", "page": "admin_users_with_search_and_hash" } ]
+}

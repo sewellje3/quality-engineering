@@ -1,0 +1,12 @@
+{
+  "feature": "REQ-009 return-target validator, valid targets: path class x search x hash; every row is valid and the UI navigates to exactly pathname + search + hash (intro 'Return target', AC3)",
+  "refs": ["REQ-009", "REQ-009.AC3"],
+  "strength": 2,
+  "parameters": {
+    "path": ["static_route_projects", "static_route_admin_users", "param_route_plain", "param_route_encoded_space", "param_route_encoded_slash"],
+    "search": ["none", "one_param", "several_params_encoded"],
+    "hash": ["none", "fragment"]
+  },
+  "constraints": [],
+  "seeds": [ { "path": "static_route_projects", "search": "one_param", "hash": "fragment" } ]
+}

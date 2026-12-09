@@ -1,0 +1,14 @@
+{
+  "feature": "REQ-009 AC7/AC2: a session-authenticated UI request returns 401 after a page is shown; request kind x 401 body x page decide the Sign in URL and notice",
+  "refs": ["REQ-009", "REQ-009.AC7", "REQ-009.AC2"],
+  "strength": "full",
+  "parameters": {
+    "request": ["page_data_after_load", "page_data_after_in_app_navigation"],
+    "body": ["session_expired_exact", "not_signed_in", "other_or_unreadable"],
+    "page": ["projects_with_search_and_hash", "admin_users"]
+  },
+  "constraints": [
+    { "if": { "body": "session_expired_exact" }, "then": "expect_reason_expired", "why": "AC2/AC7: only the exact body { \"error\": \"Session expired\" } adds &reason=expired and the notice." },
+    { "if": { "body": ["not_signed_in", "other_or_unreadable"] }, "then": "expect_no_reason", "why": "AC7: any other 401 body is treated as 'Not signed in': no reason, no notice." }
+  ]
+}

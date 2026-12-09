@@ -1,0 +1,119 @@
+{
+  "feature": "REQ-009 AC8: a tab that shows a page receives an Auth notice; notice x known-user source x re-check result x page decide where the tab goes",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "7fe77ca723e2b7d1",
+  "strength": 2,
+  "parameters": [
+    "notice",
+    "known_user_from",
+    "recheck",
+    "page"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "notice": "signin",
+        "known_user_from": "get_auth_me",
+        "recheck": "ok_other_id",
+        "page": "admin_users_with_search_and_hash"
+      },
+      "expect": [
+        "expect_projects_with_new_user"
+      ],
+      "seed": true
+    },
+    {
+      "id": 2,
+      "values": {
+        "notice": "signin",
+        "known_user_from": "post_auth_login",
+        "recheck": "ok_same_id",
+        "page": "projects"
+      },
+      "expect": [
+        "expect_stays_on_page"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "notice": "signout",
+        "known_user_from": "get_auth_me",
+        "recheck": "unauth_session_expired",
+        "page": "projects"
+      },
+      "expect": [
+        "expect_signin_no_return_target"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "notice": "signout",
+        "known_user_from": "post_auth_login",
+        "recheck": "unauth_not_signed_in",
+        "page": "admin_users_with_search_and_hash"
+      },
+      "expect": [
+        "expect_signin_no_return_target"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "notice": "signin",
+        "known_user_from": "post_auth_login",
+        "recheck": "unauth_session_expired",
+        "page": "admin_users_with_search_and_hash"
+      },
+      "expect": [
+        "expect_signin_no_return_target"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "notice": "signin",
+        "known_user_from": "get_auth_me",
+        "recheck": "unauth_not_signed_in",
+        "page": "projects"
+      },
+      "expect": [
+        "expect_signin_no_return_target"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "notice": "signout",
+        "known_user_from": "get_auth_me",
+        "recheck": "ok_same_id",
+        "page": "admin_users_with_search_and_hash"
+      },
+      "expect": [
+        "expect_stays_on_page"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "notice": "signout",
+        "known_user_from": "post_auth_login",
+        "recheck": "ok_other_id",
+        "page": "projects"
+      },
+      "expect": [
+        "expect_projects_with_new_user"
+      ]
+    }
+  ],
+  "coverage": {
+    "tuples_total": 36,
+    "tuples_covered": 36,
+    "percent": 100,
+    "excluded_by_constraints": 0,
+    "exhaustive": 32
+  },
+  "warnings": []
+}
