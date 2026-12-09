@@ -1,0 +1,39 @@
+{
+  "from": "REQ-010",
+  "to": "REQ-011",
+  "note": "Owner decision 2026-12-09 (REQ-010 ticket, review-cases-1 placement → A): cases that need a later story move to the REQ that ships the request (Q12 A pattern). Copy into artifacts/cases/<REQ>.cases.json when that REQ is refined; keep keys.",
+  "cases": [
+    {
+      "from": "REQ-010",
+      "key": "REQ-010-TC-029",
+      "title": "case_count counts cases in all sections of the project, deleted cases excluded",
+      "section": "Repository/Projects",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC2",
+        "REQ-010.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The count is a query across sections and cases; the wired app shows the value get_projects returns. Uses the add_section/add_case/delete_case API, so it is automated when REQ-011 and REQ-012 ship. Until REQ-011/REQ-012 ship, a hard-coded case_count 0 would pass every REQ-010 case; this case is what catches it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in",
+          "project 'Demo' with section S1 and child section S1a; 2 cases in S1 and 2 in S1a; one of the S1a cases deleted",
+          "project 'Other' with 1 case"
+        ],
+        "when": "GET /api/v2/get_projects",
+        "then": [
+          "'Demo' has case_count 3 and 'Other' has case_count 1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

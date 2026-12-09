@@ -776,25 +776,67 @@ Rules shared by REQ-010 to REQ-015; the stories cite them by name (owner decisio
   unchanged.
 
 ### REQ-010 Projects
-- AC1 Admin creates a project with a name (per EPIC-B intro *Names*) and an optional announcement,
-  using `add_project`.
-- AC2 The projects list shows, for each project, its case count and its active run count (runs not
-  closed). The active run count is 0 until REQ-021 ships.
-- AC3 Admin marks a project completed with `update_project` (`is_completed: true`); the project is then
-  read-only per EPIC-B intro *Read-only*.
+The projects page is `/projects` (data-testid="projects-dashboard", REQ-001 intro); REQ-002.AC3 and EPIC-B intro *Identity and
+not found* link to it. Admin creates and completes projects; every role lists them. Routes and action
+IDs are in EPIC-B intro *Routes*. Fields: name (EPIC-B intro *Names*) and announcement (AC8).
+- AC1 Admin creates a project with `add_project` (body `name`, optional `announcement`) through the
+  Add project form (data-testid="project-add" opens it; the name field is "project-name-input", the
+  announcement field "project-announcement-input", Save "project-save" and Cancel "project-cancel";
+  Cancel closes the form and nothing is stored). Name errors (rules per *Names*; completed projects count for the clash) are **400** `{ "error": "<message>" }` and the same text inline in the
+  form (data-testid="project-name-error"); the form stays open with its values and nothing is
+  stored: blank, missing or a non-string name → "Name is required."; over 80 characters
+  → "Name must be at most 80 characters."; a clash with another project → "A project with this name already exists.". Save is disabled
+  while the request is pending, and the database enforces uniqueness, so of two concurrent adds with
+  the same name one succeeds and the other gets the clash message. After a successful save the form
+  closes and the list shows the new row.
+- AC2 The projects list (data-testid="project-row" per project) shows each project's name, announcement
+  (AC8), case count (data-testid="project-case-count"), active run count
+  (data-testid="project-active-run-count") and last activity (AC6). The case count is the number of
+  cases in all sections of the project, deleted cases excluded (the count over real cases is proven in
+  REQ-011 and REQ-012, which ship sections and cases). The active run count is the number of
+  runs not closed, and 0 until REQ-021 ships. Order: open projects first, then completed projects (each
+  with the Completed badge of EPIC-B intro *Read-only*), each group sorted by name case-insensitively
+  (owner decision, review-1 Q5). With no projects the page shows "No projects yet."
+  (data-testid="projects-empty").
+- AC3 Admin completes a project with `update_project/{project_id}` (body `{ "is_completed": true }`).
+  The Complete project control (data-testid="project-complete") opens a confirmation "Complete project
+  <name>? It becomes read-only and can not be reopened." with Confirm and Cancel
+  (data-testid="project-complete-confirm" and "project-complete-cancel"); Cancel changes nothing and
+  sends no request. After Confirm the project is read-only per EPIC-B intro *Read-only*, and its row
+  shows the Completed badge. `update_project` on an already completed project returns the *Read-only*
+  **400** "This project is completed and is read-only."; any body other than `is_completed: true` is
+  rejected per EPIC-B intro *Routes*. Checks run in this order: role (AC4), project ID, body, completed
+  state, open run (AC5).
 - AC4 Permissions: Add project and Complete project are not rendered for Lead, Tester and Viewer, and
-  `add_project` and `update_project` return 403 for them, per REQ-002 `manage_projects_users`.
+  `add_project` and `update_project` return 403 for them, per REQ-002 `manage_projects_users`; the 403
+  comes before any 400 of AC1, AC3 and AC5.
 - AC5 Marking a project completed while it has an open run returns **400**
-  `{ "error": "Close all runs before completing the project." }`, shown in the UI in the alert of
-  *Read-only*, and changes nothing.
-- AC6 The projects list shows last activity per project: the latest of the project's creation, any
-  case save (REQ-012.AC7), a run created or closed (REQ-021) and a result recorded (REQ-022). Until
-  REQ-021 and REQ-022 ship it is the later of creation and the last case save; the run and result parts
-  are proven in those REQs.
+  `{ "error": "Close all runs before completing the project." }` and changes nothing. The UI shows it
+  in an alert (role="alert", data-testid="project-complete-alert") on the projects page; the project
+  stays open and the confirmation closes. The refusal with a real open run is proven in REQ-021, which ships `add_run`. Completing and `add_run` are serialised, so the rule holds
+  when they run at the same time.
+- AC6 Last activity is stored on the project (`last_activity_on`, unix seconds) and set to now when the
+  project is created and on each case add or update, including copy and move (REQ-012.AC7, REQ-015).
+  Case delete does not change it, and it never decreases (owner decision, review-1 Q3). The list shows
+  it as `YYYY-MM-DD HH:mm` in the browser's time zone (data-testid="project-last-activity"). A run
+  created or closed (REQ-021) and a result recorded (REQ-022) also set it; those cases are proven in
+  those REQs; the case-write part is proven in REQ-012 (copy and move in REQ-015).
+- AC7 `add_project` and `update_project` return **200** with the project; `get_project/{project_id}`
+  returns it; `get_projects` returns `{ offset, limit, size, _links, projects }` (REQ-030.AC3) in the
+  order of AC2. A project is `{ id, name, announcement (string or null), is_completed, completed_on
+  (unix seconds or null), created_on (unix seconds), case_count, active_run_count, last_activity_on }`; the UI list
+  shows the same values. `project-complete` and `project-announcement` are rendered once per
+  `project-row`, so tests scope them to the row. An unknown project ID returns the *Identity and not found* **400**.
+- AC8 Announcement: optional plain text, 0–1,000 characters after trimming; empty or whitespace-only
+  after trimming, absent or null is stored as null (and the API returns null); over 1,000 characters
+  returns **400** `{ "error": "Announcement must be at most 1,000 characters." }`, and a value that is neither a string nor null returns **400** `{ "error": "Announcement must be text." }` (both inline in the
+  form in data-testid="project-announcement-error"; nothing is stored). It is always shown as text,
+  never as HTML, on the project's row (data-testid="project-announcement"), which is not rendered when
+  the announcement is null.
 - The read-only error is defined in EPIC-B intro *Read-only*. The cases proving that it binds every
   role are in the REQs that ship the writes: REQ-011.AC5, REQ-012.AC9, REQ-015.AC6 and REQ-021.AC7
   (REQ-002 intro "Read-only states", owner decision Q12 A, 2026-12-08).
-- Out of scope: reopening, renaming and deleting a project (REQ-002 "Not in v1"; owner decisions Q3 and Q7).
+- Out of scope: reopening, renaming and deleting a project (REQ-002 "Not in v1"; owner decisions Q3 and Q7); filtering `get_projects` by `is_completed`.
 
 ### REQ-011 Sections
 - AC1 Sections nest to any depth; names are unique among siblings per EPIC-B intro *Names*.

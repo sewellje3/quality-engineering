@@ -1,0 +1,36 @@
+{
+  "from": "REQ-010",
+  "to": "REQ-012",
+  "note": "Owner decision 2026-12-09 (REQ-010 ticket, review-cases-1 placement → A): cases that need a later story move to the REQ that ships the request (Q12 A pattern). Copy into artifacts/cases/<REQ>.cases.json when that REQ is refined; keep keys.",
+  "cases": [
+    {
+      "from": "REQ-010",
+      "key": "REQ-010-TC-030",
+      "title": "Adding or updating a case sets last activity; deleting one does not",
+      "section": "Repository/Projects",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC6"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The update is a side effect of the case write handlers; only the wired app shows it. Automated when REQ-012 ships (add_case, update_case, delete_case). Copy and move are proven in REQ-015; runs and results in REQ-021 and REQ-022.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; project 'Demo' created at clock 1000 with section S1; clock under test control"
+        ],
+        "when": "the clock is set to 2000 and add_case 'C1' in S1 is sent, then 3000 and update_case C1, then 4000 and delete_case C1, each followed by get_project",
+        "then": [
+          "last_activity_on is 2000 after the add, 3000 after the update and still 3000 after the delete"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}
