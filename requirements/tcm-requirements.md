@@ -274,8 +274,11 @@ Q11 A and Q12 A, 2026-12-08: the cases go in the REQ that ships the request they
   valid key and no session cookie to a session-only endpoint (for example `GET /api/users`,
   `POST /api/users`) returns **401** `{ "error": "Not signed in" }` and no data, whatever the owner's
   role, Admin included.
+- AC6 A user whose email is locked by the sign-in lockout (REQ-004) can still call `/api/v2` with that
+  user's API key, and a `/api/v2` request rejected for bad API-key credentials (AC2) does not change
+  the email's failure count or lock. These cases ref REQ-004.AC6 (owner decision 2026-12-08).
 - Depends on: REQ-007 (role change, for AC4), REQ-012 (`add_case`, the first `/api/v2` write, for
-  AC4).
+  AC4 and AC6), REQ-004 (lockout, for AC6).
 
 ### REQ-004 Sign-in lockout
 Password guessing is slowed by locking an email after repeated failed sign-ins, without revealing
@@ -283,29 +286,49 @@ which emails have accounts. Rules:
 - A *failure* is a failed sign-in as defined in REQ-001 (validation errors, REQ-001.AC8 and AC9, are
   not failures). Failures are counted per normalised email (REQ-001), whether or not an account
   exists, across all browsers, devices and IP addresses, with no time window.
-- States per normalised email: `unlocked(n)` with n = 0–4 → `locked(until t5 + 15:00)`, where t5 is
-  the time of the 5th failure → `unlocked(0)`. A successful sign-in moves `unlocked(n)` to
+- States per normalised email: `unlocked(n)` with n = 0–4 → `locked(until t5 + 900,000 ms)`, where t5
+  is the time of the 5th failure (AC3) → `unlocked(0)`. A successful sign-in moves `unlocked(n)` to
   `unlocked(0)`. While locked, attempts do not change the state.
 - Times are read from an injectable clock (TP §6.3).
 - AC1 Each failure adds 1 to the failure count of its normalised email, from any browser, device or IP
   address and with no time window (4 failures one day and 1 the next make 5).
 - AC2 A successful sign-in resets the count of that email to 0 (4 failures, a success, then 4 more
   failures leave the email unlocked).
-- AC3 The 5th consecutive failure gets the normal failed sign-in response (REQ-001.AC4, AC5) and locks
-  that email from t5: an attempt at t5 + 14:59 is locked; at t5 + 15:00 the lock has ended and the
-  count is 0.
+- AC3 The 5th failure since the count was last 0 (only a successful sign-in or the end of a lock sets
+  it to 0; 400, 413, 429 and 5xx responses neither add to it nor reset it) gets the normal failed
+  sign-in response (REQ-001.AC4, AC5) and locks that email until t5 + 900,000 ms, where t5 is the
+  injected-clock time read at that attempt's lock check (REQ-001 check 6): an attempt whose lock check
+  reads t5 + 899,999 ms is locked (429); one that reads t5 + 900,000 ms is not locked, and the count is
+  0 before that attempt is counted.
 - AC4 While an email is locked, every sign-in attempt for it, including one with the correct
   password, is rejected: the UI shows "Too many failed attempts. Try again in 15 minutes." as an alert
-  (`role="alert"`) above the form; the API returns **429**
-  `{ "error": "Too many failed attempts. Try again in 15 minutes." }`. The message does not change with
-  the time left, and these attempts are not counted and do not extend the lock.
+  (`role="alert"`, `data-testid="signin-alert"`) above the form, using the UI's own text (not the
+  response body), the email field keeps its value and the password field is cleared, as for
+  REQ-001.AC4; the API returns **429**
+  `{ "error": "Too many failed attempts. Try again in 15 minutes." }` with no `Retry-After` header.
+  The message does not change with the time left, and these attempts are not counted and do not extend
+  the lock.
 - AC5 An email that matches no account is counted and locked by the same rules, so the responses after
-  0–4 failures (401) and while locked (429) have the same status and body as for an existing account.
+  0–4 failures (401) and while locked (429) have the same status, body and headers (apart from
+  `Date`) as for an existing account.
 - AC6 The lock applies to password sign-in only: while a user's email is locked, `/api/v2` requests
-  with that user's API key (REQ-003) and the user's existing sessions (REQ-005) keep working.
+  with that user's API key (REQ-003) and the user's existing sessions (REQ-005) keep working. A
+  `/api/v2` request rejected for bad API-key credentials (REQ-003.AC2) is not a failure and does not
+  change the count or the lock. AC6's API-key clause is proven by REQ-003's cases (refs REQ-004.AC6);
+  REQ-004's cases prove the session clause (owner decision 2026-12-08).
 - AC7 Field validation runs before the lock check (REQ-001 order of checks): a sign-in request for a
   locked email with an empty or over-length field gets the REQ-001 **400** validation response (for
   example an empty password returns **400** `{ "error": "Field :password is required." }`), not 429.
+- AC8 Attempts for the same normalised email are decided one at a time: the lock check, the password
+  check and the count update for one attempt finish before the next attempt's lock check begins. Of N
+  wrong-password requests for an email in `unlocked(0)` that arrive at the same time, exactly 5 get
+  **401** and N − 5 get **429**, and the email is locked from the 5th failure.
+- AC9 The failure count and the lock end time are stored in the database (owner decision 2026-12-08):
+  after the server restarts, an email in `locked(until T)` is still locked until T, and an email in
+  `unlocked(n)` keeps n. If the count update for a failure cannot be stored, the response is **500**
+  (not 401) and the state is unchanged. If the reset of a successful sign-in cannot be stored, the
+  response is **500**, no session is created, and the state is unchanged (the reset runs in the same
+  transaction as the session creation, REQ-005 intro "Session at sign-in").
 - Depends on: REQ-001; built before REQ-005 (owner decision 2026-12-08, build order REQ-004 then
   REQ-005): AC6's session clause runs on the session check shipped with REQ-002 until REQ-005 replaces
   it · Out of scope: admin unlock, per-IP rate limiting.

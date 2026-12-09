@@ -1,0 +1,724 @@
+{
+  "req": "REQ-004",
+  "generated": "2026-12-08",
+  "cases": [
+    {
+      "key": "REQ-004-TC-001",
+      "title": "Each failure adds 1 to the count, however long after the previous failure it comes",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC1"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "Counting is a pure transition of the lockout state machine in packages/core (state, event, clock reading); a direct call shows it with no database or HTTP.",
+      "scenario": {
+        "given": [
+          "the lockout transition next(state, event, now) from packages/core",
+          "PER-003 Tester's normalised email in unlocked(n), last failure at t0 = 2026-12-08T09:00:00.000Z"
+        ],
+        "when": "next is called with event failure for each row: n ∈ {0, 1, 2, 3} × now ∈ {t0, t0 + 86,400,000 ms (next day), t0 + 30 days}",
+        "then": [
+          "every row returns unlocked(n + 1)",
+          "no row returns a locked state"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-002",
+      "title": "The 5th failure locks the email until t5 + 900,000 ms",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC3"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The unlocked(4) → locked transition and its end time are pure arithmetic on the injected clock reading.",
+      "scenario": {
+        "given": [
+          "the lockout transition next(state, event, now) from packages/core",
+          "PER-003 Tester's normalised email in unlocked(4)"
+        ],
+        "when": "next is called with event failure at now = t5 = 2026-12-08T09:00:00.000Z",
+        "then": [
+          "it returns locked(until 2026-12-08T09:15:00.000Z), that is t5 + 900,000 ms"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-003",
+      "title": "A lock holds at t5 + 899,999 ms and has ended at t5 + 900,000 ms with count 0",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC3"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Whether a stored lock is in force at a clock reading is a pure comparison; the 1 ms boundary is cheapest and exact here.",
+      "scenario": {
+        "given": [
+          "the effective-state function state(stored, now) from packages/core",
+          "stored state locked(until t5 + 900,000 ms), t5 = 2026-12-08T09:00:00.000Z"
+        ],
+        "when": "state is evaluated for each clock row: t5, t5 + 1 ms, t5 + 899,999 ms, t5 + 900,000 ms, t5 + 900,001 ms",
+        "then": [
+          "t5, t5 + 1 ms and t5 + 899,999 ms return locked",
+          "t5 + 900,000 ms and t5 + 900,001 ms return unlocked(0)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-004",
+      "title": "A successful sign-in resets any count from 0 to 4 to 0",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC2"
+      ],
+      "technique": [
+        "State transition",
+        "Equivalence"
+      ],
+      "why_layer": "The success transition is pure; the L3 case TC-013 only proves the handler calls it.",
+      "scenario": {
+        "given": [
+          "the lockout transition next(state, event, now) from packages/core",
+          "PER-003 Tester's normalised email in unlocked(n)"
+        ],
+        "when": "next is called with event success for each row n ∈ {0, 1, 4}",
+        "then": [
+          "every row returns unlocked(0)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-005",
+      "title": "An attempt during a lock neither counts nor extends the lock",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "That a locked state ignores events is a pure transition rule; no I/O is needed to observe it.",
+      "scenario": {
+        "given": [
+          "the lockout transition next(state, event, now) from packages/core",
+          "PER-003 Tester's normalised email in locked(until t5 + 900,000 ms)"
+        ],
+        "when": "next is called for each row: event failure at t5 + 1 ms, failure at t5 + 899,999 ms, attempt-while-locked at t5 + 450,000 ms",
+        "then": [
+          "every row returns locked(until t5 + 900,000 ms), unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-006",
+      "title": "The first failure after a lock ends makes the count 1, not a new lock",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC1",
+        "REQ-004.AC3"
+      ],
+      "technique": [
+        "Error guessing",
+        "State transition"
+      ],
+      "why_layer": "The likely defect (a stored count of 5 incremented lazily to 6 and re-locked) lives in the pure transition, so it is caught there.",
+      "scenario": {
+        "given": [
+          "the lockout transition next(state, event, now) from packages/core",
+          "stored state locked(until t5 + 900,000 ms) for PER-003 Tester's normalised email"
+        ],
+        "when": "next is called with event failure at t5 + 900,000 ms",
+        "then": [
+          "it returns unlocked(1)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-007",
+      "title": "After a 429 the Sign in form shows the fixed locked alert, keeps the email and clears the password",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC4"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "What the form renders for a 429 is a component rule; a component test with the request stubbed shows it without a server, and no journey covers the lockout (no L4).",
+      "scenario": {
+        "given": [
+          "the Sign in component rendered with the sign-in request stubbed to answer 429 with body { \"error\": \"stub text\" }",
+          "PER-003 Tester has typed email 'someone@example.com' in signin-email and any password in signin-password"
+        ],
+        "when": "the Tester clicks \"Sign in\"",
+        "then": [
+          "signin-alert has role=\"alert\" and text exactly \"Too many failed attempts. Try again in 15 minutes.\" (not \"stub text\")",
+          "signin-email still holds 'someone@example.com'",
+          "signin-password is empty",
+          "the \"Sign in\" button (signin-submit) is enabled"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-009",
+      "title": "One sign-in attempt's response is decided by lock state, not by whether the account exists, the password or the email form (3-way)",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-005",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC2",
+        "REQ-004.AC3",
+        "REQ-004.AC4",
+        "REQ-004.AC5"
+      ],
+      "technique": [
+        "Pairwise",
+        "Boundary"
+      ],
+      "why_layer": "The combination of account lookup, lock check at the injected clock and credential check is only joined in the login route.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-004-TC-009.model.json",
+        "strength": 3,
+        "rows": "artifacts/pairwise/REQ-004-TC-009.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "each row runs on a fresh seededApp({ now }); t5 = 2026-12-08T09:00:00.000Z",
+          "account row: existing_tester = PER-003 Tester's stored email; unknown_email = 'nobody-req004@example.com' (no account)",
+          "password row: tester_password = the Tester's seeded password; wrong_password = 'Wrong-password-1'",
+          "email_form row: normalised = the email as stored; variant_case_and_spaces = the same email upper-cased with a leading and a trailing space",
+          "lock_state row: unlocked_4 = 4 wrong-password attempts at t5 − 1,000 ms and the clock at t5; locked_at_t5_plus_899999 = 5 wrong-password attempts at t5 and the clock at t5 + 899,999 ms; ended_at_t5_plus_900000 = 5 wrong-password attempts at t5 and the clock at t5 + 900,000 ms"
+        ],
+        "when": "POST /api/auth/login with the row's email form of the row's account and the row's password",
+        "then": [
+          "expect_429_locked: 429, body exactly { \"error\": \"Too many failed attempts. Try again in 15 minutes.\" }, no Retry-After header, no Set-Cookie",
+          "expect_200_signed_in_count_0: 200 with Set-Cookie tcm_session; then 4 wrong-password attempts each get 401 and a correct-password attempt after them gets 200 (count was 0)",
+          "expect_401_then_locked: 401, body exactly { \"error\": \"Invalid email or password\" } (the normal failed sign-in response for the 5th failure); a repeat of the same request 1 ms later gets 429",
+          "expect_401_count_1: 401, body exactly { \"error\": \"Invalid email or password\" }; then 4 more wrong-password attempts each get 401 and the attempt after them gets 429 (count was exactly 1)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-010",
+      "title": "An unknown email gets the same status, body and headers (apart from Date) as an existing one, both before and during a lock",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-005",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Header parity (Content-Type, Content-Length, ETag, no Retry-After, no Set-Cookie) is set by Express and the route together; only the wire response shows it.",
+      "scenario": {
+        "given": [
+          "two fresh seededApp({ now }) instances with the clock at t0",
+          "app A: PER-003 Tester's email; app B: 'nobody-req004@example.com' (no account); both get the same sequence of wrong-password attempts"
+        ],
+        "when": "in each app, attempts 1–6 are sent at t0 with password 'Wrong-password-1', and the responses at attempt rows 1, 4, 5 and 6 are compared",
+        "then": [
+          "rows 1, 4 and 5: both apps answer 401 with identical bodies and identical header sets apart from Date",
+          "row 6: both apps answer 429 with identical bodies and identical header sets apart from Date, and neither has Retry-After"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-011",
+      "title": "Four failures one day and one the next lock the email (no time window)",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC1"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "A time window could be added in the store query rather than the pure transition; only the wired route with an injected clock shows its absence.",
+      "scenario": {
+        "given": [
+          "a fresh seededApp({ now })",
+          "PER-003 Tester's email had 4 wrong-password attempts at t0 = 2026-12-07T09:00:00.000Z (each 401)"
+        ],
+        "when": "POST /api/auth/login with the Tester's email and a wrong password at t0 + 86,400,000 ms",
+        "then": [
+          "status 401 with { \"error\": \"Invalid email or password\" }",
+          "a correct-password attempt at t0 + 86,400,001 ms returns 429"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-012",
+      "title": "Failures from different clients add up on one email",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC1"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The count key is chosen in the login route (email, not cookie or client); only requests through it show the key. The app never reads the client IP (Express trust proxy is off, REQ-005 intro \"HTTPS\", so X-Forwarded-For is ignored), so an IP-keyed counter cannot exist; email-form variation is covered by TC-009.",
+      "scenario": {
+        "given": [
+          "a fresh seededApp({ now }), clock at t0",
+          "5 separate clients (separate cookie jars and User-Agent strings, and separate X-Forwarded-For values)"
+        ],
+        "when": "each client sends one wrong-password attempt with PER-003 Tester's email exactly as stored",
+        "then": [
+          "all 5 answers are 401",
+          "a 6th client's correct-password attempt with the stored email returns 429"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-013",
+      "title": "Four failures, a success, then four more failures leave the email unlocked",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC2"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "TC-004 proves the transition; this proves the login route stores the reset on success.",
+      "scenario": {
+        "given": [
+          "a fresh seededApp({ now }), clock at t0",
+          "PER-003 Tester's email: 4 wrong-password attempts (401), 1 correct-password sign-in (200), 4 wrong-password attempts (401)"
+        ],
+        "when": "POST /api/auth/login with the Tester's correct password",
+        "then": [
+          "status 200 with Set-Cookie tcm_session"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-014",
+      "title": "400 and 413 responses between failures neither add to the count nor reset it",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC3",
+        "REQ-004.AC7"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Whether the route touches the count on an early rejection depends on where the counter sits in the check order; only the API shows it.",
+      "scenario": {
+        "given": [
+          "each row runs on a fresh seededApp({ now }), clock at t0",
+          "PER-003 Tester's email had 4 wrong-password attempts (401), followed by the row's intervening request for the Tester's email, sent twice: empty_password = password '' (400 Field :password is required.); long_password = a 129-char password (400 Field :password is too long.); too_large = a JSON object with the Tester's email over 16,384 bytes (413)"
+        ],
+        "when": "POST /api/auth/login with the Tester's email and a wrong password",
+        "then": [
+          "status 401 with { \"error\": \"Invalid email or password\" } (had the intervening requests counted, this would be 429)",
+          "a correct-password attempt right after returns 429 (had they reset the count, it would be 200)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-015",
+      "title": "Attempts during a lock get the same 429 and do not extend it: a correct password at t5 + 900,000 ms signs in",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC4"
+      ],
+      "technique": [
+        "State transition",
+        "Boundary"
+      ],
+      "why_layer": "Extension would come from the route writing a new lock end on a 429; only the wired route and store show it.",
+      "scenario": {
+        "given": [
+          "a fresh seededApp({ now })",
+          "PER-003 Tester's email locked by 5 wrong-password attempts at t5",
+          "attempts at t5 + 1 ms (wrong password), t5 + 450,000 ms (correct password) and t5 + 899,999 ms (wrong password) each got 429 with body exactly { \"error\": \"Too many failed attempts. Try again in 15 minutes.\" }"
+        ],
+        "when": "POST /api/auth/login with the Tester's correct password at t5 + 900,000 ms",
+        "then": [
+          "status 200 with Set-Cookie tcm_session"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-016",
+      "title": "A locked email with an invalid password field gets the REQ-001 400, not 429; a 128-char password reaches the lock check",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC7"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The order of checks (validation before lock) is wiring in the login route.",
+      "scenario": {
+        "given": [
+          "each row runs on a fresh seededApp({ now })",
+          "PER-003 Tester's email locked by 5 wrong-password attempts at t5; clock at t5 + 1 ms"
+        ],
+        "when": "POST /api/auth/login with the Tester's email and the row's password: empty = '' ; over_length = 129 chars ; max_length = 128 chars",
+        "then": [
+          "empty: status 400 with body exactly { \"error\": \"Field :password is required.\" }",
+          "over_length: status 400 with body exactly { \"error\": \"Field :password is too long.\" }",
+          "max_length: status 429 with body exactly { \"error\": \"Too many failed attempts. Try again in 15 minutes.\" }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-017",
+      "title": "A locked Admin's existing session keeps working",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The session check (shipped with REQ-002, replaced by REQ-005) and the lock store meet only in the wired app.",
+      "scenario": {
+        "given": [
+          "a fresh seededApp({ now }), clock at t0",
+          "PER-001 Admin signed in at t0 with session cookie S",
+          "the Admin's email then locked by 5 wrong-password attempts at t0 + 1,000 ms (the 6th attempt, with the correct password, gets 429: Admin is not exempt)"
+        ],
+        "when": "GET /api/users with cookie S at t0 + 2,000 ms",
+        "then": [
+          "status 200 with the user list"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-018",
+      "title": "Of N parallel wrong-password attempts, exactly 5 get 401 and N − 5 get 429",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-005",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC8"
+      ],
+      "technique": [
+        "Boundary",
+        "Error guessing"
+      ],
+      "why_layer": "A read-verify-write race only appears with concurrent requests through the real route, argon2 check and store.",
+      "scenario": {
+        "given": [
+          "each row runs on a fresh seededApp({ now }), clock at t0",
+          "PER-003 Tester's email in unlocked(0)"
+        ],
+        "when": "N wrong-password requests for the Tester's email are sent at once (Promise.all), for rows N ∈ {5, 6, 50}",
+        "then": [
+          "exactly min(N, 5) responses are 401 and N − min(N, 5) are 429",
+          "a correct-password attempt afterwards returns 429"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-019",
+      "title": "A correct password racing the 5th failure gets one of the two outcomes a serial order allows",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC8"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Serialisation of a success against failures only exists in the running route and store.",
+      "scenario": {
+        "given": [
+          "a fresh seededApp({ now }), clock at t0",
+          "PER-003 Tester's email had 4 wrong-password attempts (401)"
+        ],
+        "when": "1 correct-password request and 5 wrong-password requests for the Tester's email are sent at once (Promise.all)",
+        "then": [
+          "the outcome is exactly one of: (A) the correct request gets 200 and all 5 wrong requests get 401; or (B) the correct request gets 429, exactly 1 wrong request gets 401 and 4 get 429",
+          "in both cases a further correct-password attempt returns 429"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-020",
+      "title": "The stored lock and count survive closing and reopening the database file",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC9"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Persistence is the risk of talking to SQLite through Drizzle (ms-precise lock end, count column), which is L2; a file-backed database closed and reopened defeats both a per-instance and a process-wide cache.",
+      "scenario": {
+        "given": [
+          "a file-backed SQLite database in a fresh temp directory with the migrations applied (handle 1)",
+          "a store on handle 1 saved locked(until T = 2026-12-08T09:15:00.000Z) for 'a-req004@example.com' and unlocked(4) for 'b-req004@example.com'",
+          "handle 1 is closed"
+        ],
+        "when": "a new store on handle 2, opened on the same file, reads both emails",
+        "then": [
+          "'a-req004@example.com' reads locked(until 2026-12-08T09:15:00.000Z), equal to the millisecond",
+          "'b-req004@example.com' reads unlocked(4)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-021",
+      "title": "If a failure's count update cannot be stored, the response is 500 and the state is unchanged",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC9"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Fail-closed handling of a store error is route behaviour; SQLite BEFORE INSERT/UPDATE/DELETE RAISE(ABORT) triggers on the lockout table force the error with no code seam (as in REQ-005-TC-014).",
+      "scenario": {
+        "given": [
+          "a fresh seededApp({ now }), clock at t0",
+          "PER-003 Tester's email in unlocked(4)",
+          "triggers BEFORE INSERT, BEFORE UPDATE and BEFORE DELETE ON the lockout table that RAISE(ABORT)"
+        ],
+        "when": "POST /api/auth/login with the Tester's email and a wrong password",
+        "then": [
+          "status 500 (not 401)",
+          "after the trigger is dropped, a correct-password attempt returns 200 (the email was not locked)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-022",
+      "title": "If a success's count reset cannot be stored, the response is 500, no session is created and the count is unchanged",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC9",
+        "REQ-004.AC2"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Fail-closed handling of a failed reset is route behaviour; SQLite BEFORE INSERT/UPDATE/DELETE RAISE(ABORT) triggers on the lockout table force the error whichever statement the reset uses.",
+      "scenario": {
+        "given": [
+          "a fresh seededApp({ now }), clock at t0",
+          "PER-003 Tester's email in unlocked(4)",
+          "triggers BEFORE INSERT, BEFORE UPDATE and BEFORE DELETE ON the lockout table that RAISE(ABORT)"
+        ],
+        "when": "POST /api/auth/login with the Tester's correct password",
+        "then": [
+          "status 500 with no Set-Cookie header, and the sessions table has no new row",
+          "after the trigger is dropped, one wrong-password attempt returns 401 and a correct-password attempt after it returns 429 (the count was still 4)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-023",
+      "title": "Locking one email does not affect another",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC1",
+        "REQ-004.AC4"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "A global or wrongly keyed counter is a store-query defect visible only through the wired route.",
+      "scenario": {
+        "given": [
+          "a fresh seededApp({ now }), clock at t0",
+          "PER-002 Lead's email locked by 5 wrong-password attempts at t0"
+        ],
+        "when": "POST /api/auth/login with PER-003 Tester's correct password at t0 + 1 ms",
+        "then": [
+          "status 200 with Set-Cookie tcm_session"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-004-TC-024",
+      "title": "If the session cannot be created, a success's count reset is rolled back",
+      "section": "Access/Sign-in lockout",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: security, lockout (bindings §4)",
+      "refs": [
+        "REQ-004",
+        "REQ-004.AC9",
+        "REQ-004.AC2"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "That the reset and the session insert share one transaction is shown only by failing the second write on a real SQLite database through the login route; TC-022 fails the first write and cannot tell one transaction from two.",
+      "scenario": {
+        "given": [
+          "a fresh seededApp({ now }), clock at t0",
+          "PER-003 Tester's email in unlocked(4)",
+          "a trigger BEFORE INSERT ON sessions that RAISE(ABORT)"
+        ],
+        "when": "POST /api/auth/login with the Tester's correct password",
+        "then": [
+          "status 500 with no Set-Cookie header",
+          "after the trigger is dropped, one wrong-password attempt returns 401 and a correct-password attempt after it returns 429 (the count was still 4)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

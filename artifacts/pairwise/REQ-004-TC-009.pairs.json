@@ -1,0 +1,191 @@
+{
+  "feature": "REQ-004 one sign-in attempt: account x password x email form x lock state decides 200 / 401 (and lock or count 1) / 429 (High: security, lockout, 3-way)",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "4484647e6f2c7084",
+  "strength": 3,
+  "parameters": [
+    "account",
+    "password",
+    "email_form",
+    "lock_state"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "account": "existing_tester",
+        "password": "tester_password",
+        "email_form": "normalised",
+        "lock_state": "locked_at_t5_plus_899999"
+      },
+      "expect": [
+        "expect_429_locked"
+      ],
+      "seed": true
+    },
+    {
+      "id": 2,
+      "values": {
+        "account": "existing_tester",
+        "password": "tester_password",
+        "email_form": "variant_case_and_spaces",
+        "lock_state": "unlocked_4"
+      },
+      "expect": [
+        "expect_200_signed_in_count_0"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "account": "existing_tester",
+        "password": "wrong_password",
+        "email_form": "normalised",
+        "lock_state": "ended_at_t5_plus_900000"
+      },
+      "expect": [
+        "expect_401_count_1"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "account": "existing_tester",
+        "password": "wrong_password",
+        "email_form": "variant_case_and_spaces",
+        "lock_state": "locked_at_t5_plus_899999"
+      },
+      "expect": [
+        "expect_429_locked"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "account": "unknown_email",
+        "password": "tester_password",
+        "email_form": "normalised",
+        "lock_state": "unlocked_4"
+      },
+      "expect": [
+        "expect_401_then_locked"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "account": "unknown_email",
+        "password": "tester_password",
+        "email_form": "variant_case_and_spaces",
+        "lock_state": "ended_at_t5_plus_900000"
+      },
+      "expect": [
+        "expect_401_count_1"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "account": "unknown_email",
+        "password": "wrong_password",
+        "email_form": "normalised",
+        "lock_state": "locked_at_t5_plus_899999"
+      },
+      "expect": [
+        "expect_429_locked"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "account": "unknown_email",
+        "password": "wrong_password",
+        "email_form": "variant_case_and_spaces",
+        "lock_state": "unlocked_4"
+      },
+      "expect": [
+        "expect_401_then_locked"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "account": "existing_tester",
+        "password": "tester_password",
+        "email_form": "normalised",
+        "lock_state": "ended_at_t5_plus_900000"
+      },
+      "expect": [
+        "expect_200_signed_in_count_0"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "account": "existing_tester",
+        "password": "wrong_password",
+        "email_form": "normalised",
+        "lock_state": "unlocked_4"
+      },
+      "expect": [
+        "expect_401_then_locked"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "account": "unknown_email",
+        "password": "tester_password",
+        "email_form": "variant_case_and_spaces",
+        "lock_state": "locked_at_t5_plus_899999"
+      },
+      "expect": [
+        "expect_429_locked"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "account": "unknown_email",
+        "password": "wrong_password",
+        "email_form": "variant_case_and_spaces",
+        "lock_state": "ended_at_t5_plus_900000"
+      },
+      "expect": [
+        "expect_401_count_1"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "account": "existing_tester",
+        "password": "tester_password",
+        "email_form": "variant_case_and_spaces",
+        "lock_state": "ended_at_t5_plus_900000"
+      },
+      "expect": [
+        "expect_200_signed_in_count_0"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "account": "unknown_email",
+        "password": "tester_password",
+        "email_form": "normalised",
+        "lock_state": "ended_at_t5_plus_900000"
+      },
+      "expect": [
+        "expect_401_count_1"
+      ]
+    }
+  ],
+  "coverage": {
+    "tuples_total": 44,
+    "tuples_covered": 44,
+    "percent": 100,
+    "excluded_by_constraints": 0,
+    "exhaustive": 24
+  },
+  "warnings": []
+}

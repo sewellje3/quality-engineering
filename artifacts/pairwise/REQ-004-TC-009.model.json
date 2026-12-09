@@ -1,0 +1,46 @@
+{
+  "feature": "REQ-004 one sign-in attempt: account x password x email form x lock state decides 200 / 401 (and lock or count 1) / 429 (High: security, lockout, 3-way)",
+  "refs": ["REQ-004", "REQ-004.AC2", "REQ-004.AC3", "REQ-004.AC4", "REQ-004.AC5"],
+  "strength": 3,
+  "parameters": {
+    "account": ["existing_tester", "unknown_email"],
+    "password": ["tester_password", "wrong_password"],
+    "email_form": ["normalised", "variant_case_and_spaces"],
+    "lock_state": ["unlocked_4", "locked_at_t5_plus_899999", "ended_at_t5_plus_900000"]
+  },
+  "constraints": [
+    {
+      "if": { "lock_state": "locked_at_t5_plus_899999" },
+      "then": "expect_429_locked",
+      "why": "AC3 (lock check reads t5 + 899,999 ms: still locked) and AC4 (every attempt, correct password included, gets 429 with the fixed body); AC5: the same for an unknown email."
+    },
+    {
+      "if": { "lock_state": ["unlocked_4", "ended_at_t5_plus_900000"], "account": "existing_tester", "password": "tester_password" },
+      "then": "expect_200_signed_in_count_0",
+      "why": "AC2: a successful sign-in resets the count to 0; AC3: at t5 + 900,000 ms the lock has ended and the count is 0; REQ-001.AC6: a variant form normalises to the stored email."
+    },
+    {
+      "if": { "lock_state": "unlocked_4", "account": "unknown_email" },
+      "then": "expect_401_then_locked",
+      "why": "AC5: an unknown email is counted by the same rules; this is its 5th failure (AC3): normal 401, email locked from t5."
+    },
+    {
+      "if": { "lock_state": "unlocked_4", "account": "existing_tester", "password": "wrong_password" },
+      "then": "expect_401_then_locked",
+      "why": "AC3: the 5th failure gets the normal 401 and locks the email."
+    },
+    {
+      "if": { "lock_state": "ended_at_t5_plus_900000", "account": "unknown_email" },
+      "then": "expect_401_count_1",
+      "why": "AC3: the count is 0 when the lock ends, so this failure makes it 1 (not a new lock); AC5 for an unknown email."
+    },
+    {
+      "if": { "lock_state": "ended_at_t5_plus_900000", "account": "existing_tester", "password": "wrong_password" },
+      "then": "expect_401_count_1",
+      "why": "AC3: the count is 0 when the lock ends, so this failure makes it 1."
+    }
+  ],
+  "seeds": [
+    { "account": "existing_tester", "password": "tester_password", "email_form": "normalised", "lock_state": "locked_at_t5_plus_899999" }
+  ]
+}
