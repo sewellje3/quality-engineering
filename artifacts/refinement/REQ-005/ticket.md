@@ -5,7 +5,7 @@ status: ready
 round: 3
 issue: 
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-08T21:20:46.109Z
+signoff_at: 2026-12-09T14:32:28.446Z
 req_hash: a33951161e462060
 cases_hash: ee0425e4b9d4f638
 ---
@@ -85,6 +85,7 @@ Round 3, author pass on review-3 (2026-12-08, Decision "Round 3 escalation"): RE
 - 2026-12-08 Jeff Sewell: Q "two tcm_session cookies" (review-3 F23) → option A: first wins; the lock-out / act-as-planted-session consequence is an accepted v1 risk; the __Host- cookie prefix is the hardening step for the first HTTPS deployment.
 - 2026-12-08 Jeff Sewell: Confirmed assumptions (review-3): cookie attributes with Express trust proxy off in v1; body size classes (a)–(c); NFR-6 covers every 401 and 403; REQ-003 refinement adds the NFR-6 boundary pair; two cookies first wins; a refused request changes no stored data.
 - 2026-12-08 Jeff Sewell: Round 3 escalation → author applies F21–F24 (no new decision needed), a short adversary check confirms them, then test cases.
+- 2026-12-09 Jeff Sewell (REQ-005 build): Q "NFR-6 (b)/(c) close at once resets clients still uploading" (a client that sends its whole body before reading, such as Supertest in REQ-002-TC-013 and TC-018 or a browser, got ECONNRESET instead of the 401/403) → option A: lingering close. Answer at once with `Connection: close`, then send FIN and discard, without parsing, the body bytes still arriving until the client closes or 2,000 ms pass, then close. NFR-6 gains a clarifying bullet; the REQ-002 and REQ-005 cases are unchanged.
 
 ## Findings log
 | Round | Finding | Author response |

@@ -813,6 +813,10 @@ Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{pr
   - (c) Chunked: once more than 1,048,576 bytes of decoded body (chunk data only, not chunk-size lines
     or CRLFs) have been received, the server answers 401 or 403 with `Connection: close` and then
     closes the connection; a chunked body that ends at 1,048,576 bytes or fewer is answered as in (a).
+  - Closing in (b) and (c) is a lingering close (owner decision 2026-12-09, REQ-005 build): the
+    server sends the response and then FIN, and discards, without parsing, any body bytes still
+    arriving until the client closes or 2,000 ms have passed, and then closes. A client that sends
+    its whole body before reading therefore gets the 401 or 403, not a connection reset.
   - Proof: the session 401 by REQ-005.AC8; the API-key 401 by REQ-003's cases (REQ-003.AC2); the 403
     by one L3 case in REQ-005's cases file (refs NFR-6): a Viewer's `GET /api/users` with
     `Content-Length: 1048577` gets the REQ-002.AC2 **403** with `Connection: close`, because REQ-005's

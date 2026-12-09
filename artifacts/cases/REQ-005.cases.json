@@ -28,8 +28,8 @@
           "t0 + 28,800,000 ms and t0 + 28,800,001 ms return expired"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/session.test.ts::REQ-005-TC-001 a session signed in at t0 read at t0 + %i ms is %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -59,8 +59,8 @@
           "status 401 and body exactly { \"error\": \"Session expired\" }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-002 activity does not extend a session: at sign-in + 28,800,000 ms it is expired",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -106,8 +106,8 @@
           "expect_200_health rows: status 200 with the same health body as the same request with no cookie"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-003 the session check answers by session state alone, whatever Authorization rides along",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -135,8 +135,8 @@
           "status 401 and body exactly { \"error\": \"Session expired\" }, not \"Not signed in\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-004 an expired session never ended still answers Session expired 30 days later",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -166,8 +166,8 @@
           "no password hash, session token, token hash or sign-in time appears anywhere in the body (NFR-5)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-005 GET /api/auth/me for a live %s session returns exactly id, name, email and role",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -195,8 +195,8 @@
           "status 200 and user is exactly { \"id\": <the Lead's id, unchanged>, \"name\": \"Lead Renamed\", \"email\": \"lead2@example.com\", \"role\": \"Tester\" }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-006 after the user's name, email and role change, the next GET /api/auth/me returns the new values",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -224,8 +224,8 @@
           "status 200 and user.role is \"Admin\" (session A's user), not \"Viewer\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-007 with two live tcm_session cookies the first one authenticates",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -254,8 +254,8 @@
           "status 401 and body exactly { \"error\": \"Not signed in\" }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-008 an unknown first tcm_session and a live second one get 401 Not signed in",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -284,8 +284,8 @@
           "GET /api/auth/me with only B's cookie returns 200 with user.role \"Viewer\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-009 a sign-in carrying two tcm_session cookies ends only the first",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -314,8 +314,8 @@
           "its attributes include none of Expires, Max-Age or Secure"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-010 over plain HTTP the cookie is HttpOnly, SameSite=Lax, Path=/ with no Expires, Max-Age or Secure",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -344,8 +344,8 @@
           "it includes neither Expires nor Max-Age"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-011 over HTTPS terminated at the app the cookie is Secure, HttpOnly, SameSite=Lax, Path=/ with no Expires or Max-Age",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -373,8 +373,8 @@
           "status 200 and the tcm_session Set-Cookie does not include Secure"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-012 a plain-HTTP sign-in with X-Forwarded-Proto: https gets a cookie without Secure",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -416,8 +416,8 @@
           "expect_old_token_session_expired rows: GET /api/auth/me with S at the same clock returns 401 { \"error\": \"Session expired\" }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-013 what a sign-in does to the session its request carried",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -446,8 +446,8 @@
           "session A's row is exactly as before (not ended) and the sessions table has the same row count as before"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/session-swap.int.test.ts::REQ-005-TC-014 when creating the new session fails, the carried session stays live and no session is stored",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -476,8 +476,8 @@
           "the sessions table holds exactly the rows it held before (no new session; A unchanged)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/session-swap.int.test.ts::REQ-005-TC-015 when ending the carried session fails, no new session is created",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -516,8 +516,8 @@
           "expect_401_connection_close_then_eof rows: the 401 has the header Connection: close, then the socket receives EOF (end) from the server with no reset, within the test timeout, without the client sending any further byte"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/refusal-cap.int.test.ts::REQ-005-TC-016 NFR-6 (a)–(c), 401 half: a refusal reads at most 1,048,576 body bytes",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -547,8 +547,8 @@
           "the socket then receives EOF from the server with no reset, within the test timeout"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/refusal-cap.int.test.ts::REQ-005-TC-017 NFR-6 (b), 403 half: a Viewer's GET /api/users with Content-Length: 1048577 gets 403 with Connection: close, then EOF",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -557,8 +557,8 @@
       "section": "Access/Sessions",
       "layer": "L3",
       "risk": "High: security, sessions (bindings §4)",
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-018 a sign-in carrying an unknown token first and a live session second leaves the second live",
+      "status": "automated",
       "tcm_id": null,
       "persona": "PER-003",
       "refs": [
@@ -589,8 +589,8 @@
       "section": "Access/Sessions",
       "layer": "L3",
       "risk": "High: security, sessions (bindings §4)",
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-019 a session cookie with broken percent-encoding gets 401 Not signed in",
+      "status": "automated",
       "tcm_id": null,
       "persona": "PER-005",
       "refs": [
@@ -620,8 +620,8 @@
       "section": "Access/Sessions",
       "layer": "L3",
       "risk": "High: security, sessions (bindings §4)",
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-020 a session cookie with a 4,096-character value gets 401 Not signed in",
+      "status": "automated",
       "tcm_id": null,
       "persona": "PER-005",
       "refs": [
@@ -651,8 +651,8 @@
       "section": "Access/Sessions",
       "layer": "L3",
       "risk": "High: security, sessions (bindings §4)",
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/sessions.int.test.ts::REQ-005-TC-021 look-alike cookie names carrying a live token get 401 Not signed in",
+      "status": "automated",
       "tcm_id": null,
       "persona": "PER-001",
       "refs": [
