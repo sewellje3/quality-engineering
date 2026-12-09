@@ -1,7 +1,7 @@
 ---
 req: REQ-006
 title: Sign out
-status: ready
+status: done
 round: 3
 issue: 
 signoff_by: Jeff Sewell
