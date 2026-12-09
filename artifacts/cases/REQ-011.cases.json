@@ -1,0 +1,1397 @@
+{
+  "req": "REQ-011",
+  "generated": "2026-12-09",
+  "cases": [
+    {
+      "key": "REQ-011-TC-001",
+      "title": "Section name validation gives the AC1 message for each invalid class and accepts 1 to 250 characters after trimming",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "Trimming, length after trimming and the type check are one pure function in packages/core with no I/O (EPIC-B intro *Names*).",
+      "scenario": {
+        "given": [
+          "the section name validator from packages/core"
+        ],
+        "when": "the validator is called for each row: 'A' · 250 x 'a' · '  ' + 250 x 'a' + '  ' · '' · '   ' · missing · null · 42 · ['x'] · 251 x 'a' · ' ' + 251 x 'a'",
+        "then": [
+          "'A', 250 x 'a' and the padded 250 x 'a' are valid and the stored value is the trimmed string (1 and 250 characters)",
+          "'', '   ', missing, null, 42 and ['x'] give exactly \"Name is required.\"",
+          "251 x 'a' and ' ' + 251 x 'a' give exactly \"Name must be at most 250 characters.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-002",
+      "title": "The section tree is ordered depth first with siblings by display_order, and depth has no fixed limit",
+      "section": "Repository/Sections",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC6",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "Building tree order and depth from flat rows is a pure function in packages/core that the API and the UI share.",
+      "scenario": {
+        "given": [
+          "flat section rows in random input order: top-level 'B' (display_order 2) and 'A' (1); 'A' has children 'A2' (2) and 'A1' (1); 'A1' has child 'A1x' (1); plus a separate project with a chain of 50 sections, each the only child of the one before"
+        ],
+        "when": "the tree-order function orders the rows",
+        "then": [
+          "the order is 'A', 'A1', 'A1x', 'A2', 'B' with depths 0, 1, 2, 1, 0",
+          "the 50-section chain comes out in chain order with depths 0 to 49 and no error (no recursion or depth limit)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-003",
+      "title": "Move validation rejects a parent that is the section or a descendant, and an after_id that is not a child of the target parent",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC3"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Whether a target position is legal is a pure function of the tree and the request; the L3 case only proves the wiring.",
+      "scenario": {
+        "given": [
+          "the move validator from packages/core and a tree: top-level 'A' and 'B'; 'A' has children 'A1' and 'A2'; 'A1' has child 'A1x'"
+        ],
+        "when": "the validator checks each row for moving 'A': parent_id = A · parent_id = A1x · parent_id = B, after_id = A2 · parent_id = null, after_id = A · parent_id = null, after_id = B · parent_id = B, after_id = null · parent_id absent, after_id absent",
+        "then": [
+          "parent_id = A and parent_id = A1x give exactly \"A section can not be moved into itself or its subsections.\"",
+          "parent_id = B with after_id = A2, and parent_id = null with after_id = A (the section itself), give exactly \"Field :after_id is not a valid ID.\"",
+          "parent_id = null with after_id = B, parent_id = B with after_id = null, and both absent (current parent, first place) are valid"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-004",
+      "title": "display_order is renumbered 1..n without gaps after a move or a delete",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC6",
+        "REQ-011.AC3"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Renumbering a sibling list is a pure function in packages/core with no I/O.",
+      "scenario": {
+        "given": [
+          "siblings 'S1'..'S4' with display_order 1..4 under one parent, and siblings 'T1', 'T2' with 1, 2 under another"
+        ],
+        "when": "the renumber function applies each row to the starting lists: remove 'S1' · remove 'S4' · move 'S3' to first place · move 'S1' after 'S3' (downward, middle) · move 'S4' after 'S1' (upward, middle) · move 'S2' after 'T2' under the other parent",
+        "then": [
+          "remove 'S1' gives S2, S3, S4 = 1, 2, 3; remove 'S4' gives S1, S2, S3 = 1, 2, 3",
+          "move 'S3' first gives S3, S1, S2, S4 = 1, 2, 3, 4",
+          "move 'S1' after 'S3' gives S2, S3, S1, S4 = 1, 2, 3, 4 (the target is found after the section leaves its old place)",
+          "move 'S4' after 'S1' gives S1, S4, S2, S3 = 1, 2, 3, 4",
+          "move 'S2' gives S1, S3, S4 = 1, 2, 3 and T1, T2, S2 = 1, 2, 3"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-005",
+      "title": "Delete shows the confirmation text with the subsection and case counts of the whole subtree",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC2"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "The confirmation is component behaviour; the counts come from the loaded tree and the API is mocked.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester on the repository page (component, API mocked)",
+          "section 'Login' with 1 case, child 'Errors' with 2 cases and grandchild 'Lockout' with 1 case; and an empty leaf section 'Empty'"
+        ],
+        "when": "Delete (section-delete) is clicked in the row of each section in turn",
+        "then": [
+          "for 'Login' the dialog reads exactly \"Delete section Login? This deletes 2 subsections and 4 cases.\" with section-delete-confirm and section-delete-cancel",
+          "for 'Empty' it reads exactly \"Delete section Empty? This deletes 0 subsections and 0 cases.\" (a dialog for every section; the words are always plural)",
+          "for 'Lockout' it reads exactly \"Delete section Lockout? This deletes 0 subsections and 1 cases.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-006",
+      "title": "Cancel on the delete confirmation closes it and sends no request",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC2"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Whether the UI sends a request is observable with a mocked API in a component test.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester on the repository page (component, API mocked) with section 'Login'",
+          "the delete confirmation for 'Login' is open"
+        ],
+        "when": "section-delete-cancel is clicked",
+        "then": [
+          "the dialog closes",
+          "no delete_section request is sent",
+          "the 'Login' row is still shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-007",
+      "title": "Confirm sends delete_section and removes the row and its subtree from the tree",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC2"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The UI reaction to a 200 is component behaviour with a mocked API; the server cascade is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester on the repository page (component, API mocked) with 'Login' > 'Errors' and a sibling 'Admin'",
+          "the delete confirmation for 'Login' is open; the mock answers delete_section with 200 {}"
+        ],
+        "when": "section-delete-confirm is clicked",
+        "then": [
+          "exactly one POST delete_section/{Login id} is sent",
+          "the 'Login' and 'Errors' rows are gone and 'Admin' is shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-008",
+      "title": "Section controls are rendered for Admin, Lead and Tester in an open project and for no role in a completed one",
+      "section": "Repository/Sections",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC4",
+        "REQ-011.AC5"
+      ],
+      "technique": [
+        "Decision table",
+        "Permission matrix"
+      ],
+      "why_layer": "Rendering by role and project state is a component decision through can(role, action) with the API mocked; the API 403 is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page component (API mocked) with top-level 'A', 'B' and 'A' > 'A1'",
+          "one row per role (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer) × project open / completed: 8 rows"
+        ],
+        "when": "the page renders for the row's role and project state",
+        "then": [
+          "Admin, Lead and Tester in the open project: section-add is in the DOM, and every section-row has section-add-child, section-edit, section-delete and is draggable (Move up/down per TC-009)",
+          "Viewer in the open project and every role in the completed project: no element with testid section-add, section-add-child, section-edit, section-delete, section-move-up or section-move-down is in the DOM and no row is draggable (REQ-002.AC1: not rendered, not hidden or disabled)",
+          "in every row section-row and section-name are shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-009",
+      "title": "Move up is not rendered on the first sibling and Move down not on the last",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC3"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Which controls a row renders is component behaviour with no network.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester on the repository page (component, API mocked), top-level 'A', 'B', 'C'; 'A' has one child 'A1'"
+        ],
+        "when": "the page renders",
+        "then": [
+          "'A' has section-move-down and no section-move-up",
+          "'B' has both",
+          "'C' has section-move-up and no section-move-down",
+          "'A1' (an only child) has neither"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-010",
+      "title": "Move up and Move down send move_section that swaps the section with its neighbouring sibling",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The request body the UI builds is observable with a mocked API.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester on the repository page (component, API mocked), top-level 'A', 'B', 'C'"
+        ],
+        "when": "for each row: section-move-up on 'B' · section-move-up on 'C' · section-move-down on 'A' · section-move-down on 'B'",
+        "then": [
+          "'B' up sends move_section/{B} { parent_id: null, after_id: null }",
+          "'C' up sends move_section/{C} { parent_id: null, after_id: A }",
+          "'A' down sends move_section/{A} { parent_id: null, after_id: B }",
+          "'B' down sends move_section/{B} { parent_id: null, after_id: C }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-011",
+      "title": "Drag-and-drop sends move_section for top edge, bottom edge and body drops, and offers no drop on the section or its descendants",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Drop zones map to a request body in the component; the API is mocked. Sections are not in a journey (bindings §2), so no L4.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester on the repository page (component, API mocked), top-level 'A', 'B'; 'B' has children 'B1', 'B2'; 'A' has child 'A1'"
+        ],
+        "when": "'A' is dragged and dropped, one row each: on the top edge of 'B1' · on the bottom edge of 'B1' · on the body of 'B' · over 'A' and over 'A1'",
+        "then": [
+          "top edge of 'B1' sends move_section/{A} { parent_id: B, after_id: null }",
+          "bottom edge of 'B1' sends { parent_id: B, after_id: B1 }",
+          "body of 'B' sends { parent_id: B, after_id: B2 } (last child)",
+          "over 'A' and 'A1' no drop target is offered and no request is sent"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-012",
+      "title": "Keyboard drag: Space picks up, arrow keys move, Space drops with the same move_section call (NFR-2)",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Keyboard handling and the request it builds are component behaviour with a mocked API.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester on the repository page (component, API mocked), top-level 'A' (child 'A1'), 'B', 'C'",
+          "the 'C' section-row has keyboard focus; a fresh render per row"
+        ],
+        "when": "for each row: Space, ArrowUp until the drop position is the top edge of 'A', Space · Space, arrow keys until the drop position is the body of 'A', Space",
+        "then": [
+          "top edge of 'A': exactly one move_section/{C} { parent_id: null, after_id: null } is sent, the same body as a mouse drop there",
+          "body of 'A': exactly one move_section/{C} { parent_id: A, after_id: A1 } is sent (last child: the keyboard path to another parent)",
+          "no pointer event was used"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-013",
+      "title": "Keyboard drag: Escape cancels with no request (NFR-2)",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC3"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Whether a request is sent is observable with a mocked API in a component test.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester on the repository page (component, API mocked), top-level 'A', 'B', 'C'",
+          "'C' was picked up with Space and moved with ArrowUp"
+        ],
+        "when": "Escape is pressed",
+        "then": [
+          "no move_section request is sent",
+          "the order is still 'A', 'B', 'C'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-014",
+      "title": "Add section sends no parent; Add child sends the row's parent_id; the new row appears last among its siblings",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The body the form sends and the UI after a 200 are component behaviour with a mocked API.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester on the repository page (component, API mocked) with 'A' (child 'A1') and 'B'"
+        ],
+        "when": "for each row: section-add, 'C' typed in section-name-input, section-save · section-add-child on 'A', 'A2' typed, section-save",
+        "then": [
+          "the first sends add_section/{project_id} { name: 'C' } with parent_id absent or null; the form closes and 'C' is shown after 'B'",
+          "the second sends { name: 'A2', parent_id: A }; the form closes and 'A2' is shown after 'A1' with data-depth=\"1\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-015",
+      "title": "Save is disabled while the add request is pending",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Button state during a pending request is component behaviour with a mocked, held API response.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester with the Add section form open (component, API mocked and held)",
+          "name 'Login' typed"
+        ],
+        "when": "section-save is clicked",
+        "then": [
+          "section-save is disabled until the response arrives",
+          "a second click sends no second add_section request"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-016",
+      "title": "A name 400 is shown inline and the form stays open with its values",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Showing an API error is component behaviour; the messages are proven in TC-001 and at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester with the Add section form open (component, API mocked)",
+          "the mock answers add_section with 400 { \"error\": \"A section with this name already exists here.\" }"
+        ],
+        "when": "'Login' is typed and section-save is clicked",
+        "then": [
+          "section-name-error shows exactly \"A section with this name already exists here.\"",
+          "the form stays open and section-name-input still holds 'Login'",
+          "no new section-row is shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-017",
+      "title": "Cancel on the section form closes it and sends no request",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Whether a request is sent is observable with a mocked API.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester with the Add section form open (component, API mocked) and 'Login' typed"
+        ],
+        "when": "section-cancel is clicked",
+        "then": [
+          "the form closes",
+          "no add_section request is sent"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-018",
+      "title": "Edit opens the form with the name filled in and Save sends update_section with the name only",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC7",
+        "REQ-011.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The form prefill and the request body are component behaviour with a mocked API.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester on the repository page (component, API mocked) with section 'Login'"
+        ],
+        "when": "section-edit on 'Login', the name changed to 'Sign in', section-save clicked",
+        "then": [
+          "the form opened with section-name-input = 'Login'",
+          "the request is update_section/{Login id} with body exactly { \"name\": \"Sign in\" }",
+          "after the 200 the row's section-name shows 'Sign in'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-019",
+      "title": "The tree shows one section-row per section in tree order with section-name and data-depth",
+      "section": "Repository/Sections",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Rendering a given get_sections response is component behaviour with a mocked API.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer on the repository page (component); the mock get_sections returns 'A' (depth 0), 'A1' (1), 'A1x' (2), 'B' (0) in that order"
+        ],
+        "when": "the page renders",
+        "then": [
+          "4 section-row elements in the order 'A', 'A1', 'A1x', 'B'",
+          "their section-name texts equal the names and their data-depth values are 0, 1, 2, 0",
+          "each row is indented more than a row of lower depth"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-020",
+      "title": "With no sections the page shows \"No sections yet.\" also to Viewer, with no Add section control",
+      "section": "Repository/Sections",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC7",
+        "REQ-011.AC4"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The empty state is component behaviour with a mocked empty get_sections.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer on the repository page of an open project (component); the mock get_sections returns size 0"
+        ],
+        "when": "the page renders",
+        "then": [
+          "sections-empty shows exactly \"No sections yet.\"",
+          "no section-row and no section-add is in the DOM"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-021",
+      "title": "The project name on the projects list links to the repository page /projects/:project_id",
+      "section": "Repository/Sections",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC7"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The link target is component output from the project ID; no network needed. The EPIC-B intro *Repository page* link is proven here (REQ-011 ticket).",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer on /projects (component, API mocked) with project 'Demo', id 7"
+        ],
+        "when": "the project-link in the 'Demo' project-row is clicked",
+        "then": [
+          "the link text is 'Demo' and its href is /projects/7",
+          "the app shows the repository page for project 7"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-022",
+      "title": "The repository page for an unknown project ID shows \"Not found\" with a link to /projects",
+      "section": "Repository/Sections",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The page reaction to the Identity 400 is component behaviour with a mocked API.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer opens /projects/999999 (component); the mock answers 400 { \"error\": \"Field :project_id is not a valid ID.\" }"
+        ],
+        "when": "the page renders",
+        "then": [
+          "data-testid=\"not-found\" shows \"Not found\" with a link to /projects",
+          "no section-row and no sections-empty is rendered"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-023",
+      "title": "A section save refused as read-only shows the read-only alert and keeps the form values",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "A page rendered before the project was completed still shows the form; the UI reaction is component behaviour with a mocked API.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester with the Add section form open (component, API mocked)",
+          "the mock answers add_section with 400 { \"error\": \"This project is completed and is read-only.\" }"
+        ],
+        "when": "'Login' is typed and section-save is clicked",
+        "then": [
+          "an alert role=\"alert\" data-testid=\"readonly-alert\" shows exactly \"This project is completed and is read-only.\"",
+          "the form stays open with 'Login' and the URL is unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-024",
+      "title": "The database refuses a second sibling whose name differs only in case, also at top level where parent_id is null",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The risk is in the SQLite unique index (case folding, and a NULL parent_id that a plain unique index treats as distinct); only a real database shows it.",
+      "scenario": {
+        "given": [
+          "Drizzle on SQLite; project 'Demo' with top-level 'Login' and 'A' > 'Login'"
+        ],
+        "when": "for each row a section is inserted directly: top-level 'login' in 'Demo' · 'LOGIN' under 'A' · 'Login' under 'Login' · top-level 'Login' in another project",
+        "then": [
+          "top-level 'login' and 'A' > 'LOGIN' violate the uniqueness constraint",
+          "'Login' > 'Login' and the other project's 'Login' are stored"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-025",
+      "title": "The cascade delete runs in one transaction: a failure part way leaves every section and case in place",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC2"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Atomicity is a property of the transaction on the real database; a fault can only be injected below the API.",
+      "scenario": {
+        "given": [
+          "Drizzle on SQLite; 'Login' > 'Errors' > 'Lockout', 3 cases in each (seed builder)",
+          "a fault injected to throw after the first table is written"
+        ],
+        "when": "the section repository deletes 'Login'",
+        "then": [
+          "the delete throws",
+          "all 3 sections and 9 cases are still stored, with their display_order unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-026",
+      "title": "add_section returns 200 with the section, top level and child, placed last among siblings; get_section returns the same",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1",
+        "REQ-011.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The route, validation and storage meet only in the wired app.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project 'Demo' with top-level 'A' (with child 'A1') and 'B'"
+        ],
+        "when": "for each row in turn: add_section/{Demo} { name: '  C  ' } · { name: 'A2', parent_id: A } · { name: 'D', parent_id: null }",
+        "then": [
+          "'C': 200 { id, project_id: Demo, parent_id: null, name: 'C', depth: 0, display_order: 3 }",
+          "'A2': parent_id A, depth 1, display_order 2",
+          "'D': parent_id null, depth 0, display_order 4",
+          "get_section for each returned id returns the same object"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-027",
+      "title": "add_section rejects each invalid name with its AC1 message and stores nothing; the same name under another parent is valid",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "The clash needs the stored siblings; this proves the validator and the database rule are wired into the route.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project 'Demo' with top-level 'Login' and 'A'"
+        ],
+        "when": "for each row: add_section/{Demo} with { name: '   ' } · {} · { name: 251 x 'a' } · { name: ' login ' } · { name: 'Login', parent_id: A }",
+        "then": [
+          "blank and missing: 400 { \"error\": \"Name is required.\" }",
+          "251 x 'a': 400 { \"error\": \"Name must be at most 250 characters.\" }",
+          "' login ' at top level: 400 { \"error\": \"A section with this name already exists here.\" }",
+          "'Login' under 'A': 200",
+          "after each 400 get_sections shows no new section"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-028",
+      "title": "add_section rejects an unknown, deleted or other-project parent_id and an unknown project_id",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "ID checks span the route, the lookup and the project; only the wired app shows them.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open projects 'Demo' and 'Other' ('Other' has section 'X'); a 'Demo' section 'Gone' that was deleted"
+        ],
+        "when": "for each row: add_section/{Demo} { name: 'N', parent_id: 999999 } · parent_id: Gone · parent_id: X · add_section/999999 { name: 'N' }",
+        "then": [
+          "the three parent_id rows: 400 { \"error\": \"Field :parent_id is not a valid ID.\" }",
+          "unknown project: 400 { \"error\": \"Field :project_id is not a valid ID.\" }",
+          "nothing is stored in 'Demo' or 'Other'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-029",
+      "title": "A sibling inserted between the name check and the write gets the clash 400, not a 500 or a duplicate",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Two real requests are serialised by one Node process and one SQLite writer, so a race may never occur; a test hook makes the interleaving deterministic, and only the wired app shows that the unique-index violation (TC-024) is mapped to the clash 400.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project 'Demo' with section 'A'",
+          "a test hook that inserts 'login' under 'A' after the service's name check and before its write"
+        ],
+        "when": "add_section/{Demo} { name: 'Login', parent_id: A }",
+        "then": [
+          "400 { \"error\": \"A section with this name already exists here.\" }",
+          "'A' has exactly one child, 'login'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-030",
+      "title": "delete_section cascades to the subtree, returns 200 {}, and the deleted IDs then return the not-a-valid-ID error",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC2",
+        "REQ-011.AC6"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The cascade across sections and cases is feature behaviour across the route and storage.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project 'Demo' with top-level 'A', 'Login', 'B'; 'Login' > 'Errors' > 'Lockout', each with 1 case (seed builder)"
+        ],
+        "when": "POST delete_section/{Login}",
+        "then": [
+          "200 {}",
+          "get_section for Login, Errors and Lockout each returns 400 { \"error\": \"Field :section_id is not a valid ID.\" }",
+          "a second delete_section/{Login} returns the same 400",
+          "get_sections lists only 'A' (display_order 1) and 'B' (display_order 2)",
+          "the 3 cases are no longer stored"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-031",
+      "title": "case_count drops by the number of cases in the deleted subtree",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC2",
+        "REQ-010.AC2"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "case_count is a query across sections and cases read through get_projects; only the wired app connects the delete to it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project 'Demo' with 'Login' (2 cases) > 'Errors' (3 cases) and top-level 'Other' (1 case), cases from the seed builder; get_projects shows 'Demo' case_count 6"
+        ],
+        "when": "POST delete_section/{Login}",
+        "then": [
+          "get_projects shows 'Demo' case_count 1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-032",
+      "title": "Section writes do not change the project's last activity",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1",
+        "REQ-011.AC2",
+        "REQ-011.AC3",
+        "REQ-011.AC6",
+        "REQ-010.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "last_activity_on is stored on the project by the service; only the wired app shows whether a section write touches it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project 'Demo' with sections 'A', 'B' and no cases; its last_activity_on noted; the clock fixed one hour later"
+        ],
+        "when": "for each row: add_section { name: 'C' } · update_section on 'A' · move_section of 'B' to first place · delete_section of 'A'",
+        "then": [
+          "after each row get_project shows 'Demo' last_activity_on unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-033",
+      "title": "delete_section by role, subtree content and project state (3-way)",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: data deletion and permissions (bindings §4)",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC2",
+        "REQ-011.AC4",
+        "REQ-011.AC5"
+      ],
+      "technique": [
+        "Pairwise",
+        "Permission matrix",
+        "State transition"
+      ],
+      "why_layer": "The guard, the read-only check and the cascade meet only in the wired app.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-011-TC-033.model.json",
+        "strength": 3,
+        "rows": "artifacts/pairwise/REQ-011-TC-033.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "the row's persona signed in (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer); a fresh database per row",
+          "subtree row: empty_leaf = 'S' with no children or cases; empty_with_subsections = 'S' > 'S1' > 'S2', no cases; cases_direct = 'S' with 2 cases; cases_only_in_descendants = 'S' > 'S1' with 2 cases in 'S1' (seed builder); in every row also a top-level sibling 'Keep' with 1 case",
+          "project row: open, or completed (completed with update_project after the seed)"
+        ],
+        "when": "POST delete_section/{S}",
+        "then": [
+          "expect_forbidden_403: 403 { \"error\": \"You are not allowed to perform this action.\" }; S, its subsections and cases unchanged; 'Keep' unchanged",
+          "expect_readonly_400: 400 { \"error\": \"This project is completed and is read-only.\" }; S, its subsections and cases unchanged; 'Keep' unchanged",
+          "expect_deleted_200: 200 {}; get_section for S and each subsection returns 400 \"Field :section_id is not a valid ID.\"; case_count drops by the subtree's cases only (0 or 2); 'Keep' and its case remain"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-034",
+      "title": "Section writes follow the order role, IDs, completed project (role × route × project × target ID)",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC4",
+        "REQ-011.AC5"
+      ],
+      "technique": [
+        "Pairwise",
+        "Permission matrix"
+      ],
+      "why_layer": "The order of checks across the guard, ID lookup and state check exists only in the wired app.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-011-TC-034.model.json",
+        "strength": 3,
+        "rows": "artifacts/pairwise/REQ-011-TC-034.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "the row's persona signed in (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer); a fresh database per row",
+          "project row: an open or completed project 'Demo' with top-level sections 'A' and 'B'",
+          "route and target_id row, valid body: add_section/{Demo | 999999} { name: 'N' } · update_section/{A | 999999} { name: 'N' } · move_section/{A | 999999} { parent_id: B, after_id: null } · delete_section/{A | 999999} (existing delete by Admin, Lead, Tester is in TC-033)"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "expect_forbidden_403: 403 { \"error\": \"You are not allowed to perform this action.\" }, also for 999999; nothing changed",
+          "expect_invalid_id_400: 400 \"Field :project_id is not a valid ID.\" for add_section, \"Field :section_id is not a valid ID.\" for the others",
+          "expect_readonly_400: 400 { \"error\": \"This project is completed and is read-only.\" }; get_sections unchanged",
+          "expect_ok_200: 200 with the section as AC6"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-035",
+      "title": "In a completed project a body error is returned before the read-only error",
+      "section": "Repository/Sections",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC5"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The order of body validation and the state check exists only in the wired app.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in; completed project 'Demo' with top-level 'A' > 'A1' and 'B'"
+        ],
+        "when": "for each row: add_section/{Demo} { name: '' } · move_section/{A} { parent_id: A1 } · update_section/{B} { name: 'B', parent_id: A }",
+        "then": [
+          "400 { \"error\": \"Name is required.\" }",
+          "400 { \"error\": \"A section can not be moved into itself or its subsections.\" }",
+          "400 { \"error\": \"Only name is accepted.\" }",
+          "none returns the read-only error, and nothing changes"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-036",
+      "title": "update_section renames, refuses extra fields first, and treats only a sibling as a clash",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC6",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The extra-field rule, the own-name rule and the sibling clash need the route and the stored siblings.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project 'Demo' with top-level 'Login' (display_order 1, child 'L1') and 'Admin' (2); a fresh database per row"
+        ],
+        "when": "for each row, update_section/{Login} with: { name: 'login' } · { name: 'Sign in' } · { name: 'admin' } · { name: '', parent_id: 1 } · { name: 'X', display_order: 5 } · {}",
+        "then": [
+          "'login' and 'Sign in': 200 with the new name and the same id, parent_id null, depth 0, display_order 1; 'L1' is still its child",
+          "'admin': 400 { \"error\": \"A section with this name already exists here.\" }",
+          "{ name: '', parent_id: 1 } and { name: 'X', display_order: 5 }: 400 { \"error\": \"Only name is accepted.\" }",
+          "{}: 400 { \"error\": \"Name is required.\" }",
+          "after each 400 get_section shows the section unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-037",
+      "title": "move_section moves a section with its subtree, updates depths and renumbers both sibling lists",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC3",
+        "REQ-011.AC6"
+      ],
+      "technique": [
+        "Equivalence",
+        "State transition"
+      ],
+      "why_layer": "Moving a subtree touches several rows across the service and storage; get_sections shows the result.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project 'Demo' with top-level 'A', 'B', 'C' (display_order 1, 2, 3); 'A' > 'A1' > 'A1x'; 'B' > 'B1', 'B2', 'B3'; a fresh database per row"
+        ],
+        "when": "for each row: move_section/{A} { parent_id: B, after_id: B1 } · {A} { parent_id: B, after_id: null } · {A} { after_id: B } (parent_id absent) · {C} { after_id: A } (parent_id absent) · {A} { after_id: C } (parent_id absent) · {A} { parent_id: null } (after_id absent) · {B3} { after_id: B1 } (parent_id absent)",
+        "then": [
+          "{A} under B after B1: 200 with parent_id B, depth 1, display_order 2; B1 1, A 2, B2 3, B3 4; A1 depth 2, A1x depth 3; top level B 1, C 2",
+          "{A} first under B: A 1, B1 2, B2 3, B3 4",
+          "{A} after B (same parent, downward to the middle): B 1, A 2, C 3",
+          "{C} after A (same parent, upward to the middle): A 1, C 2, B 3",
+          "{A} after C: B 1, C 2, A 3",
+          "{A} parent null, after_id absent: A 1, B 2, C 3",
+          "{B3} after B1 with parent_id absent: 200 with parent_id B (the current parent, not null), depth 1; B1 1, B3 2, B2 3",
+          "get_sections returns the AC6 tree order after each row"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-038",
+      "title": "move_section rejects each invalid target with its AC3 message and changes nothing; moving within the same parent never clashes",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC3"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The ID, project and sibling-name checks need the stored tree; the pure rules are in TC-003.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open projects 'Demo' (top-level 'A', 'B', 'Login'; 'A' > 'A1'; 'B' > 'login'; a deleted section 'Gone') and 'Other' (section 'X')"
+        ],
+        "when": "for each row, move_section: {A} { parent_id: A1 } · {A} { parent_id: B, after_id: A1 } · {A} { after_id: A } · {A} { after_id: 999999 } · {A} { after_id: Gone } · {A} { parent_id: 999999 } · {A} { parent_id: Gone } · {A} { parent_id: X } · {Login} { parent_id: B } · {Login} { parent_id: null, after_id: B }",
+        "then": [
+          "parent A1: 400 \"A section can not be moved into itself or its subsections.\"",
+          "after_id A1 under B, after_id A (itself), after_id 999999 and after_id Gone: 400 \"Field :after_id is not a valid ID.\"",
+          "999999, Gone and X: 400 \"Field :parent_id is not a valid ID.\"",
+          "Login under B (which has 'login'): 400 \"A section with this name already exists here.\"",
+          "Login after B at top level: 200 (its own name is not a clash)",
+          "after each 400 get_sections is unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-039",
+      "title": "get_sections returns the paginated envelope in tree order for every role",
+      "section": "Repository/Sections",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The envelope and order come from the query and the route; the shape is the contract clients rely on.",
+      "scenario": {
+        "given": [
+          "each of PER-001 to PER-004 signed in in turn; open project 'Demo' with 'A' (display_order 1, child 'A1') and 'B' (2)"
+        ],
+        "when": "GET get_sections/{Demo}",
+        "then": [
+          "200 { offset: 0, limit, size: 3, _links, sections } (REQ-030.AC3)",
+          "sections in the order 'A', 'A1', 'B' with depth 0, 1, 0 and display_order 1, 1, 2",
+          "each entry has exactly id, project_id, parent_id, name, depth, display_order"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-040",
+      "title": "get_section and get_sections with an ID that was never assigned return the not-a-valid-ID error",
+      "section": "Repository/Sections",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The ID lookup is in the route; only the wired app answers it.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in"
+        ],
+        "when": "for each row: GET get_section/999999 · GET get_sections/999999",
+        "then": [
+          "get_section: 400 { \"error\": \"Field :section_id is not a valid ID.\" }",
+          "get_sections: 400 { \"error\": \"Field :project_id is not a valid ID.\" }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-041",
+      "title": "A tree 50 deep with 5,000 cases loads, moves and deletes with no depth limit, get_sections within 1 s",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Query cost at volume (NFR-1) and recursion limits only show with the real database and routes.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project 'Demo' with a chain of 50 sections and 5,000 cases spread across them (seed builder); a fresh database per row"
+        ],
+        "when": "for each row: get_sections/{Demo} (all pages) · move_section of the depth-49 section to top level · delete_section of the top section",
+        "then": [
+          "each get_sections page answers in under 1 s, and together they list depths 0 to 49",
+          "the move returns 200 with depth 0",
+          "the delete returns 200 {} and case_count becomes 0"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-042",
+      "title": "Role is checked before the body, and IDs (including parent_id and after_id) before the body and the project state",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC4",
+        "REQ-011.AC5"
+      ],
+      "technique": [
+        "Decision table",
+        "Permission matrix"
+      ],
+      "why_layer": "The order of guard, ID lookup and body validation exists only in the wired app; TC-034 sends valid bodies and TC-035 covers body before state.",
+      "scenario": {
+        "given": [
+          "open project 'Demo' with top-level 'A'; completed project 'Done' with top-level 'D'; the row's persona signed in"
+        ],
+        "when": "for each row: PER-004 add_section/{Demo} { name: '' } · PER-003 update_section/999999 { name: '' } · PER-003 move_section/999999 { parent_id: 999999 } · PER-003 move_section/{A} { parent_id: A, after_id: 999999 } · PER-001 add_section/{Done} { name: 'N', parent_id: 999999 }",
+        "then": [
+          "PER-004: 403 { \"error\": \"You are not allowed to perform this action.\" } (not \"Name is required.\")",
+          "update_section/999999: 400 { \"error\": \"Field :section_id is not a valid ID.\" }",
+          "move_section/999999: 400 { \"error\": \"Field :section_id is not a valid ID.\" }",
+          "after_id 999999 with a cyclic parent_id: 400 { \"error\": \"Field :after_id is not a valid ID.\" } (not the cycle message)",
+          "completed project with parent_id 999999: 400 { \"error\": \"Field :parent_id is not a valid ID.\" } (not the read-only error)",
+          "nothing is changed in any row"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-011-TC-043",
+      "title": "A deleted section ID is never reused, and every write on it returns the not-a-valid-ID error",
+      "section": "Repository/Sections",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-011",
+        "REQ-011.AC2",
+        "REQ-011.AC1",
+        "REQ-011.AC6"
+      ],
+      "technique": [
+        "Error guessing",
+        "State transition"
+      ],
+      "why_layer": "ID reuse is a property of the SQLite key (INTEGER PRIMARY KEY without AUTOINCREMENT reuses the highest rowid) seen through the routes; only the wired app shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project 'Demo' with top-level 'A' and 'Lockout', 'Lockout' the most recently created section (highest id)",
+          "delete_section/{Lockout} returned 200 {}"
+        ],
+        "when": "for each row: add_section/{Demo} { name: 'New' } · get_section/{Lockout} · update_section/{Lockout} { name: 'X' } · move_section/{Lockout} { parent_id: null } · delete_section/{Lockout} · add_section/{Demo} { name: 'C', parent_id: Lockout }",
+        "then": [
+          "add 'New': 200 with an id greater than Lockout's id",
+          "get, update, move and delete on Lockout: 400 { \"error\": \"Field :section_id is not a valid ID.\" }",
+          "add with parent_id Lockout: 400 { \"error\": \"Field :parent_id is not a valid ID.\" }",
+          "get_sections lists only 'A' and 'New'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-029",
+      "title": "case_count counts cases in all sections of the project, deleted cases excluded",
+      "section": "Repository/Projects",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC2",
+        "REQ-010.AC7",
+        "REQ-011",
+        "REQ-011.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The count is a query across sections and cases; the wired app shows the value get_projects returns. Uses the add_section/add_case/delete_case API, so it is automated when REQ-011 and REQ-012 ship. Until REQ-011/REQ-012 ship, a hard-coded case_count 0 would pass every REQ-010 case; this case is what catches it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in",
+          "project 'Demo' with section S1 and child section S1a; 2 cases in S1 and 2 in S1a; one of the S1a cases deleted",
+          "project 'Other' with 1 case"
+        ],
+        "when": "GET /api/v2/get_projects",
+        "then": [
+          "'Demo' has case_count 3 and 'Other' has case_count 1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

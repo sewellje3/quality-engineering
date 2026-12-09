@@ -774,6 +774,10 @@ Rules shared by REQ-010 to REQ-015; the stories cite them by name (owner decisio
 - *Cascade and history*: deleting a section deletes its child sections and all their cases. A deleted
   case and its history are removed. Tests already in runs keep their snapshot (REQ-021.AC5) and runs are
   unchanged.
+- *Repository page*: a project's repository page is `/projects/:project_id` and needs `view` (every
+  role). Its name in the project's `project-row` on `/projects` is a link to it (data-testid="project-link").
+  An unknown or deleted project ID shows "Not found" per *Identity and not found*. The page shows the
+  section tree (REQ-011) and the cases (REQ-012, REQ-013).
 
 ### REQ-010 Projects
 The projects page is `/projects` (data-testid="projects-dashboard", REQ-001 intro); REQ-002.AC3 and EPIC-B intro *Identity and
@@ -839,19 +843,83 @@ IDs are in EPIC-B intro *Routes*. Fields: name (EPIC-B intro *Names*) and announ
 - Out of scope: reopening, renaming and deleting a project (REQ-002 "Not in v1"; owner decisions Q3 and Q7); filtering `get_projects` by `is_completed`.
 
 ### REQ-011 Sections
-- AC1 Sections nest to any depth; names are unique among siblings per EPIC-B intro *Names*.
-- AC2 Deleting a section that contains cases requires confirmation, then deletes it with its
-  subsections and cases per EPIC-B intro *Cascade and history*.
-- AC3 Sections can be reordered by drag-and-drop or "Move up/down" (`move_section`).
-- AC4 Permissions: the controls to add, edit, reorder and delete sections are not rendered for Viewer,
-  and `add_section`, `update_section`, `move_section` and `delete_section` return 403 for Viewer, per
-  REQ-002 `edit_cases_sections`. Tester, Lead and Admin can delete a section that contains cases,
-  after the AC2 confirmation (owner decision Q9, 2026-12-08).
+Sections organise a project's cases in a tree. Tester, Lead and Admin add, rename, move and delete
+sections; every role sees the tree on the repository page (EPIC-B intro *Repository page*). Fields:
+name (EPIC-B intro *Names*) and the parent section (none = top level). Routes and
+action IDs are in EPIC-B intro *Routes*. Section writes do not change the project's last activity
+(REQ-010.AC6).
+- AC1 Add: `add_section/{project_id}` (body `name`, optional `parent_id`: a section ID of the same
+  project, or null or absent for top level) through the Add section form (data-testid="section-add"
+  opens it for a top-level section; "section-add-child" on each `section-row` opens it for a child of
+  that row; the name field is "section-name-input", Save "section-save", Cancel "section-cancel";
+  Cancel closes the form and stores nothing). A new section goes last among its siblings. Sections
+  nest to any depth: the depth is not limited, and a tree 50 deep loads within NFR-1 (< 1 s with 5,000
+  cases); the tree, move and delete are computed without a fixed depth limit. Name errors (rules per
+  *Names*) are **400** `{ "error": "<message>" }` and the same text inline (data-testid="section-name-error");
+  the form stays open with its values and nothing is stored: blank, missing or a non-string name →
+  "Name is required."; over 250 characters → "Name must be at most 250 characters."; a sibling with
+  the same name (top-level sections are siblings of each other) → "A section with this name already
+  exists here."; the same name under another parent is valid. A `parent_id` that is unknown, deleted or
+  in another project → **400** "Field :parent_id is not a valid ID."; an unknown `project_id` → "Field
+  :project_id is not a valid ID." (*Identity and not found*). Save is disabled while the request is
+  pending, and the database enforces sibling uniqueness, so of two concurrent adds of the same name
+  under the same parent one succeeds and the other gets the clash message.
+- AC2 Delete: the Delete control (data-testid="section-delete") opens a confirmation "Delete section
+  <name>? This deletes <n> subsections and <m> cases." with Confirm and Cancel
+  (data-testid="section-delete-confirm" and "section-delete-cancel"), for every section, also an empty
+  one (owner decision, review-1 Q1 A); <n> and <m> count the whole subtree (all depths), the words are
+  always "subsections" and "cases", and Cancel sends no request. `delete_section/{section_id}` deletes
+  at once (the API has no confirmation step) and returns **200** `{}`; in one transaction the section,
+  its subsections and all their cases are deleted, or nothing is, per EPIC-B intro *Cascade and
+  history*. Afterwards their IDs return the *Identity and not found* **400**, a second delete of the
+  same ID included, and the project's `case_count` (REQ-010.AC2) drops by <m>.
+- AC3 Move: `move_section/{section_id}` (body `parent_id`: a section ID of the same project, or null for
+  top level, absent = the current parent; `after_id`: a child of the target parent, or null or absent
+  for first place) puts the section and its subtree there and returns **200** with the section (AC6);
+  a section can be moved under another parent (owner decision, review-1 Q2 A). Errors, all **400** `{
+  "error": "<message>" }` and nothing is changed: `parent_id` is the section or one of its descendants
+  → "A section can not be moved into itself or its subsections."; `after_id` is not a child of the
+  target parent → "Field :after_id is not a valid ID." (also when `after_id` is the section itself); `parent_id` unknown, deleted or in another
+  project → "Field :parent_id is not a valid ID."; a sibling at the target with the same name → the
+  AC1 clash message "A section with this name already exists here." (the section is not its own
+  sibling, so moving within the same parent never clashes). The Move up and Move down controls
+  (data-testid="section-move-up" and "section-move-down") swap the section with its previous or next
+  sibling (the same `move_section` call) and stay within the siblings; Move up is not rendered on the
+  first sibling and Move down not on the last. Drag-and-drop calls `move_section` with the same body:
+  dropping a row on the top edge of another row places it before that row under that row's parent;
+  dropping it on the bottom edge places it after that row; dropping it on the body of another row makes
+  it the last child of that row; the UI does not offer a drop onto the section itself or its
+  descendants. Drag-and-drop is keyboard operable: with a `section-row` focused, Space picks it up,
+  arrow keys move through the same drop positions, Space drops (the same `move_section` call) and
+  Escape cancels with no request.
+- AC4 Permissions: Add section, Add child, Edit, Delete, Move up, Move down and drag-and-drop are not
+  rendered for Viewer, and `add_section`, `update_section`, `move_section` and `delete_section` return
+  403 for Viewer, per REQ-002 `edit_cases_sections`. Tester, Lead and Admin can delete a section that
+  contains cases, after the AC2 confirmation (owner decision Q9, 2026-12-08).
 - AC5 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
-  a completed project, adding, editing, reordering or deleting a section by a Tester, Lead or Admin
-  gets the EPIC-B intro *Read-only* error, not 403 and not a success; the same request by a Viewer
-  gets the REQ-002.AC2 **403** (role before state).
-- Depends on: REQ-010 (completed project, for AC5).
+  a completed project, `add_section`, `update_section`, `move_section` and `delete_section` by a
+  Tester, Lead or Admin get the EPIC-B intro *Read-only* error, not 403 and not a success, and change
+  nothing; the same request by a Viewer gets the REQ-002.AC2 **403** (role before state). Checks run
+  in this order: role (403, also for an ID that does not exist), IDs (*Identity and not found*), body
+  (the AC1, AC3 and AC6 errors; for `update_section` the AC6 extra-field check comes first), completed project. In a completed project the tree shows no section
+  controls for any role (*Read-only*).
+- AC6 `add_section`, `update_section` and `move_section` return **200** with the section `{ id,
+  project_id, parent_id (section ID or null), name, depth (0 = top level), display_order }`, where
+  `display_order` is the position among its siblings, counted from 1 without gaps (the siblings are
+  renumbered after a move or delete). `update_section/{section_id}` takes the body `name` only
+  (rules and messages of AC1, the section's own name is not a clash; a body with any field other
+  than `name` → **400** `{ "error": "Only name is accepted." }` and nothing is changed; this check runs before the name checks, so `{ "name": "", "parent_id": 1 }` returns "Only name is accepted."); it neither moves the section nor changes its cases. `get_section/{section_id}` returns the
+  section; `get_sections/{project_id}` returns `{ offset, limit, size, _links, sections }`
+  (REQ-030.AC3) in tree order: depth first, siblings by `display_order`. An unknown ID returns the
+  *Identity and not found* **400**.
+- AC7 The repository page `/projects/:project_id` (EPIC-B intro *Repository page*) shows the tree: one
+  `section-row` (data-testid) per section with its name (data-testid="section-name") and
+  `data-depth="<depth>"`, indented by depth, in the AC6 order. With no sections it shows "No sections
+  yet." (data-testid="sections-empty"), also to Viewer, who sees no Add section control. Edit
+  (data-testid="section-edit") opens the AC1 form with the name filled in; Save sends `update_section`.
+  Controls other than `section-add` are rendered once per `section-row`, so tests scope them to the row.
+- Depends on: REQ-010 (completed project, for AC5; the project row link, for AC7) · Out of scope: a
+  section description and section history; the cases shown in a section (REQ-012, REQ-013).
 
 ### REQ-012 Test cases
 Fields: title (per EPIC-B intro *Names*, required), section, template (**Text** | **Steps**), priority

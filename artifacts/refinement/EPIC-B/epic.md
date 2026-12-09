@@ -60,6 +60,7 @@ REQ-010, REQ-011, REQ-012, REQ-014, REQ-015, REQ-013 (review order; REQ-010 no l
 | 2 | Per-story notes: REQ-014 out-of-scope wording | fixed: "Out of scope: switching from Text to Steps." |
 | 2 | Per-story notes: REQ-010.AC6 delete as activity; REQ-015.AC1 history entry on copy | deferred to story round. |
 | 2 | self-check: 2 fixes (REQ-022.AC7 and REQ-031.AC4 prose re-flowed after narrowing; REQ-020 AC3 pointer bullet reworded to name AC5) | |
+| story REQ-011 round 1 | Owner decision 2026-12-09, repository page route A | fixed: new intro rule *Repository page* (`/projects/:project_id`, needs `view`; the project name in `project-row` links to it, data-testid="project-link"; unknown ID shows "Not found" per *Identity and not found*). Intro changed after epic status `ready`; no other rule changed. Stories it touches: REQ-011 (AC7 cites it; Depends on REQ-010 for the link), REQ-012 and REQ-013 (their pages are on this route; to cite it in their rounds), REQ-010 (not edited; the link is proven in REQ-011's cases). |
 
 ### Touches outside Epic B (rounds 1 and 2)
 - REQ-002 (signed off): round 1 edits, corrected in round 2 (see round-2 log; the round-1 line "No rule changed" was wrong for the feature list and the catalogue row, and "Not in v1" went beyond Q3 until Q7 A).

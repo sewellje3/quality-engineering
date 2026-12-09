@@ -1,0 +1,23 @@
+{
+  "feature": "REQ-011 section writes: role x route x project state x target ID; order of checks role, IDs, completed project (AC4, AC5)",
+  "refs": ["REQ-011", "REQ-011.AC4", "REQ-011.AC5"],
+  "strength": 3,
+  "parameters": {
+    "role": ["Admin", "Lead", "Tester", "Viewer"],
+    "route": ["add_section", "update_section", "move_section", "delete_section"],
+    "project": ["open", "completed"],
+    "target_id": ["existing", "unknown"]
+  },
+  "constraints": [
+    { "if": { "route": "delete_section", "target_id": "existing", "role": ["Admin", "Lead", "Tester"] }, "then": "exclude",
+      "why": "Covered by REQ-011-TC-033 (delete by role x subtree x project, 3-way); kept out here so the two cases do not duplicate (TP §2.6)." },
+    { "if": { "role": "Viewer" }, "then": "expect_forbidden_403",
+      "why": "Role before ID and state (AC5): a Viewer gets 403 also for an ID that does not exist." },
+    { "if": { "role": ["Admin", "Lead", "Tester"], "target_id": "unknown" }, "then": "expect_invalid_id_400",
+      "why": "AC5 order: IDs before state. Unknown project_id (add_section) or section_id (others) gets 'Field :<name> is not a valid ID.'" },
+    { "if": { "role": ["Admin", "Lead", "Tester"], "target_id": "existing", "project": "completed" }, "then": "expect_readonly_400",
+      "why": "AC5 and EPIC-B *Read-only*: 400 'This project is completed and is read-only.', nothing changed." },
+    { "if": { "role": ["Admin", "Lead", "Tester"], "target_id": "existing", "project": "open" }, "then": "expect_ok_200",
+      "why": "AC1, AC3, AC6: 200 with the section (add, update, move)." }
+  ]
+}
