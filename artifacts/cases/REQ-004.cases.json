@@ -29,8 +29,8 @@
           "no row returns a locked state"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/lockout.test.ts::REQ-004-TC-001 a failure from unlocked(%i) at t0 + %i ms adds 1 to the count",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -58,8 +58,8 @@
           "it returns locked(until 2026-12-08T09:15:00.000Z), that is t5 + 900,000 ms"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/lockout.test.ts::REQ-004-TC-002 the 5th failure locks the email until t5 + 900,000 ms",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -88,8 +88,8 @@
           "t5 + 900,000 ms and t5 + 900,001 ms return unlocked(0)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/lockout.test.ts::REQ-004-TC-003 a lock read at t5 + %i ms is %o",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -118,8 +118,8 @@
           "every row returns unlocked(0)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/lockout.test.ts::REQ-004-TC-004 a success resets unlocked(%i) to unlocked(0)",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -147,8 +147,8 @@
           "every row returns locked(until t5 + 900,000 ms), unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/lockout.test.ts::REQ-004-TC-005 a %s at t5 + %i ms during a lock leaves the lock unchanged",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -178,8 +178,8 @@
           "it returns unlocked(1)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/lockout.test.ts::REQ-004-TC-006 the first failure after a lock ends makes the count 1",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -210,8 +210,8 @@
           "the \"Sign in\" button (signin-submit) is enabled"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/signin/SignInPage.test.tsx::REQ-004-TC-007 after a 429 the fixed locked alert shows, the email is kept and the password cleared",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -254,8 +254,8 @@
           "expect_401_count_1: 401, body exactly { \"error\": \"Invalid email or password\" }; then 4 more wrong-password attempts each get 401 and the attempt after them gets 429 (count was exactly 1)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-009 one attempt is decided by lock state, not account, password or email form",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -284,8 +284,8 @@
           "row 6: both apps answer 429 with identical bodies and identical header sets apart from Date, and neither has Retry-After"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-010 an unknown email gets the same status, body and headers (apart from Date) as an existing one",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -314,8 +314,8 @@
           "a correct-password attempt at t0 + 86,400,001 ms returns 429"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-011 four failures one day and one the next lock the email (no time window)",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -345,8 +345,8 @@
           "a 6th client's correct-password attempt with the stored email returns 429"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-012 failures from different clients add up on one email",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -374,8 +374,8 @@
           "status 200 with Set-Cookie tcm_session"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-013 four failures, a success, then four more failures leave the email unlocked",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -406,8 +406,8 @@
           "a correct-password attempt right after returns 429 (had they reset the count, it would be 200)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-014 a %s request between failures neither adds to the count nor resets it",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -437,8 +437,8 @@
           "status 200 with Set-Cookie tcm_session"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-015 attempts during a lock get the same 429 and do not extend it",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -469,8 +469,8 @@
           "max_length: status 429 with body exactly { \"error\": \"Too many failed attempts. Try again in 15 minutes.\" }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-016 a locked email with a %s password gets the REQ-001 400 or the 429",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -499,8 +499,8 @@
           "status 200 with the user list"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-017 a locked Admin's existing session keeps working",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -530,8 +530,8 @@
           "a correct-password attempt afterwards returns 429"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-018 of %i parallel wrong-password attempts exactly 5 get 401 and the rest 429",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -560,8 +560,8 @@
           "in both cases a further correct-password attempt returns 429"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-019 a correct password racing the 5th failure gets an outcome a serial order allows",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -591,8 +591,8 @@
           "'b-req004@example.com' reads unlocked(4)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout-store.int.test.ts::REQ-004-TC-020 the stored lock and count survive closing and reopening the database file",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -622,8 +622,8 @@
           "after the trigger is dropped, a correct-password attempt returns 200 (the email was not locked)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-021 if a failure's count update cannot be stored, the response is 500 and the state is unchanged",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -654,8 +654,8 @@
           "after the trigger is dropped, one wrong-password attempt returns 401 and a correct-password attempt after it returns 429 (the count was still 4)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-022 if a success's count reset cannot be stored, the response is 500 with no session",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -684,8 +684,8 @@
           "status 200 with Set-Cookie tcm_session"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-023 locking one email does not affect another",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -716,8 +716,8 @@
           "after the trigger is dropped, one wrong-password attempt returns 401 and a correct-password attempt after it returns 429 (the count was still 4)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/auth/lockout.int.test.ts::REQ-004-TC-024 if the session cannot be created, a success's count reset is rolled back",
+      "status": "automated",
       "tcm_id": null
     }
   ]
