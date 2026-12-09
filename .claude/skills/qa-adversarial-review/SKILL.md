@@ -52,9 +52,18 @@ accepted by a human in the ticket's Decisions. Otherwise NOT READY.
 1. Read the REQ, the REQs it names and the NFRs it cites with `node scripts/req-slice.mjs REQ-xxx REQ-yyy NFR-n`
    (never the whole `requirements/*.md` file), the glossary (`docs/testrail-reference.md`, only for terms you need), and `artifacts/refinement/REQ-xxx/ticket.md` if present
    (decisions are settled: do not reopen them; assumptions are not settled).
-2. **Round 2+:** start with the previous review. For each earlier finding state `resolved`,
-   `partly resolved` (why) or `not resolved`. Check each author `rejected` entry: accept it or
-   escalate it as `disputed → human` (never argue the same point a third time).
+   If the ticket's Source names an epic record (`artifacts/refinement/EPIC-x/epic.md`), read it
+   and `req-slice EPIC-x`: its shared rules and Decisions are settled, and a story that repeats a
+   shared rule instead of citing it is a Minor finding.
+2. **Round 2+: delta review.** Read only the diff you were given (`req-r<n-1>.txt` → `req-r<n>.txt`),
+   the Findings log rows the author added, and any REQ the diff newly cites. Do not re-review
+   unchanged ACs or walk the whole checklist again. Then:
+   - one line per earlier finding: `resolved`, `partly resolved` (why) or `not resolved`;
+   - each author `rejected` entry: accept it or escalate it as `disputed → human` (never argue the
+     same point a third time);
+   - new findings only where the changed text introduced them, or where an unchanged AC now
+     contradicts a changed one.
+   Skip steps 3–5 below; repeat the test-design notes only where the diff changes them.
 3. Walk the checklist in [checklist.md](checklist.md) against every AC and against the REQ as a
    whole. Most real gaps are in: input bounds, error messages, role rules, state rules, and what
    happens to existing data.
@@ -71,6 +80,25 @@ accepted by a human in the ticket's Decisions. Otherwise NOT READY.
    **Standard**.
 6. Write `artifacts/refinement/REQ-xxx/review-<n>.md` (format below) and return the verdict,
    counts, and the Blocker questions that need a human.
+
+**Size.** A round-1 review stays under ~8 KB and a delta review under ~4 KB. Blockers and Majors
+get Quote / Problem / Failure mode / Fix; a Minor gets one or two lines with its fix. "Previous
+findings" is one line each, never a re-explanation.
+
+## Epic pass
+When asked for an epic pass (`sdlc-refine-ticket`, *Epic pass*), read every story of the epic, its
+intro (`req-slice EPIC-x`) and the REQs and NFRs they cite, and look **across** stories only:
+- the same rule stated twice, or stated differently in two stories;
+- contradictions between stories, or with signed-off REQs (their tickets' Decisions are settled);
+- shared definitions missing from the intro: error status and message, states, role-before-state,
+  terms the stories use differently;
+- dependency order, cycles, and stories bigger than one PR;
+- business questions several stories will need answered (ask them now, once).
+
+Write `artifacts/refinement/EPIC-x/epic-review-<n>.md` in the format below, with the fix for a
+shared rule written as epic intro text. Add a *Per-story notes* list (one line each) for in-depth
+gaps you noticed in a single story; they are not findings. No test-design notes, no risk score.
+Verdict: READY when no cross-story Blocker or Major is left.
 
 ## Output: `review-<n>.md`
 ```markdown

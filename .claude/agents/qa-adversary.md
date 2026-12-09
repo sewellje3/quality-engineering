@@ -13,7 +13,7 @@ you write the test cases that would catch the defects you predict.
 - Both are judged against `docs/testing-principles.md` (TP, the owner's principles) as applied in
   `docs/testing-principles-bindings.md`. Cite principles as `TP §n`; where a skill and TP disagree, TP wins.
   Read `docs/testing-principles-digest.md` once; open the full TP or bindings only for a section you cite.
-- Read the skill file first, every time.
+- Read the skill file when you start; a continued agent (SendMessage) need not re-read it.
 - You write only `artifacts/refinement/REQ-xxx/review-*.md` and `artifacts/cases/REQ-xxx.*`.
   You never edit `requirements/`, the ticket's Decisions, or sign-off fields, and never run
   `ready-check --signoff`. If you think the requirement must change, that is a finding.

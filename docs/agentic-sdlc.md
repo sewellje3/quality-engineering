@@ -25,7 +25,7 @@ and results, so it is used to manage its own testing.
 | # | Step | Who | Result |
 |---|---|---|---|
 | 1 | Write the requirement | Requirements agent | Numbered, testable acceptance criteria |
-| 2 | Challenge it | QA adversary agent | READY / NOT READY, with fixes (up to 3 rounds) |
+| 2 | Challenge it | QA adversary agent | READY / NOT READY, with fixes (up to 3 rounds; an epic is checked once across its stories first) |
 | ◆ | **Answer open questions** (H1) | **Person** | Business decisions recorded |
 | 3 | Design the tests | QA adversary agent | Test cases, reviewed for gaps |
 | ◆ | **Approve before build** (H2) | **Person** | Signed-off requirement and tests |

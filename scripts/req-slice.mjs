@@ -3,6 +3,7 @@
 //
 //   node scripts/req-slice.mjs REQ-005                one requirement (its ### section, all ACs)
 //   node scripts/req-slice.mjs REQ-005 REQ-006 NFR-5  several; NFR-n prints that list item
+//   node scripts/req-slice.mjs EPIC-B                 an epic's intro (its shared rules), not its stories
 //   node scripts/req-slice.mjs --list                 every REQ/NFR id with its title and file
 //   --root <dir>   repo root (default: parent of this script's folder)
 // Exit codes: 0 all found · 1 some id not found · 2 usage error.
@@ -41,6 +42,15 @@ for (const file of files) {
       }
       while (end > i + 1 && (lines[end - 1].trim() === '' || lines[end - 1].trim() === '---')) end--;
       index.set(req[2], { file, title: req[3], text: lines.slice(i, end).join('\n') });
+      continue;
+    }
+    // "## Epic B — Title": EPIC-B is the epic's intro (shared rules), up to its first sub-heading.
+    const epic = lines[i].match(/^##\s+Epic\s+([A-Z])\b\s*[—–-]?\s*(.*)$/);
+    if (epic) {
+      let end = i + 1;
+      while (end < lines.length && !/^#{1,6}\s/.test(lines[end])) end++;
+      while (end > i + 1 && lines[end - 1].trim() === '') end--;
+      index.set(`EPIC-${epic[1]}`, { file, title: epic[2], text: lines.slice(i, end).join('\n') });
       continue;
     }
     const nfr = lines[i].match(/^- (NFR-\d+)\b\s*(.*)$/);
