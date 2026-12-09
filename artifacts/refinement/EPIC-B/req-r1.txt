@@ -1,0 +1,60 @@
+<!-- EPIC-B from requirements/tcm-requirements.md -->
+## Epic B — Projects & repository
+
+<!-- REQ-010 from requirements/tcm-requirements.md -->
+### REQ-010 Projects
+- AC1 Admin creates a project with name (1–80 chars, unique, trimmed) and optional announcement.
+- AC2 Projects list shows case count, active run count and last activity.
+- AC3 Projects can be marked completed (read-only for cases and runs).
+- AC4 Permissions: Add project and Complete project are not rendered for Lead, Tester and Viewer, and
+  `add_project` and marking a project completed return 403 for them, per REQ-002
+  `manage_projects_users`.
+- The AC3 read-only error's status and message are set when this REQ is refined. The cases proving
+  that it binds every role are in the REQs that ship the writes: REQ-011.AC5, REQ-012.AC9 and
+  REQ-021.AC7 (REQ-002 intro "Read-only states", owner decision Q12 A, 2026-12-08).
+
+<!-- REQ-011 from requirements/tcm-requirements.md -->
+### REQ-011 Sections
+- AC1 Sections nest to any depth; sibling names are unique.
+- AC2 Deleting a section that contains cases requires confirmation and deletes child cases.
+- AC3 Sections can be reordered by drag-and-drop or "Move up/down".
+- AC4 Permissions: the controls to add, edit, reorder and delete sections are not rendered for Viewer,
+  and those requests return 403 for Viewer, per REQ-002 `edit_cases_sections`. Tester, Lead and Admin
+  can delete a section that contains cases, after the AC2 confirmation (owner decision Q9,
+  2026-12-08).
+- AC5 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
+  a completed project (REQ-010.AC3), adding, editing, reordering or deleting a section by a Tester,
+  Lead or Admin gets the REQ-010.AC3 read-only error, not 403 and not a success, and changes nothing;
+  the same request by a Viewer gets the REQ-002.AC2 **403** (role before state).
+- Depends on: REQ-010 (completed project, for AC5).
+
+<!-- REQ-012 from requirements/tcm-requirements.md -->
+### REQ-012 Test cases
+Fields: title (1–250 chars, required), section, template (**Text** | **Steps**), priority
+(Low, Medium, High, Critical; default Medium), type (Functional, Regression, Smoke, Security,
+Performance, Usability, Other; default Functional), refs (comma list), estimate (e.g. `30s`, `5m`,
+`1h 30m`), preconditions, automation status (None, Planned, Automated).
+- AC1 Text template: free-text Steps and Expected Result fields.
+- AC2 Steps template: ordered list of steps, each with content (required) and expected result
+  (optional); steps can be added, removed and reordered; max 100 steps.
+- AC3 Switching template Steps→Text concatenates steps into the text fields (with confirmation).
+- AC4 Case IDs are displayed as `C<id>` and are stable.
+- AC5 Invalid estimate shows "Estimate must look like 30s, 5m or 1h 30m".
+- AC6 Copy and move cases between sections.
+- AC7 Every save creates a history entry (who, when, changed fields).
+- AC8 Permissions: Add case, Edit, Delete, Copy and Move are not rendered for Viewer, the Case editor
+  shows the REQ-002.AC3 forbidden page to Viewer, and `add_case`, `update_case`, `delete_case`, copy
+  and move return 403 for Viewer, per REQ-002 `edit_cases_sections`.
+- AC9 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
+  a completed project (REQ-010.AC3), `add_case`, `update_case`, `delete_case`, copying or moving a case
+  by a Tester, Lead or Admin gets the REQ-010.AC3 read-only error, not 403 and not a success, and
+  changes nothing; the same request by a Viewer gets the REQ-002.AC2 **403** (role before state), also
+  for a section ID that does not exist.
+- Depends on: REQ-010 (completed project, for AC9).
+
+<!-- REQ-013 from requirements/tcm-requirements.md -->
+### REQ-013 Search & filter
+- AC1 Filter cases by section (incl. children), priority, type, automation status, refs text.
+- AC2 Filters combine with AND; result count is shown; empty result shows "No test cases match".
+- AC3 Free-text search over title and ID (`C12` or `12`).
+

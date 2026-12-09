@@ -119,7 +119,7 @@ Every signed-in user acts with one role. The app allows or refuses each action b
 API and in the UI alike, so a forbidden action never succeeds and its control is never offered. This
 REQ is the core (owner decision Q1, 2026-12-08): the role model, the action catalogue,
 `can(role, action)`, the API guard and its route registry, the forbidden page and the UI's response
-to a 403. User management is REQ-007. Each feature REQ (REQ-003, REQ-007, REQ-010–REQ-012,
+to a 403. User management is REQ-007. Each feature REQ (REQ-003, REQ-007, REQ-010–REQ-012, REQ-015,
 REQ-020–REQ-022, REQ-030, REQ-031) has its own permission AC that names its controls, pages and
 endpoints and cites an action ID below; that REQ's cases hold the allowed and forbidden rows for them.
 A rule below that names the REQ that proves it has its cases in that REQ, not here (owner decisions
@@ -136,11 +136,11 @@ Q11 A and Q12 A, 2026-12-08: the cases go in the REQ that ships the request they
   | `view` | ✔ | ✔ | ✔ | ✔ | every `get_*` and `get_statuses` (REQ-030), run export as CSV or JUnit XML (REQ-023.AC3) | every page not restricted below; Export |
   | `manage_projects_users` | ✔ | ✖ | ✖ | ✖ | `add_project`, marking a project completed (REQ-010); `GET /api/users` (AC8) and the REQ-007 user endpoints | Add project, Complete project; header link "Users"; the Users page |
   | `manage_milestones_runs` | ✔ | ✔ | ✖ | ✖ | `add_milestone`, editing and completing a milestone (REQ-020); `add_run`, `close_run` (REQ-021) | Add milestone, Edit milestone, Complete milestone, Add run, Close run |
-  | `edit_cases_sections` | ✔ | ✔ | ✔ | ✖ | `add_section`, editing, reordering and deleting a section, including one that contains cases (REQ-011; owner decision Q9); `add_case`, `update_case`, `delete_case`, copying and moving cases (REQ-012) | Add section, Add case, Edit, Delete, Copy, Move, Move up/down; the Case editor |
+  | `edit_cases_sections` | ✔ | ✔ | ✔ | ✖ | `add_section`, editing, reordering and deleting a section, including one that contains cases (REQ-011; owner decision Q9); `add_case`, `update_case`, `delete_case` (REQ-012); copying and moving cases (REQ-015) | Add section, Add case, Edit, Delete, Copy, Move, Move up/down; the Case editor |
   | `record_results` | ✔ | ✔ | ✔ | ✖ | `add_result_for_case`, `add_results_for_cases` (REQ-022), `import_junit` (REQ-031) | Add result, Pass & Next; the Test execution panel |
   | `own_api_key` | ✔ | ✔ | ✔ | ✔ | generating one's own API key (REQ-003.AC1) | My API key |
 - *Not in v1 for any role* (owner decision Q5): deleting a milestone, deleting or reopening a run,
-  editing or deleting a result (REQ-022.AC3), deleting or deactivating a user (REQ-007). No control and
+  editing or deleting a result (REQ-022.AC3), deleting or deactivating a user (REQ-007), reopening, renaming or deleting a project (REQ-010; owner decision Q3, 2026-12-09). No control and
   no endpoint exists for them.
 - *View scope*: `view` covers the requests and pages in its row only. The users list is
   `manage_projects_users` (AC8). No role can read any user's API key after the one response that
@@ -194,7 +194,8 @@ Q11 A and Q12 A, 2026-12-08: the cases go in the REQ that ships the request they
   that REQ defines, neither 403 nor a success; a role without the action gets 403 (order of checks).
   The REQ that owns the state defines its read-only error (REQ-010.AC3, REQ-020.AC3, REQ-021.AC4);
   the cases are in the REQ that ships each write (owner decision Q12 A): a completed project in
-  REQ-011.AC5 (section writes), REQ-012.AC9 (case writes) and REQ-021.AC7 (run writes); a completed
+  REQ-011.AC5 (section writes), REQ-012.AC9 (add, update and delete case), REQ-015.AC6 (copy and move), REQ-020.AC5 (milestone writes), REQ-021.AC7 (run writes) and
+  REQ-022.AC8 and REQ-031.AC5 (result writes and `import_junit`); a completed
   milestone in REQ-021.AC7 (`add_run`); a closed run in REQ-022.AC7 (`add_result_for_case`,
   `add_results_for_cases`) and REQ-031.AC4 (`import_junit`).
 - *UI response to a 403 on a save*: when a save or action that the UI sent returns **403**, the UI
@@ -735,58 +736,140 @@ REQ-005, which keeps the server's session rules). Rules:
 
 ## Epic B — Projects & repository
 
+Rules shared by REQ-010 to REQ-015; the stories cite them by name (owner decisions Q1–Q6 and E6,
+2026-12-09, in `artifacts/refinement/EPIC-B/epic.md`).
+- *Read-only*: a project with is_completed true is completed. Every write to it, or to its sections,
+  cases, milestones or runs (section and case writes, copy and move, `add_milestone`, editing or
+  completing a milestone, `add_run`, `close_run`, `add_result_for_case`, `add_results_for_cases`,
+  `import_junit`), by a role that has the action returns **400**
+  `{ "error": "This project is completed and is read-only." }` and changes nothing (REQ-002 order of
+  checks, step 4). A role without the action gets the REQ-002.AC2 **403** first. In the UI, a completed
+  project shows a "Completed" badge (data-testid="project-completed-badge") and the controls for its
+  writes are not rendered for any role. A save that still gets this error shows the message in an alert
+  (role="alert", data-testid="readonly-alert") on the same page, keeps the form values and does not
+  navigate (the same pattern as the REQ-002 403 alert). A project can not be completed while it has an
+  open run (REQ-010.AC5), so a completed project has no open run. A write that meets this state
+  and also a closed run or a completed milestone gets this error: the project's state is checked first.
+  Reopening, renaming and deleting a completed project do not exist in
+  v1 (REQ-002 "Not in v1").
+- *Names*: project names, section names and case titles are trimmed before validation and storage;
+  length is counted after trimming; uniqueness (project names across all projects, section names among
+  siblings, that is, under the same parent) is case-insensitive, so "Login" and "login" clash. Lengths:
+  project 1–80, section 1–250, case title 1–250. Each API **400** message equals the UI inline message.
+- *Identity and not found*: project, section and case IDs are integers assigned once and never reused,
+  also after a delete. Move keeps the case ID and its history; copy creates a new case with a new ID and
+  new history. An unknown or deleted ID returns **400** `Field :<project_id|section_id|case_id|parent_id|after_id|case_ids>
+  is not a valid ID.` (REQ-030.AC2), after the role check. A page opened with an unknown ID shows "Not
+  found" (data-testid="not-found") with a link to /projects.
+- *Routes* (under `/api/v2`; the UI calls them with its session), each registered in the REQ-002 route
+  registry with one action ID. `view`: `get_projects`, `get_project/{project_id}`,
+  `get_sections/{project_id}`, `get_section/{section_id}`, `get_cases/{project_id}`,
+  `get_case/{case_id}`. `manage_projects_users`: `add_project`, `update_project/{project_id}` (body
+  `is_completed: true` only; it is how a project is marked completed; any other body returns **400**
+  `{ "error": "Only is_completed: true is accepted." }`). `edit_cases_sections`:
+  `add_section/{project_id}`, `update_section/{section_id}`, `move_section/{section_id}` (body
+  `parent_id`, `after_id`), `delete_section/{section_id}`, `add_case/{section_id}`,
+  `update_case/{case_id}`, `delete_case/{case_id}`, `copy_cases_to_section/{section_id}` and
+  `move_cases_to_section/{section_id}` (body `case_ids`). REQ-030 lists the same endpoints.
+- *Cascade and history*: deleting a section deletes its child sections and all their cases. A deleted
+  case and its history are removed. Tests already in runs keep their snapshot (REQ-021.AC5) and runs are
+  unchanged.
+
 ### REQ-010 Projects
-- AC1 Admin creates a project with name (1–80 chars, unique, trimmed) and optional announcement.
-- AC2 Projects list shows case count, active run count and last activity.
-- AC3 Projects can be marked completed (read-only for cases and runs).
+- AC1 Admin creates a project with a name (per EPIC-B intro *Names*) and an optional announcement,
+  using `add_project`.
+- AC2 The projects list shows, for each project, its case count and its active run count (runs not
+  closed). The active run count is 0 until REQ-021 ships.
+- AC3 Admin marks a project completed with `update_project` (`is_completed: true`); the project is then
+  read-only per EPIC-B intro *Read-only*.
 - AC4 Permissions: Add project and Complete project are not rendered for Lead, Tester and Viewer, and
-  `add_project` and marking a project completed return 403 for them, per REQ-002
-  `manage_projects_users`.
-- The AC3 read-only error's status and message are set when this REQ is refined. The cases proving
-  that it binds every role are in the REQs that ship the writes: REQ-011.AC5, REQ-012.AC9 and
-  REQ-021.AC7 (REQ-002 intro "Read-only states", owner decision Q12 A, 2026-12-08).
+  `add_project` and `update_project` return 403 for them, per REQ-002 `manage_projects_users`.
+- AC5 Marking a project completed while it has an open run returns **400**
+  `{ "error": "Close all runs before completing the project." }`, shown in the UI in the alert of
+  *Read-only*, and changes nothing.
+- AC6 The projects list shows last activity per project: the latest of the project's creation, any
+  case save (REQ-012.AC7), a run created or closed (REQ-021) and a result recorded (REQ-022). Until
+  REQ-021 and REQ-022 ship it is the later of creation and the last case save; the run and result parts
+  are proven in those REQs.
+- The read-only error is defined in EPIC-B intro *Read-only*. The cases proving that it binds every
+  role are in the REQs that ship the writes: REQ-011.AC5, REQ-012.AC9, REQ-015.AC6 and REQ-021.AC7
+  (REQ-002 intro "Read-only states", owner decision Q12 A, 2026-12-08).
+- Out of scope: reopening, renaming and deleting a project (REQ-002 "Not in v1"; owner decisions Q3 and Q7).
 
 ### REQ-011 Sections
-- AC1 Sections nest to any depth; sibling names are unique.
-- AC2 Deleting a section that contains cases requires confirmation and deletes child cases.
-- AC3 Sections can be reordered by drag-and-drop or "Move up/down".
+- AC1 Sections nest to any depth; names are unique among siblings per EPIC-B intro *Names*.
+- AC2 Deleting a section that contains cases requires confirmation, then deletes it with its
+  subsections and cases per EPIC-B intro *Cascade and history*.
+- AC3 Sections can be reordered by drag-and-drop or "Move up/down" (`move_section`).
 - AC4 Permissions: the controls to add, edit, reorder and delete sections are not rendered for Viewer,
-  and those requests return 403 for Viewer, per REQ-002 `edit_cases_sections`. Tester, Lead and Admin
-  can delete a section that contains cases, after the AC2 confirmation (owner decision Q9,
-  2026-12-08).
+  and `add_section`, `update_section`, `move_section` and `delete_section` return 403 for Viewer, per
+  REQ-002 `edit_cases_sections`. Tester, Lead and Admin can delete a section that contains cases,
+  after the AC2 confirmation (owner decision Q9, 2026-12-08).
 - AC5 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
-  a completed project (REQ-010.AC3), adding, editing, reordering or deleting a section by a Tester,
-  Lead or Admin gets the REQ-010.AC3 read-only error, not 403 and not a success, and changes nothing;
-  the same request by a Viewer gets the REQ-002.AC2 **403** (role before state).
+  a completed project, adding, editing, reordering or deleting a section by a Tester, Lead or Admin
+  gets the EPIC-B intro *Read-only* error, not 403 and not a success; the same request by a Viewer
+  gets the REQ-002.AC2 **403** (role before state).
 - Depends on: REQ-010 (completed project, for AC5).
 
 ### REQ-012 Test cases
-Fields: title (1–250 chars, required), section, template (**Text** | **Steps**), priority
+Fields: title (per EPIC-B intro *Names*, required), section, template (**Text** | **Steps**), priority
 (Low, Medium, High, Critical; default Medium), type (Functional, Regression, Smoke, Security,
 Performance, Usability, Other; default Functional), refs (comma list), estimate (e.g. `30s`, `5m`,
-`1h 30m`), preconditions, automation status (None, Planned, Automated).
+`1h 30m`), preconditions, automation status (None, Planned, Automated). This REQ is case create,
+edit and delete; the template switch is REQ-014 and copy and move are REQ-015 (owner decision E6,
+2026-12-09). The AC numbers are kept so that existing references stay valid.
 - AC1 Text template: free-text Steps and Expected Result fields.
 - AC2 Steps template: ordered list of steps, each with content (required) and expected result
   (optional); steps can be added, removed and reordered; max 100 steps.
-- AC3 Switching template Steps→Text concatenates steps into the text fields (with confirmation).
-- AC4 Case IDs are displayed as `C<id>` and are stable.
+- AC3 Moved to REQ-014.AC1 (template switch).
+- AC4 Case IDs are displayed as `C<id>` and are stable, per EPIC-B intro *Identity and not found*.
 - AC5 Invalid estimate shows "Estimate must look like 30s, 5m or 1h 30m".
-- AC6 Copy and move cases between sections.
+- AC6 Moved to REQ-015 (copy and move).
 - AC7 Every save creates a history entry (who, when, changed fields).
-- AC8 Permissions: Add case, Edit, Delete, Copy and Move are not rendered for Viewer, the Case editor
-  shows the REQ-002.AC3 forbidden page to Viewer, and `add_case`, `update_case`, `delete_case`, copy
-  and move return 403 for Viewer, per REQ-002 `edit_cases_sections`.
+- AC8 Permissions: Add case, Edit and Delete are not rendered for Viewer, the Case editor shows the
+  REQ-002.AC3 forbidden page to Viewer, and `add_case`, `update_case` and `delete_case` return 403 for
+  Viewer, per REQ-002 `edit_cases_sections`.
 - AC9 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
-  a completed project (REQ-010.AC3), `add_case`, `update_case`, `delete_case`, copying or moving a case
-  by a Tester, Lead or Admin gets the REQ-010.AC3 read-only error, not 403 and not a success, and
-  changes nothing; the same request by a Viewer gets the REQ-002.AC2 **403** (role before state), also
-  for a section ID that does not exist.
-- Depends on: REQ-010 (completed project, for AC9).
+  a completed project, `add_case`, `update_case` and `delete_case` by a Tester, Lead or Admin get the
+  EPIC-B intro *Read-only* error, not 403 and not a success, and change nothing; the same request by a
+  Viewer gets the REQ-002.AC2 **403** (role before state), also for a section ID that does not exist.
+- Depends on: REQ-010 (completed project, for AC9), REQ-011 (the section field).
+
+### REQ-014 Template switch
+A case's template can be changed in the Case editor (REQ-012). Owner decision E6, 2026-12-09: split
+from REQ-012.AC3.
+- AC1 Switching the template from Steps to Text, after the user confirms, concatenates the steps into
+  the Text template's Steps and Expected Result fields.
+- AC2 Cancelling the confirmation leaves the template and the steps unchanged.
+- AC3 The switch is saved only by `update_case`, so its permission and read-only cases are those of
+  REQ-012.AC8 (Viewer: 403, no Case editor) and REQ-012.AC9 (completed project); this REQ adds none.
+- Depends on: REQ-012 · Out of scope: switching from Text to Steps.
+
+### REQ-015 Copy and move cases
+A Tester, Lead or Admin copies or moves cases to a section of the same project (owner decisions E6 and
+Q4, 2026-12-09). Split from REQ-012.AC6.
+- AC1 Copying cases with `copy_cases_to_section/{section_id}` (body `case_ids`) creates one new case
+  per ID in the target section, with the source's field values and a new ID and new history (EPIC-B
+  intro *Identity and not found*); the source cases are unchanged.
+- AC2 Moving cases with `move_cases_to_section/{section_id}` puts them in the target section and keeps
+  each case's ID and history.
+- AC3 A target section in another project than the cases returns **400**
+  `{ "error": "Cases can only be copied or moved within one project." }` and changes nothing.
+- AC4 An unknown case or section ID returns the *Identity and not found* **400**; any invalid entry
+  rejects the whole request and changes nothing.
+- AC5 Permissions: Copy and Move are not rendered for Viewer, and `copy_cases_to_section` and
+  `move_cases_to_section` return 403 for Viewer, per REQ-002 `edit_cases_sections`.
+- AC6 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
+  a completed project, copying or moving cases by a Tester, Lead or Admin gets the EPIC-B intro
+  *Read-only* error, not 403 and not a success, and changes nothing; the same request by a Viewer
+  gets the REQ-002.AC2 **403** (role before state), also for a section ID that does not exist.
+- Depends on: REQ-010 (completed project, for AC6), REQ-011, REQ-012.
 
 ### REQ-013 Search & filter
 - AC1 Filter cases by section (incl. children), priority, type, automation status, refs text.
 - AC2 Filters combine with AND; result count is shown; empty result shows "No test cases match".
 - AC3 Free-text search over title and ID (`C12` or `12`).
+- Depends on: REQ-011, REQ-012.
 
 ## Epic C — Execution
 
@@ -799,8 +882,13 @@ Performance, Usability, Other; default Functional), refs (comma list), estimate 
   and Viewer, and `add_milestone`, editing and completing a milestone return 403 for them, per REQ-002
   `manage_milestones_runs`.
 - The AC3 read-only error's status and message are set when this REQ is refined. The cases proving
-  that it binds every role are in REQ-021.AC7, which ships `add_run` (REQ-002 intro "Read-only
-  states", owner decision Q12 A, 2026-12-08).
+  that it binds every role for `add_run` are in REQ-021.AC7. The completed-project proof for
+  milestone writes is AC5.
+- AC5 Read-only binds every role (REQ-002 intro "Read-only states"): in a completed project,
+  `add_milestone`, editing or completing a milestone by a Lead or Admin gets the EPIC-B intro
+  *Read-only* error, not 403 and not a success, and changes nothing; the same request by a Tester or
+  Viewer gets the REQ-002.AC2 **403** (role before state).
+- Depends on: REQ-010 (completed project, for AC5).
 
 ### REQ-021 Test runs
 - AC1 A Lead or Admin creates a run with name, optional milestone, optional assignee, and case selection:
@@ -835,10 +923,13 @@ Statuses: Passed(1), Blocked(2), Untested(3), Retest(4), Failed(5).
   `add_results_for_cases` return 403 for Viewer, per REQ-002 `record_results`, whoever the test is
   assigned to (REQ-002 role rule).
 - AC7 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): on
-  a closed run (REQ-021.AC4), `add_result_for_case` and `add_results_for_cases` by a Tester, Lead or
-  Admin get the REQ-021.AC4 read-only error, not 403 and not a success, and record nothing; the same
+  a closed run of a project that is not completed (REQ-021.AC4), `add_result_for_case` and
+  `add_results_for_cases` by a Tester, Lead or Admin get the REQ-021.AC4 read-only error, not 403 and not a success, and record nothing; the same
   requests by a Viewer get the AC6 **403** (role before state).
-- Depends on: REQ-021 (runs, closing a run).
+- AC8 In a completed project, `add_result_for_case` and `add_results_for_cases` by a Tester, Lead or
+  Admin get the EPIC-B intro *Read-only* error, not the AC7 error, and record nothing (the project's
+  state is checked first); by a Viewer they get the AC6 **403**.
+- Depends on: REQ-021 (runs, closing a run), REQ-010 (completed project, for AC8).
 
 ### REQ-023 Run reporting
 - AC1 Run page shows counts and percentages per status and a progress bar.
@@ -848,9 +939,10 @@ Statuses: Passed(1), Blocked(2), Untested(3), Retest(4), Failed(5).
 ## Epic D — API & automation
 
 ### REQ-030 REST API (TestRail-compatible subset)
-Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{project_id}`,
-`add_section/{project_id}`, `get_cases/{project_id}`, `get_case/{id}`, `add_case/{section_id}`,
-`update_case/{id}`, `delete_case/{id}`, `get_milestones/{project_id}`,
+Base path `/api/v2`. Endpoints: the Epic B routes listed in EPIC-B intro *Routes* (`get_projects`,
+`get_project`, `add_project`, `update_project`, `get_sections`, `get_section`, `add_section`,
+`update_section`, `move_section`, `delete_section`, `get_cases`, `get_case`, `add_case`, `update_case`,
+`delete_case`, `copy_cases_to_section`, `move_cases_to_section`), and `get_milestones/{project_id}`,
 `add_milestone/{project_id}`, `add_run/{project_id}`, `get_run/{id}`, `close_run/{id}`,
 `get_tests/{run_id}`, `add_result_for_case/{run_id}/{case_id}`,
 `add_results_for_cases/{run_id}`, `get_results_for_case/{run_id}/{case_id}`, `get_statuses`.
@@ -859,8 +951,9 @@ Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{pr
 - AC3 `get_*` list endpoints support `limit` (≤250) and `offset`, return `{ offset, limit, size, _links, <items> }`.
 - AC4 Bulk result endpoint is atomic: any invalid entry rejects the whole request.
 - AC5 Permissions: each endpoint needs the REQ-002 action of its catalogue row (`get_*` and
-  `get_statuses`: `view`; `add_project`: `manage_projects_users`; `add_milestone`, `add_run`,
-  `close_run`: `manage_milestones_runs`; `add_section`, `add_case`, `update_case`, `delete_case`:
+  `get_statuses`: `view`; `add_project`, `update_project`: `manage_projects_users`; `add_milestone`, `add_run`,
+  `close_run`: `manage_milestones_runs`; `add_section`, `update_section`, `move_section`, `delete_section`, `add_case`,
+  `update_case`, `delete_case`, `copy_cases_to_section`, `move_cases_to_section`:
   `edit_cases_sections`; `add_result_for_case`, `add_results_for_cases`: `record_results`); a caller
   without it gets the REQ-002.AC2 403, before the AC1 and AC2 400 checks (REQ-002 intro "Order of
   checks").
@@ -872,10 +965,12 @@ Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{pr
 - AC3 Permissions: `import_junit` returns 403 for Viewer, per REQ-002 `record_results`, and records
   nothing.
 - AC4 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A):
-  `import_junit` on a closed run (REQ-021.AC4) by a Tester, Lead or Admin gets the REQ-021.AC4
+  `import_junit` on a closed run of a project that is not completed (REQ-021.AC4) by a Tester, Lead or Admin gets the REQ-021.AC4
   read-only error, not 403 and not a success, and records nothing; by a Viewer it gets the AC3 **403**
   (role before state).
-- Depends on: REQ-021 (runs, closing a run).
+- AC5 `import_junit` in a completed project by a Tester, Lead or Admin gets the EPIC-B intro *Read-only*
+  error, not the AC4 error, and records nothing; by a Viewer it gets the AC3 **403**.
+- Depends on: REQ-021 (runs, closing a run), REQ-010 (completed project, for AC5).
 
 ## Non-functional
 - NFR-1 Pages load < 1 s with 5,000 cases (local SQLite).
