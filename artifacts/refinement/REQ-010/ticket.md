@@ -4,8 +4,8 @@ title: Projects
 status: ready
 round: 2
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-09T20:57:58.665Z
-req_hash: 3cce87c0b393ec33
+signoff_at: 2026-12-10T12:39:01.671Z
+req_hash: 510d9932713f51aa
 cases_hash: 2869864ed4b49e64
 ---
 

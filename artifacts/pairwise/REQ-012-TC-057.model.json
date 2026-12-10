@@ -1,0 +1,96 @@
+{
+  "feature": "REQ-012 case writes: role x route x project state x target ID; order of checks role, IDs, completed project (AC8, AC9); permissions and data deletion, High tier",
+  "refs": [
+    "REQ-012",
+    "REQ-012.AC8",
+    "REQ-012.AC9",
+    "REQ-012.AC12"
+  ],
+  "strength": 3,
+  "parameters": {
+    "role": [
+      "Admin",
+      "Lead",
+      "Tester",
+      "Viewer"
+    ],
+    "route": [
+      "add_case",
+      "update_case",
+      "delete_case"
+    ],
+    "project": [
+      "open",
+      "completed"
+    ],
+    "target_id": [
+      "existing",
+      "unknown"
+    ]
+  },
+  "constraints": [
+    {
+      "if": {
+        "role": "Viewer"
+      },
+      "then": "expect_forbidden_403",
+      "why": "AC8, AC9 and REQ-002 order of checks: role first, so a Viewer gets 403 also for an unknown ID or a completed project."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead",
+          "Tester"
+        ],
+        "target_id": "unknown"
+      },
+      "then": "expect_invalid_id_400",
+      "why": "AC9 order: IDs before state. Unknown section_id (add_case) or case_id (update_case, delete_case) gets 'Field :<name> is not a valid ID.' Note: project has no effect when target_id is unknown (999999 belongs to no project); IDs-before-state is structural (the state needs the ID); the completed + unknown rows stay for the 3-way coverage of role x route x project (review-cases-1 m3)."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead",
+          "Tester"
+        ],
+        "target_id": "existing",
+        "project": "completed"
+      },
+      "then": "expect_readonly_400",
+      "why": "AC9 and EPIC-B *Read-only*: 400 'This project is completed and is read-only.', nothing changed."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead",
+          "Tester"
+        ],
+        "target_id": "existing",
+        "project": "open",
+        "route": [
+          "add_case",
+          "update_case"
+        ]
+      },
+      "then": "expect_ok_200",
+      "why": "AC10: 200 with the case."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead",
+          "Tester"
+        ],
+        "target_id": "existing",
+        "project": "open",
+        "route": "delete_case"
+      },
+      "then": "expect_deleted_200",
+      "why": "AC12: 200 {} and the case is gone."
+    }
+  ]
+}

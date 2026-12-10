@@ -74,7 +74,8 @@ function findRequirement(root, req) {
     let end = lines.length;
     for (let i = start + 1; i < lines.length; i++) if (/^#{2,3}\s/.test(lines[i])) { end = i; break; }
     const text = lines.slice(start, end).join('\n');
-    const acs = [...text.matchAll(/^\s*-\s+(AC\d+)\b/gm)].map((m) => `${req}.${m[1]}`);
+    // "- ACn Moved to REQ-xxx" lines keep the number stable after a split; they need no case here.
+    const acs = [...text.matchAll(/^\s*-\s+(AC\d+)\b(?!\s+Moved to\b)/gm)].map((m) => `${req}.${m[1]}`);
     return { file: `requirements/${f}`, text: normalize(text), acs: [...new Set(acs)] };
   }
   return null;

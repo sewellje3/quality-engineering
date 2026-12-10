@@ -1,0 +1,596 @@
+{
+  "feature": "REQ-012 add_case valid create: template x priority x type x automation x estimate class x refs class x template content (AC1, AC2, AC5, AC10); Standard tier",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "763a6a0d3667856e",
+  "strength": 2,
+  "parameters": [
+    "template_id",
+    "priority_id",
+    "type_id",
+    "custom_automation_type",
+    "estimate",
+    "refs",
+    "content"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Medium_2",
+        "type_id": "Functional_1",
+        "custom_automation_type": "None_0",
+        "estimate": "absent",
+        "refs": "absent",
+        "content": "steps_1"
+      },
+      "expect": [
+        "expect_created_200"
+      ],
+      "seed": true
+    },
+    {
+      "id": 2,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Low_1",
+        "type_id": "Regression_2",
+        "custom_automation_type": "Planned_1",
+        "estimate": "single_unit",
+        "refs": "one_entry",
+        "content": "text_empty"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Medium_2",
+        "type_id": "Smoke_3",
+        "custom_automation_type": "Automated_2",
+        "estimate": "multi_unit",
+        "refs": "many_with_blank_and_duplicate",
+        "content": "text_filled"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "High_3",
+        "type_id": "Security_4",
+        "custom_automation_type": "Planned_1",
+        "estimate": "lower_unit_overflow",
+        "refs": "many_with_blank_and_duplicate",
+        "content": "steps_0"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Critical_4",
+        "type_id": "Performance_5",
+        "custom_automation_type": "Automated_2",
+        "estimate": "max_1000h",
+        "refs": "one_entry",
+        "content": "steps_100"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "High_3",
+        "type_id": "Usability_6",
+        "custom_automation_type": "None_0",
+        "estimate": "max_1000h",
+        "refs": "absent",
+        "content": "text_empty"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Critical_4",
+        "type_id": "Other_7",
+        "custom_automation_type": "Planned_1",
+        "estimate": "absent",
+        "refs": "absent",
+        "content": "text_filled"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Low_1",
+        "type_id": "Other_7",
+        "custom_automation_type": "None_0",
+        "estimate": "multi_unit",
+        "refs": "one_entry",
+        "content": "steps_0"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Low_1",
+        "type_id": "Usability_6",
+        "custom_automation_type": "Automated_2",
+        "estimate": "single_unit",
+        "refs": "many_with_blank_and_duplicate",
+        "content": "steps_1"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Critical_4",
+        "type_id": "Functional_1",
+        "custom_automation_type": "Automated_2",
+        "estimate": "lower_unit_overflow",
+        "refs": "many_with_blank_and_duplicate",
+        "content": "text_empty"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Medium_2",
+        "type_id": "Regression_2",
+        "custom_automation_type": "None_0",
+        "estimate": "lower_unit_overflow",
+        "refs": "absent",
+        "content": "steps_100"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "High_3",
+        "type_id": "Smoke_3",
+        "custom_automation_type": "Planned_1",
+        "estimate": "absent",
+        "refs": "one_entry",
+        "content": "steps_100"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Critical_4",
+        "type_id": "Security_4",
+        "custom_automation_type": "None_0",
+        "estimate": "single_unit",
+        "refs": "absent",
+        "content": "text_filled"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Low_1",
+        "type_id": "Performance_5",
+        "custom_automation_type": "Automated_2",
+        "estimate": "absent",
+        "refs": "absent",
+        "content": "steps_0"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Medium_2",
+        "type_id": "Security_4",
+        "custom_automation_type": "Planned_1",
+        "estimate": "max_1000h",
+        "refs": "one_entry",
+        "content": "steps_1"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "High_3",
+        "type_id": "Performance_5",
+        "custom_automation_type": "Planned_1",
+        "estimate": "multi_unit",
+        "refs": "many_with_blank_and_duplicate",
+        "content": "text_filled"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 17,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Low_1",
+        "type_id": "Functional_1",
+        "custom_automation_type": "Planned_1",
+        "estimate": "max_1000h",
+        "refs": "one_entry",
+        "content": "text_filled"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 18,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "High_3",
+        "type_id": "Regression_2",
+        "custom_automation_type": "Automated_2",
+        "estimate": "multi_unit",
+        "refs": "many_with_blank_and_duplicate",
+        "content": "steps_1"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 19,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "High_3",
+        "type_id": "Other_7",
+        "custom_automation_type": "None_0",
+        "estimate": "single_unit",
+        "refs": "many_with_blank_and_duplicate",
+        "content": "steps_100"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 20,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Low_1",
+        "type_id": "Smoke_3",
+        "custom_automation_type": "None_0",
+        "estimate": "lower_unit_overflow",
+        "refs": "absent",
+        "content": "steps_1"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 21,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Low_1",
+        "type_id": "Security_4",
+        "custom_automation_type": "Automated_2",
+        "estimate": "multi_unit",
+        "refs": "absent",
+        "content": "steps_100"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 22,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Medium_2",
+        "type_id": "Usability_6",
+        "custom_automation_type": "Planned_1",
+        "estimate": "single_unit",
+        "refs": "one_entry",
+        "content": "steps_0"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 23,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Medium_2",
+        "type_id": "Performance_5",
+        "custom_automation_type": "None_0",
+        "estimate": "absent",
+        "refs": "many_with_blank_and_duplicate",
+        "content": "text_empty"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 24,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Critical_4",
+        "type_id": "Regression_2",
+        "custom_automation_type": "Automated_2",
+        "estimate": "max_1000h",
+        "refs": "many_with_blank_and_duplicate",
+        "content": "steps_0"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 25,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Medium_2",
+        "type_id": "Other_7",
+        "custom_automation_type": "Automated_2",
+        "estimate": "lower_unit_overflow",
+        "refs": "one_entry",
+        "content": "text_empty"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 26,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Critical_4",
+        "type_id": "Smoke_3",
+        "custom_automation_type": "None_0",
+        "estimate": "multi_unit",
+        "refs": "absent",
+        "content": "text_empty"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 27,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "High_3",
+        "type_id": "Functional_1",
+        "custom_automation_type": "None_0",
+        "estimate": "single_unit",
+        "refs": "absent",
+        "content": "steps_0"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 28,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Critical_4",
+        "type_id": "Usability_6",
+        "custom_automation_type": "None_0",
+        "estimate": "absent",
+        "refs": "absent",
+        "content": "text_filled"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 29,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Critical_4",
+        "type_id": "Performance_5",
+        "custom_automation_type": "None_0",
+        "estimate": "lower_unit_overflow",
+        "refs": "absent",
+        "content": "steps_1"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 30,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Low_1",
+        "type_id": "Functional_1",
+        "custom_automation_type": "None_0",
+        "estimate": "multi_unit",
+        "refs": "absent",
+        "content": "steps_100"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 31,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Low_1",
+        "type_id": "Regression_2",
+        "custom_automation_type": "None_0",
+        "estimate": "absent",
+        "refs": "absent",
+        "content": "text_filled"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 32,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Low_1",
+        "type_id": "Smoke_3",
+        "custom_automation_type": "None_0",
+        "estimate": "single_unit",
+        "refs": "absent",
+        "content": "steps_0"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 33,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Low_1",
+        "type_id": "Security_4",
+        "custom_automation_type": "None_0",
+        "estimate": "absent",
+        "refs": "absent",
+        "content": "text_empty"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 34,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Low_1",
+        "type_id": "Usability_6",
+        "custom_automation_type": "None_0",
+        "estimate": "multi_unit",
+        "refs": "absent",
+        "content": "steps_100"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 35,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Low_1",
+        "type_id": "Usability_6",
+        "custom_automation_type": "None_0",
+        "estimate": "lower_unit_overflow",
+        "refs": "absent",
+        "content": "text_filled"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 36,
+      "values": {
+        "template_id": "Steps_2",
+        "priority_id": "Low_1",
+        "type_id": "Other_7",
+        "custom_automation_type": "None_0",
+        "estimate": "max_1000h",
+        "refs": "absent",
+        "content": "steps_1"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 37,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Low_1",
+        "type_id": "Smoke_3",
+        "custom_automation_type": "None_0",
+        "estimate": "max_1000h",
+        "refs": "absent",
+        "content": "text_empty"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 38,
+      "values": {
+        "template_id": "Text_1",
+        "priority_id": "Low_1",
+        "type_id": "Performance_5",
+        "custom_automation_type": "None_0",
+        "estimate": "single_unit",
+        "refs": "absent",
+        "content": "text_empty"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    }
+  ],
+  "coverage": {
+    "tuples_total": 347,
+    "tuples_covered": 347,
+    "percent": 100,
+    "excluded_by_constraints": 5,
+    "exhaustive": 12600
+  },
+  "warnings": []
+}

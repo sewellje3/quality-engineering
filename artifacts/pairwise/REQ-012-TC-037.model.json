@@ -1,0 +1,25 @@
+{
+  "feature": "REQ-012 add_case valid create: template x priority x type x automation x estimate class x refs class x template content (AC1, AC2, AC5, AC10); Standard tier",
+  "refs": ["REQ-012", "REQ-012.AC1", "REQ-012.AC2", "REQ-012.AC5", "REQ-012.AC10"],
+  "strength": 2,
+  "parameters": {
+    "template_id": ["Text_1", "Steps_2"],
+    "priority_id": ["Low_1", "Medium_2", "High_3", "Critical_4"],
+    "type_id": ["Functional_1", "Regression_2", "Smoke_3", "Security_4", "Performance_5", "Usability_6", "Other_7"],
+    "custom_automation_type": ["None_0", "Planned_1", "Automated_2"],
+    "estimate": ["absent", "single_unit", "multi_unit", "lower_unit_overflow", "max_1000h"],
+    "refs": ["absent", "one_entry", "many_with_blank_and_duplicate"],
+    "content": ["text_empty", "text_filled", "steps_0", "steps_1", "steps_100"]
+  },
+  "constraints": [
+    { "if": { "template_id": "Text_1" }, "then": { "content": ["text_empty", "text_filled"] },
+      "why": "AC1/AC2: custom_steps and custom_expected belong to the Text template only; sending custom_steps_separated with template 1 is a negative case (TC-008, TC-038)." },
+    { "if": { "template_id": "Steps_2" }, "then": { "content": ["steps_0", "steps_1", "steps_100"] },
+      "why": "AC2: custom_steps_separated belongs to the Steps template only; 0 to 100 steps are valid (owner decision Q8)." },
+    { "if": { "template_id": ["Text_1", "Steps_2"] }, "then": "expect_created_200",
+      "why": "Every row holds valid values only (TP §4.4.5): 200 with the case of AC10, values stored and normalised per AC5." }
+  ],
+  "seeds": [
+    { "template_id": "Steps_2", "priority_id": "Medium_2", "type_id": "Functional_1", "custom_automation_type": "None_0", "estimate": "absent", "refs": "absent", "content": "steps_1" }
+  ]
+}
