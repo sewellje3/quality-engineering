@@ -29,8 +29,8 @@
           "81 x 'a' and ' ' + 81 x 'a' give exactly \"Name must be at most 80 characters.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/projects.test.ts::REQ-010-TC-001 %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -61,8 +61,8 @@
           "42, {} and true give exactly \"Announcement must be text.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/projects.test.ts::REQ-010-TC-002 %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -89,8 +89,8 @@
           "the order is 'Alpha2', 'beta', 'Charlie', 'alpha', 'Zulu'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/projects.test.ts::REQ-010-TC-003 orders open projects first, then completed, each by name ignoring case",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -117,8 +117,8 @@
           "it returns 1765000001, 1765000000 and 1765000000 (never less than the stored value)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/projects.test.ts::REQ-010-TC-004 an event at %i makes last activity %i",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -145,8 +145,8 @@
           "it returns '2025-12-09 00:15', '2025-12-08 19:15' and '2025-12-09 05:45'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/projects.test.ts::REQ-010-TC-005 shows the time in %s as %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -179,8 +179,8 @@
           "before GET /api/auth/me returns, no 'project-add' or 'project-complete' is in the DOM for any role"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/ProjectsDashboard.test.tsx::REQ-010-TC-006 Admin gets Add project, and Complete on the open project only",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -208,8 +208,8 @@
           "after Cancel the confirmation is closed, no update_project request was sent, and 'Demo' has no 'project-completed-badge'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/ProjectsDashboard.test.tsx::REQ-010-TC-007 asks for confirmation, and Cancel sends no request",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -238,8 +238,8 @@
           "the confirmation closes; the 'Demo' row shows 'project-completed-badge' and has no 'project-complete'; 'Demo' is now in the completed group"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/ProjectsDashboard.test.tsx::REQ-010-TC-008 shows the badge and moves the project to the completed group",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -269,8 +269,8 @@
           "after the 200 is released the form is closed and a 'project-row' for 'Demo' is shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/ProjectsDashboard.test.tsx::REQ-010-TC-009 disables Save while pending, then closes the form and shows the row",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -301,8 +301,8 @@
           "in both rows the form stays open, 'project-name-input' is 'login', 'project-announcement-input' is 'Note' and no new row is shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/ProjectsDashboard.test.tsx::REQ-010-TC-010 shows \"%s\" inline and keeps the form",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -329,8 +329,8 @@
           "the form is closed, no add_project request was sent, and no 'Demo' row is shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/ProjectsDashboard.test.tsx::REQ-010-TC-011 Cancel closes the form and sends no request",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -359,8 +359,8 @@
           "the confirmation is closed; 'Demo' has no 'project-completed-badge' and still has 'project-complete'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/ProjectsDashboard.test.tsx::REQ-010-TC-012 shows the open-run refusal and keeps the project open",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -388,8 +388,8 @@
           "'P2' has no 'project-announcement' element"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/ProjectsDashboard.test.tsx::REQ-010-TC-013 shows the announcement as text, and nothing when it is null",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -416,8 +416,8 @@
           "inside the page root 'projects-dashboard', 'projects-empty' reads exactly \"No projects yet.\" and there is no 'project-row'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/ProjectsDashboard.test.tsx::REQ-010-TC-014 with no projects shows \"No projects yet.\"",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -446,8 +446,8 @@
           "the 'Demo' row shows 'project-case-count' '12', 'project-active-run-count' '0' and 'project-last-activity' '2025-12-09 00:15'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/ProjectsDashboard.test.tsx::REQ-010-TC-015 shows each row’s counts and last activity",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -474,8 +474,8 @@
           "the insert fails with a unique-constraint error and the table still has one row"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-016 refuses a second project whose name differs only in case",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -507,8 +507,8 @@
           "GET /api/v2/get_project/{id} returns 200 with the same object"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-017 returns the full project, and get_project returns the same",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -538,8 +538,8 @@
           "after each row, get_projects returns size 0"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-018 rejects %s and stores nothing",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -569,8 +569,8 @@
           "each row: get_projects returns size 1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-019 refuses a name that %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -600,8 +600,8 @@
           "after each row, get_projects returns size 0"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-020 rejects an %s announcement and stores nothing",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -629,8 +629,8 @@
           "get_projects returns size 1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-021 lets exactly one of two concurrent adds with the same name succeed",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -662,8 +662,8 @@
           "Admin: valid → 200; blank name → 400 \"Name is required.\"; long announcement → 400 \"Announcement must be at most 1,000 characters.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-022 %s with a %s body",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -705,8 +705,8 @@
           "expect_readonly_400: 400 { \"error\": \"This project is completed and is read-only.\" } and completed_on unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-023 %s, %s, %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -737,8 +737,8 @@
           "get_projects lists 'Beta' then 'Alpha' (open group first)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-024 reports the project as completed afterwards, listed after the open ones",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -768,8 +768,8 @@
           "projects names in order 'Alpha', 'beta', 'aardvark'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-025 %s gets the paginated envelope in the AC2 order",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -796,8 +796,8 @@
           "each row: 400 { \"error\": \"Field :project_id is not a valid ID.\" } (EPIC-B *Identity and not found*; 0 and abc are never assigned IDs)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-031 get_project/%s answers not a valid ID",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -826,8 +826,8 @@
           "get_project and get_projects return the same announcement"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/projects.int.test.ts::REQ-010-TC-033 stores %s trimmed and returns it",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -856,8 +856,8 @@
           "the page does not navigate"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/ProjectsDashboard.test.tsx::REQ-010-TC-034 shows the read-only alert when the project was already completed",
+      "status": "automated",
       "tcm_id": null
     }
   ]
