@@ -1,0 +1,1178 @@
+{
+  "req": "REQ-013",
+  "generated": "2026-12-10",
+  "cases": [
+    {
+      "key": "REQ-013-TC-001",
+      "title": "Search text of the form C<n>, c<n> or <n> (n ≥ 1, digits only) is read as case ID n; other forms are not IDs",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC3"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The rule is one pure function in packages/core with no I/O, shared by the API and the UI.",
+      "scenario": {
+        "given": [
+          "the search-text parser from packages/core"
+        ],
+        "when": "the parser is called for each row: \"C12\" · \"c12\" · \"12\" · \"012\" · \"C1\" · \"  C12  \" · \"C0\" · \"0\" · \"Cabc\" · \"C-1\" · \"C 12\" · \"12a\" · \"C1.5\" · \"+12\" · \"1e1\" · \"0x0C\" · \"12.0\" · \"１２\" (fullwidth digits) · \"99999999999999999999\"",
+        "then": [
+          "\"C12\", \"c12\", \"12\", \"012\" and \"  C12  \" give ID 12; \"C1\" gives ID 1",
+          "\"C0\", \"0\", \"Cabc\", \"C-1\", \"C 12\", \"12a\", \"C1.5\", \"+12\", \"1e1\", \"0x0C\", \"12.0\" and \"１２\" give no ID (digits only; title match only)",
+          "\"99999999999999999999\" (beyond a safe integer) gives no ID (ticket assumption: not found, title match only)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-002",
+      "title": "Title search is a case-insensitive substring after toLowerCase() of both sides, with no other normalisation",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule is one pure function in packages/core with no I/O, shared by the API and the UI.",
+      "scenario": {
+        "given": [
+          "the text matcher from packages/core"
+        ],
+        "when": "the matcher is called for each row (search text → title): \"login\" → \"Login works\" · \"LOGIN\" → \"user login\" · \"é\" → \"CAFÉ\" · \"É\" → \"café\" · \"ss\" → \"Straße\" · \"οδος\" → \"ΟΔΟΣ\" · \"οδοσ\" → \"ΟΔΟΣ\" · \"i̇stanbul\" → \"İstanbul\" · \"istanbul\" → \"İstanbul\" · \"xyz\" → \"Login works\"",
+        "then": [
+          "match: \"login\", \"LOGIN\", \"é\" in \"CAFÉ\", \"É\" in \"café\", \"οδος\" (final sigma ς) and \"i̇stanbul\" (i plus U+0307)",
+          "no match: \"ss\" for \"Straße\", \"οδοσ\" for \"ΟΔΟΣ\", \"istanbul\" for \"İstanbul\", \"xyz\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-003",
+      "title": "% _ and \\ in search and refs text match themselves, not as wildcards",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC3"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The rule is one pure function in packages/core with no I/O, shared by the API and the UI.",
+      "scenario": {
+        "given": [
+          "the text matcher from packages/core"
+        ],
+        "when": "the matcher is called for each row (text → value): \"100%\" → \"100% done\" · \"100%\" → \"1000 done\" · \"a_b\" → \"a_b\" · \"a_b\" → \"axb\" · \"c:\\tmp\" (backslash) → \"path c:\\tmp\" · \"c:\\tmp\" → \"c:tmp\"",
+        "then": [
+          "match: \"100%\" in \"100% done\", \"a_b\" in \"a_b\", the backslash text in \"path c:\\tmp\"",
+          "no match: \"100%\" in \"1000 done\", \"a_b\" in \"axb\", the backslash text in \"c:tmp\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-004",
+      "title": "Refs text matches the stored refs string as one case-insensitive substring; null refs never match",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule is one pure function in packages/core with no I/O, shared by the API and the UI.",
+      "scenario": {
+        "given": [
+          "the refs matcher from packages/core"
+        ],
+        "when": "the matcher is called for each row (refs text → stored refs): \"A-1\" → \"A-1, A-10\" · \"A-1\" → \"A-10\" · \"a-1\" → \"A-1\" · \"1, A\" → \"A-1, A-10\" · \"A-2\" → \"A-1, A-10\" · \"A-1\" → null",
+        "then": [
+          "match: \"A-1\" in \"A-1, A-10\" and in \"A-10\" (owner decision Q3), \"a-1\" in \"A-1\", \"1, A\" in \"A-1, A-10\" (whole string, ticket assumption)",
+          "no match: \"A-2\" in \"A-1, A-10\", and any text for null refs"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-005",
+      "title": "Search and refs text are trimmed with JavaScript trim; empty after trimming is not set; at most 250 characters after trimming",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC3",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "The rule is one pure function in packages/core with no I/O, shared by the API and the UI.",
+      "scenario": {
+        "given": [
+          "the filter-param validator from packages/core"
+        ],
+        "when": "the validator is called for filter and for refs with each row: \"\" · \"   \" · \"\\t\\u00A0\\u3000\" (tab, no-break space, ideographic space) · 1 character · 250 characters · 251 characters · 250 characters with 3 spaces each side",
+        "then": [
+          "\"\", \"   \" and the whitespace-only row give \"not set\" (no filter, no error)",
+          "1, 250 and 250-plus-spaces are valid and the trimmed value is used",
+          "251 gives exactly \"Filter must be at most 250 characters.\" for filter and \"Refs must be at most 250 characters.\" for refs"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-006",
+      "title": "priority_id, type_id and custom_automation_type accept only comma lists of their REQ-012 IDs",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The rule is one pure function in packages/core with no I/O, shared by the API and the UI.",
+      "scenario": {
+        "given": [
+          "the filter-param validator from packages/core"
+        ],
+        "when": "the validator is called with one param per row: priority_id \"1\" · \"4\" · \"1,3\" · \" 1 , 2 \" · \"2,2\" · \"\" · \"%20\" decoded to \" \" · \"0\" · \"5\" · \"1,,2\" · \",\" · \"abc\" · \"1.5\"; type_id \"1\" · \"7\" · \"8\" · \"0\"; custom_automation_type \"0\" · \"2\" · \"3\" · \"-1\"",
+        "then": [
+          "valid: priority \"1\", \"4\", \"1,3\", \" 1 , 2 \" (entries trimmed) and \"2,2\" (repeats allowed); type \"1\", \"7\"; automation \"0\", \"2\"",
+          "not set, no error: \"\" and \" \"",
+          "exactly \"Priority must be one of 1, 2, 3, 4.\" for \"0\", \"5\", \"1,,2\", \",\", \"abc\", \"1.5\"",
+          "exactly \"Type must be one of 1, 2, 3, 4, 5, 6, 7.\" for \"8\", \"0\"; exactly \"Automation status must be one of 0, 1, 2.\" for \"3\", \"-1\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-007",
+      "title": "A filter param sent twice gives that param's message",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The rule is one pure function in packages/core with no I/O, shared by the API and the UI.",
+      "scenario": {
+        "given": [
+          "the filter-param validator from packages/core, given the query as a multi-map"
+        ],
+        "when": "the validator is called for each row with the param twice: priority_id=1&priority_id=2 · type_id=1&type_id=1 · custom_automation_type=0&custom_automation_type=1 · refs=a&refs=b · filter=a&filter=b",
+        "then": [
+          "exactly \"Priority must be one of 1, 2, 3, 4.\", \"Type must be one of 1, 2, 3, 4, 5, 6, 7.\", \"Automation status must be one of 0, 1, 2.\", \"Refs must be text.\", \"Filter must be text.\" in that row order"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-008",
+      "title": "With several invalid params only the first in AC5 order is returned",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The rule is one pure function in packages/core with no I/O, shared by the API and the UI.",
+      "scenario": {
+        "given": [
+          "the filter-param validator from packages/core"
+        ],
+        "when": "the validator is called for each row: priority_id=9&type_id=9 · type_id=9&custom_automation_type=9 · custom_automation_type=9&refs=<251 chars> · refs=<251 chars>&filter=<251 chars>",
+        "then": [
+          "the single error is, per row: \"Priority must be one of 1, 2, 3, 4.\" · \"Type must be one of 1, 2, 3, 4, 5, 6, 7.\" · \"Automation status must be one of 0, 1, 2.\" · \"Refs must be at most 250 characters.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-009",
+      "title": "Every role sees the filter controls with their labels, in an open and in a completed project",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC1",
+        "REQ-013.AC8"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) for project \"Demo\" with section S1; a fresh render per row"
+        ],
+        "when": "the page renders for each row: Admin, Lead, Tester, Viewer × open project · Viewer in a completed project",
+        "then": [
+          "filter-priority, filter-type and filter-automation are multi-selects with the options \"Low, Medium, High, Critical\", \"Functional, Regression, Smoke, Security, Performance, Usability, Other\" and \"None, Planned, Automated\"",
+          "filter-section, filter-refs (label \"Refs\"), case-search (label \"Search title or ID\") and filter-clear (\"Clear filters\") are rendered and enabled",
+          "the same controls are rendered for the completed project"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-010",
+      "title": "The Section filter lists \"All sections\" first, then every section in tree order indented by depth",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) with sections P (children Ch1, Ch2; Ch1 has child G) and Q"
+        ],
+        "when": "the filter-section options are read",
+        "then": [
+          "the options are, in order: \"All sections\", P (depth 0), Ch1 (depth 1), G (depth 2), Ch2 (depth 1), Q (depth 0)",
+          "each option is indented by its depth; \"All sections\" is selected by default"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-011",
+      "title": "Values in one multi-select combine with OR and the filters combine with AND in one get_cases request",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC1",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked), no filter set"
+        ],
+        "when": "the URL is opened with priority_id=3,4&type_id=1&refs=A-1&filter=login&subtree_section_id=<P>",
+        "then": [
+          "the first get_cases request carries priority_id with exactly the entries 3 and 4, type_id=1, refs=A-1, filter=login and subtree_section_id=<P>, and no other filter param",
+          "filter-priority shows High and Critical selected, filter-type Functional, filter-section P, filter-refs \"A-1\", case-search \"login\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-012",
+      "title": "The count reads \"<n> cases\" for the total across pages, \"1 case\" for one and \"0 cases\" with \"No test cases match.\" for none",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC2"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) with filter=login set; section S1 is selected and has no direct cases; the mocked matching cases come as pages of 250 linked by _links.next"
+        ],
+        "when": "the page renders for each row of mocked matching cases: 0 (one empty page) · 1 (one page) · 2 (one page) · 5000 (20 pages of 250, the last with _links.next null)",
+        "then": [
+          "cases-count reads exactly \"0 cases\" · \"1 case\" · \"2 cases\" · \"5000 cases\" (no thousands separator)",
+          "for 0: cases-no-match reads exactly \"No test cases match.\" and cases-empty is not rendered",
+          "for 1, 2 and 5000: cases-no-match is not rendered"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-013",
+      "title": "With no filter the list is the REQ-012.AC11 section list: no count, no section names, \"No cases in this section.\" when empty",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC2",
+        "REQ-013.AC4"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked), no filter in the URL, selected section S1 with no direct cases"
+        ],
+        "when": "the page renders",
+        "then": [
+          "cases-empty reads \"No cases in this section.\"",
+          "cases-count, cases-no-match and case-section are not rendered",
+          "the only get_cases request carries section_id=<S1> and no filter param"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-014",
+      "title": "While a filtered request is pending, cases-loading is shown",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) with priority_id=3 and filter=login set by URL; get_cases is held pending"
+        ],
+        "when": "the page renders",
+        "then": [
+          "cases-loading is shown and no case-row, cases-count or cases-error is rendered"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-015",
+      "title": "With a filter set each row shows its section's name",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC4"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) with filter=login; the response holds C1 in section \"P\" and C5 in section \"Ch\""
+        ],
+        "when": "the page renders",
+        "then": [
+          "two case-row are shown, in response order",
+          "the C1 row's case-section reads \"P\" and the C5 row's reads \"Ch\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-016",
+      "title": "Clicking a section name while filters are set changes the selected section and the Add case target but not the list or the filters",
+      "section": "Repository/Search and filter",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC4",
+        "REQ-013.AC7"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester on the repository page (API mocked) with ?section_id=<P>&filter=login; the list shows C1 and C5"
+        ],
+        "when": "the Tester clicks the section-name of Ch",
+        "then": [
+          "the URL has section_id=<Ch> and still filter=login",
+          "no new get_cases request is sent; the list still shows C1 and C5 and case-search still reads \"login\"",
+          "case-add opens the editor for section Ch (/projects/<id>/cases/new?section_id=<Ch>)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-017",
+      "title": "Clear filters empties all six controls and returns to the REQ-012.AC11 list of the selected section",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC1",
+        "REQ-013.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) with ?section_id=<Ch>&priority_id=3&type_id=1&custom_automation_type=0&subtree_section_id=<P>&refs=A-1&filter=login"
+        ],
+        "when": "filter-clear is clicked",
+        "then": [
+          "all six controls are empty (filter-section shows \"All sections\")",
+          "the URL keeps section_id=<Ch> and has no filter param",
+          "the next get_cases request carries section_id=<Ch> and no filter param; cases-count and case-section are not rendered"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-018",
+      "title": "Refs and search inputs take at most 250 characters, also when longer text is pasted",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC1",
+        "REQ-013.AC3"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked)"
+        ],
+        "when": "for each row into filter-refs and into case-search: type 250 characters · type 251 characters · paste 300 characters, then press Enter",
+        "then": [
+          "both inputs have maxlength=\"250\"",
+          "the input value has 250 characters in every row (the first 250 of the typed or pasted text)",
+          "the request carries exactly that 250-character value; no request has a longer value"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-019",
+      "title": "Opening, reloading or going Back to a URL with filters restores the controls and the filtered list",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page in a router (API mocked); history: ?section_id=<P> then ?section_id=<P>&priority_id=3&filter=login, then the case page of C1"
+        ],
+        "when": "for each row: open the filtered URL directly · reload it · press browser Back from the case page",
+        "then": [
+          "filter-priority shows High and case-search shows \"login\"",
+          "get_cases is sent with priority_id=3 and filter=login, and the list shows the mocked matching rows with cases-count"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-020",
+      "title": "A URL filter value that AC5 would reject is ignored for that filter only",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked); project \"Demo\"; section X belongs to project \"Other\"; get_cases answers 200 for valid params"
+        ],
+        "when": "the URL is opened for each row: ?priority_id=9&type_id=1 · ?priority_id=1,,2&filter=login · ?filter=<251 characters>&type_id=1 · ?subtree_section_id=abc&priority_id=3 · ?subtree_section_id=99999&priority_id=3 · ?subtree_section_id=<X>&priority_id=3 · ?filter=a&filter=b&type_id=1",
+        "then": [
+          "the get_cases request carries only the valid params: type_id=1 · filter=login · type_id=1 · priority_id=3 · priority_id=3 · priority_id=3 · type_id=1",
+          "the control of the ignored filter is empty (filter-section shows \"All sections\" for the subtree rows); cases-error is not rendered"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-021",
+      "title": "Selects apply at once; text applies on Enter or 300 ms after the last keystroke",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC7"
+      ],
+      "technique": [
+        "Boundary",
+        "State transition"
+      ],
+      "why_layer": "Timing is checked with fake timers in a component test (no sleeps, TP §6.3); no API is needed.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) with fake timers, no filter set"
+        ],
+        "when": "for each row: choose High in filter-priority · type \"log\" in case-search and press Enter · type \"log\" and advance 299 ms, then 1 ms · type \"lo\", advance 200 ms, type \"g\", advance 299 ms, then 1 ms",
+        "then": [
+          "select: one get_cases request with priority_id=3 at once",
+          "Enter: one request with filter=log at once, and none after 300 ms",
+          "typing: no request at 299 ms, one request with filter=log at 300 ms",
+          "typing with a pause: no request at 299 ms after \"g\"; at 300 ms exactly one, with filter=log"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-022",
+      "title": "A response for earlier filter values that arrives late is not shown, also when it is an error or comes after Clear filters",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) with section S1 selected; request A (priority_id=3) is held pending; a fresh render per row"
+        ],
+        "when": "for each row: Critical replaces High in filter-priority, B (priority_id=4) answers with 2 cases, then A answers with 7 · the same, but A answers 500 · filter-clear is clicked, the AC11 request for S1 answers with 1 case, then A answers with 7",
+        "then": [
+          "row 1: the list shows the 2 cases of B and cases-count reads \"2 cases\"; A's rows are never shown",
+          "row 2: the list shows the 2 cases of B; cases-error is not rendered",
+          "row 3: the REQ-012.AC11 list of S1 (1 case-row) is shown; cases-count and A's rows are not rendered"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-023",
+      "title": "Changing a filter while pages are being fetched abandons the earlier pages; the count is the total for the current values",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC6",
+        "REQ-013.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked); for filter=a the first get_cases page has 250 cases and _links.next set, and the second page is held pending"
+        ],
+        "when": "case-search is changed to \"b\" and Enter is pressed; the mocked response for filter=b has 3 cases and _links.next null",
+        "then": [
+          "no get_cases request with filter=a is sent after the change; the held page, released later, is not shown",
+          "the list shows the 3 cases and cases-count reads \"3 cases\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-024",
+      "title": "Filtered results are fetched page by page until _links.next is null; the count covers every page",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC2",
+        "REQ-013.AC6"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) with filter=login: page 1 has 250 cases and _links.next with filter=login&offset=250; page 2 has 1 case and _links.next null"
+        ],
+        "when": "the page renders",
+        "then": [
+          "exactly two get_cases requests are sent, the second to the _links.next URL",
+          "251 case-row are shown and cases-count reads \"251 cases\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-025",
+      "title": "The case page link case-back returns to the section list without filters",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC7"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "case-back is a link rendered by the case page; its target is visible in a component test.",
+      "scenario": {
+        "given": [
+          "the case page of C5 (section Ch), opened from ?section_id=<P>&filter=login (API mocked)"
+        ],
+        "when": "case-back is clicked",
+        "then": [
+          "the URL is the repository page with section_id=<Ch> and no filter param (REQ-012.AC11; owner decision Q5)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-026",
+      "title": "The stored-case query matches titles and refs literally (% _ \\) and with toLowerCase case folding on real SQLite",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC3",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The risk is the SQLite query: LIKE treats % and _ as wildcards and folds ASCII only; only a real database shows it.",
+      "scenario": {
+        "given": [
+          "the case repository on in-memory SQLite with cases titled \"100% done\", \"1000 done\", \"a_b\", \"axb\", \"CAFÉ\", \"ΟΔΟΣ\", \"path c:\\tmp\", \"c:tmp\" and refs \"A_1\", \"AX1\"; no title holds a lowercase é; a fresh database"
+        ],
+        "when": "the repository is queried for each row: filter \"100%\" · filter \"a_b\" · filter \"é\" · filter \"οδος\" · filter \"c:\\tmp\" · refs \"a_1\"",
+        "then": [
+          "\"100%\" returns only \"100% done\"",
+          "\"a_b\" returns only \"a_b\"",
+          "\"é\" returns \"CAFÉ\"",
+          "\"οδος\" returns \"ΟΔΟΣ\"",
+          "\"c:\\tmp\" returns only \"path c:\\tmp\"",
+          "refs \"a_1\" returns only the case with \"A_1\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-027",
+      "title": "get_cases returns exactly the cases that meet every set filter inside the scope, in REQ-012.AC10 order (2-way)",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC1",
+        "REQ-013.AC3",
+        "REQ-013.AC4",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Pairwise"
+      ],
+      "why_layer": "Each row proves that the params, the subtree query and the matchers work together through the real route and database; L1 proves each rule on its own.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-013-TC-027.model.json",
+        "strength": 2,
+        "rows": "artifacts/pairwise/REQ-013-TC-027.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; a fresh database per row with fixture F13 created in this order (IDs 1–14): top-level sections P and Q, Ch a child of P (tree order P, Ch, Q); cases as \"section title priority/type/automation refs\": C1 P \"Login works\" 1/1/0 \"A-1, A-10\"; C2 P \"Logout\" 2/2/1 null; C3 P \"LOGIN audit\" 3/3/2 \"a-1\"; C4 P \"Export\" 3/1/2 \"B-2\"; C5 Ch \"login timeout\" 3/1/1 \"A-10\"; C6 Ch \"Login reset\" 3/2/0 \"B-2\"; C7 Ch \"Login lockout\" 2/3/1 \"A-1\"; C8 Ch \"Session\" 3/1/0 \"A-1\"; C9 Q \"Login with SSO\" 2/2/2 \"a-1\"; C10 Q \"Profile\" 3/3/1 \"B-2\"; C11 Q \"Login help\" 1/1/1 \"A-12\"; C12 Q \"Settings\" 4/2/0 \"A-1\"; C13 P \"Import c8 data\" 1/2/1 \"a-1\"; C14 P \"C8 regression\" 2/1/2 \"A-10\"",
+          "classes: priority one_High_3 \"3\", several \"1,2\"; type one \"1\", several \"2,3\"; automation one \"0\", several \"1,2\"; refs substring_other_case \"a-1\"; filter title_substring_other_case \"LOGIN\", id_form \"c8\"; scope whole_project (no section param), subtree_parent subtree_section_id=P, subtree_leaf subtree_section_id=Ch, section_id_direct section_id=P; unset = param absent"
+        ],
+        "when": "get_cases/{project_id} is sent with the row's params",
+        "then": [
+          "200; cases (IDs in order) per row: 1 C1, C3, C5, C6, C7, C9, C11 · 2 C1, C13, C14, C7 · 3 C8 · 4 C4 · 5 C6 · 6 C13 · 7 C8 · 8 C1 · 9 C7 · 10 C5, C8 · 11 C7 · 12 C13 · 13 C14 · 14 C1, C6, C8, C12 · 15 C1, C2, C3, C4, C13, C14",
+          "size equals the number of cases listed"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-028",
+      "title": "An ID search finds the case with exactly that ID, not a prefix, plus every title that contains the text",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC3",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The ID match is a union with the title match inside the real query; only the route and database together show it.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; project \"Demo\" with section S1 and 120 cases titled \"T\" (IDs 1–120), except C40 titled \"Retry 12 times\"; a fresh database"
+        ],
+        "when": "get_cases/{Demo} is sent for each row: filter=12 · filter=C12 · filter=c120 · filter=012",
+        "then": [
+          "filter=12: cases C12, C40 (C112 and C120 are not listed)",
+          "filter=C12: C12 only",
+          "filter=c120: C120 only",
+          "filter=012: C12 only"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-029",
+      "title": "The ID match applies only inside the chosen section scope",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC4",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Scope and ID match are combined in the real query; L1 has no tree.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; project \"Demo\" with top-level sections P (case C1 \"Alpha\") and Q (case C2 \"Beta\"); a fresh database"
+        ],
+        "when": "get_cases/{Demo} is sent for each row: filter=C2&subtree_section_id=<P> · filter=C2&section_id=<P> · filter=C2",
+        "then": [
+          "the first two rows: 200, size 0, cases []",
+          "the third row: 200, cases [C2]"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-030",
+      "title": "section_id and subtree_section_id together combine with AND",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Two scope params meet in the real query over the stored tree.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; project \"Demo\" with P (direct C1), Ch child of P (direct C2) and Q (direct C3); a fresh database"
+        ],
+        "when": "get_cases/{Demo} is sent for each row: section_id=<Ch>&subtree_section_id=<P> · section_id=<P>&subtree_section_id=<P> · section_id=<Q>&subtree_section_id=<P>",
+        "then": [
+          "cases per row: [C2] · [C1] · []"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-031",
+      "title": "An unknown, deleted, foreign or non-integer subtree_section_id gives the ID error before the value checks; a repeated one comes after them",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Whether a section ID exists in this project needs the database.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; project \"Demo\" with section P; section D of \"Demo\" was deleted; project \"Other\" with section O; a fresh database"
+        ],
+        "when": "get_cases/{Demo} is sent for each row: subtree_section_id=99999 · =<D> · =<O> · =abc · subtree_section_id=<P>&subtree_section_id=<P> · subtree_section_id=99999&priority_id=9 · subtree_section_id=<P>&subtree_section_id=<P>&priority_id=9",
+        "then": [
+          "rows 1–6: 400 { \"error\": \"Field :subtree_section_id is not a valid ID.\" }",
+          "row 7: 400 { \"error\": \"Priority must be one of 1, 2, 3, 4.\" } (AC5 lists subtree_section_id sent twice after the list-value checks)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-032",
+      "title": "Identity checks come before the filter checks, repeated params give their 400 through the real parser, and Viewer gets 400 not 403",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC5",
+        "REQ-013.AC8"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The order of checks and the query-string parser (repeated keys become arrays) live in the wired route.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; project \"Demo\" with section P; a fresh database"
+        ],
+        "when": "for each row: get_cases/99999?priority_id=9 · get_cases/{Demo}?section_id=99999&subtree_section_id=99999 · get_cases/{Demo}?priority_id=9 · get_cases/{Demo}?filter=<251 characters> · get_cases/{Demo}?priority_id=1&priority_id=2 · ?type_id=1&type_id=1 · ?custom_automation_type=0&custom_automation_type=1 · ?refs=a&refs=b · ?filter=a&filter=b",
+        "then": [
+          "400 per row: \"Field :project_id is not a valid ID.\" · \"Field :section_id is not a valid ID.\" · \"Priority must be one of 1, 2, 3, 4.\" · \"Filter must be at most 250 characters.\" · \"Priority must be one of 1, 2, 3, 4.\" · \"Type must be one of 1, 2, 3, 4, 5, 6, 7.\" · \"Automation status must be one of 0, 1, 2.\" · \"Refs must be text.\" · \"Filter must be text.\"",
+          "no row returns 200, 403 or 500"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-033",
+      "title": "With filters, offset and limit page over the matching cases and _links.next carries all six filter params",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC6"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Paging is computed by the real route over the database (REQ-030.AC3).",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; project \"Demo\" with section P (child Ch) and section Q; under P and Ch 251 cases that meet all six filters (priority 3, type 1, automation 0, refs \"A-1\", title \"login …\"); 49 more cases that each miss exactly one of them (priority, type, automation, refs, title, or placed in Q); a fresh database"
+        ],
+        "when": "get_cases/{Demo}?priority_id=3&type_id=1&custom_automation_type=0&refs=a-1&filter=login&subtree_section_id=<P>&limit=250 is sent, then its _links.next is followed",
+        "then": [
+          "the first response: offset 0, limit 250, size 250, matching cases only in AC10 order; _links.next contains priority_id=3, type_id=1, custom_automation_type=0, refs=a-1, filter=login, subtree_section_id=<P>, offset=250 and limit=250",
+          "the followed link: size 1, the 251st matching case, _links.next null"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-034",
+      "title": "Search and filters give the same results to every role, in an open and in a completed project",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC8"
+      ],
+      "technique": [
+        "Permission matrix"
+      ],
+      "why_layer": "The role and project-state checks are in the wired route; the read must not trip the read-only rule.",
+      "scenario": {
+        "given": [
+          "project \"Demo\" with section P and cases C1 (priority 3) and C2 (priority 1); a fresh database per row"
+        ],
+        "when": "get_cases/{Demo}?priority_id=3 is sent for each row (all 8 combinations): Admin, Lead, Tester, Viewer × open, completed (each via its session); plus Viewer via API key (PER-006) in the completed project",
+        "then": [
+          "every row: 200 with cases [C1]; no row returns 403 or the read-only 400"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-035",
+      "title": "With 5,000 cases a filter matching all and one matching none finish within 1 s (NFR-1)",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC6"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Query cost at volume shows only with the real database and route (as REQ-011-TC-041).",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; project \"Demo\" with a chain of 50 sections and 5,000 cases spread over them, every case title containing \"case\" (seed builder)"
+        ],
+        "when": "for each row, all pages are fetched by following _links.next: priority_id=1,2,3,4&filter=case&subtree_section_id=<top of chain> · filter=zzz",
+        "then": [
+          "row 1: 20 pages, 5,000 cases in total, all pages together answer within 1 s",
+          "row 2: one page, size 0, _links.next null, within 1 s"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-036",
+      "title": "A filter that matches nothing returns 200 with no cases",
+      "section": "Repository/Search and filter",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC2",
+        "REQ-013.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The empty result of the real route is the API side of \"No test cases match.\".",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; project \"Demo\" with cases C1 \"Login\" (refs \"A-1\") and C2 \"Logout\" (refs null); a fresh database"
+        ],
+        "when": "get_cases/{Demo} is sent for each row: refs=Z-9 · filter=zzz · priority_id=4",
+        "then": [
+          "every row: 200, size 0, cases [], _links.next null"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-013-TC-037",
+      "section": "Repository/Search and filter",
+      "risk": "Standard",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "title": "A failed filtered request shows \"Could not load test cases.\" and keeps the control values",
+      "persona": "PER-004",
+      "layer": "L1",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC2"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) with priority_id=3 and filter=login set by URL; get_cases answers 500"
+        ],
+        "when": "the page renders and the request completes",
+        "then": [
+          "cases-error (role=\"alert\") reads exactly \"Could not load test cases.\"; cases-loading is gone",
+          "filter-priority still shows High and case-search still shows \"login\""
+        ]
+      }
+    },
+    {
+      "key": "REQ-013-TC-038",
+      "section": "Repository/Search and filter",
+      "risk": "Standard",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "title": "Once a filter is set, the request leaves out section_id so the whole project, or the Section filter subtree, is searched",
+      "persona": "PER-004",
+      "layer": "L1",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC4",
+        "REQ-013.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Component behaviour of the repository page with the API mocked; the server side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) opened at ?section_id=<Ch>; a fresh render per row"
+        ],
+        "when": "for each row: the URL is ?section_id=<Ch>&filter=login · P is chosen in filter-section",
+        "then": [
+          "row 1: the get_cases request carries filter=login and no section_id",
+          "row 2: the get_cases request carries subtree_section_id=<P> and no section_id"
+        ]
+      }
+    },
+    {
+      "key": "REQ-013-TC-039",
+      "section": "Repository/Search and filter",
+      "risk": "Standard",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "title": "Choosing filters writes them to the URL under the AC5 names beside section_id",
+      "persona": "PER-004",
+      "layer": "L1",
+      "refs": [
+        "REQ-013",
+        "REQ-013.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The URL is router state of the page component; it is visible in a component test with a memory router.",
+      "scenario": {
+        "given": [
+          "the repository page in a memory router (API mocked) at ?section_id=<P>, no filter; a fresh render per row"
+        ],
+        "when": "for each row: High and Critical are chosen in filter-priority · Functional in filter-type · None in filter-automation · Ch in filter-section · \"A-1\" + Enter in filter-refs · \"login\" + Enter in case-search",
+        "then": [
+          "the URL query is, per row: section_id=<P>&priority_id=3,4 · section_id=<P>&type_id=1 · section_id=<P>&custom_automation_type=0 · section_id=<P>&subtree_section_id=<Ch> · section_id=<P>&refs=A-1 · section_id=<P>&filter=login"
+        ]
+      }
+    }
+  ]
+}

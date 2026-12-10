@@ -1,0 +1,191 @@
+{
+  "feature": "REQ-013 get_cases filter combination: priority x type x automation x refs x filter (search) x scope (AC1, AC3, AC4, AC5); Standard tier. Fixture F13 and the case set of each class are in REQ-013-TC-027's given; no-match values are covered in TC-012 and TC-036.",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "043d87d6bcbfd576",
+  "strength": 2,
+  "parameters": [
+    "priority_id",
+    "type_id",
+    "custom_automation_type",
+    "refs",
+    "filter",
+    "scope"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "priority_id": "unset",
+        "type_id": "unset",
+        "custom_automation_type": "unset",
+        "refs": "unset",
+        "filter": "title_substring_other_case",
+        "scope": "whole_project"
+      },
+      "seed": true
+    },
+    {
+      "id": 2,
+      "values": {
+        "priority_id": "several_Low_1_Medium_2",
+        "type_id": "unset",
+        "custom_automation_type": "unset",
+        "refs": "substring_other_case",
+        "filter": "unset",
+        "scope": "subtree_parent"
+      },
+      "seed": true
+    },
+    {
+      "id": 3,
+      "values": {
+        "priority_id": "unset",
+        "type_id": "one_Functional_1",
+        "custom_automation_type": "one_None_0",
+        "refs": "substring_other_case",
+        "filter": "id_form",
+        "scope": "subtree_leaf"
+      }
+    },
+    {
+      "id": 4,
+      "values": {
+        "priority_id": "one_High_3",
+        "type_id": "one_Functional_1",
+        "custom_automation_type": "several_Planned_1_Automated_2",
+        "refs": "unset",
+        "filter": "unset",
+        "scope": "section_id_direct"
+      }
+    },
+    {
+      "id": 5,
+      "values": {
+        "priority_id": "one_High_3",
+        "type_id": "several_Regression_2_Smoke_3",
+        "custom_automation_type": "one_None_0",
+        "refs": "unset",
+        "filter": "title_substring_other_case",
+        "scope": "subtree_parent"
+      }
+    },
+    {
+      "id": 6,
+      "values": {
+        "priority_id": "several_Low_1_Medium_2",
+        "type_id": "several_Regression_2_Smoke_3",
+        "custom_automation_type": "several_Planned_1_Automated_2",
+        "refs": "substring_other_case",
+        "filter": "id_form",
+        "scope": "whole_project"
+      }
+    },
+    {
+      "id": 7,
+      "values": {
+        "priority_id": "one_High_3",
+        "type_id": "unset",
+        "custom_automation_type": "unset",
+        "refs": "unset",
+        "filter": "id_form",
+        "scope": "subtree_leaf"
+      }
+    },
+    {
+      "id": 8,
+      "values": {
+        "priority_id": "several_Low_1_Medium_2",
+        "type_id": "one_Functional_1",
+        "custom_automation_type": "one_None_0",
+        "refs": "substring_other_case",
+        "filter": "title_substring_other_case",
+        "scope": "section_id_direct"
+      }
+    },
+    {
+      "id": 9,
+      "values": {
+        "priority_id": "unset",
+        "type_id": "several_Regression_2_Smoke_3",
+        "custom_automation_type": "several_Planned_1_Automated_2",
+        "refs": "unset",
+        "filter": "unset",
+        "scope": "subtree_leaf"
+      }
+    },
+    {
+      "id": 10,
+      "values": {
+        "priority_id": "one_High_3",
+        "type_id": "one_Functional_1",
+        "custom_automation_type": "unset",
+        "refs": "substring_other_case",
+        "filter": "unset",
+        "scope": "whole_project"
+      }
+    },
+    {
+      "id": 11,
+      "values": {
+        "priority_id": "several_Low_1_Medium_2",
+        "type_id": "unset",
+        "custom_automation_type": "several_Planned_1_Automated_2",
+        "refs": "unset",
+        "filter": "title_substring_other_case",
+        "scope": "subtree_leaf"
+      }
+    },
+    {
+      "id": 12,
+      "values": {
+        "priority_id": "unset",
+        "type_id": "several_Regression_2_Smoke_3",
+        "custom_automation_type": "unset",
+        "refs": "unset",
+        "filter": "id_form",
+        "scope": "section_id_direct"
+      }
+    },
+    {
+      "id": 13,
+      "values": {
+        "priority_id": "unset",
+        "type_id": "one_Functional_1",
+        "custom_automation_type": "several_Planned_1_Automated_2",
+        "refs": "unset",
+        "filter": "id_form",
+        "scope": "subtree_parent"
+      }
+    },
+    {
+      "id": 14,
+      "values": {
+        "priority_id": "unset",
+        "type_id": "unset",
+        "custom_automation_type": "one_None_0",
+        "refs": "unset",
+        "filter": "unset",
+        "scope": "whole_project"
+      }
+    },
+    {
+      "id": 15,
+      "values": {
+        "priority_id": "unset",
+        "type_id": "unset",
+        "custom_automation_type": "unset",
+        "refs": "unset",
+        "filter": "unset",
+        "scope": "section_id_direct"
+      }
+    }
+  ],
+  "coverage": {
+    "tuples_total": 134,
+    "tuples_covered": 134,
+    "percent": 100,
+    "excluded_by_constraints": 0,
+    "exhaustive": 648
+  },
+  "warnings": []
+}

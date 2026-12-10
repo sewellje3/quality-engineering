@@ -1246,10 +1246,88 @@ references stay valid (REQ-002 and the Epic B record cite AC6).
   copy and move from the case page.
 
 ### REQ-013 Search & filter
-- AC1 Filter cases by section (incl. children), priority, type, automation status, refs text.
-- AC2 Filters combine with AND; result count is shown; empty result shows "No test cases match".
-- AC3 Free-text search over title and ID (`C12` or `12`).
-- Depends on: REQ-011, REQ-012.
+Every role (REQ-002 `view`) narrows the case list of the repository page (EPIC-B intro *Repository page*,
+REQ-012.AC11) by section, priority, type, automation status, refs and search text, to find a case or
+to pick cases. Filtering is done by `get_cases` query params (owner decision Q2, 2026-12-10); there is
+no new route. Field names, IDs and labels are those of REQ-012 Fields (`priority_id` 1 Low, 2 Medium, 3
+High, 4 Critical; `type_id` 1 Functional, 2 Regression, 3 Smoke, 4 Security, 5 Performance, 6
+Usability, 7 Other; `custom_automation_type` 0 None, 1 Planned, 2 Automated). A filter is "set" when
+its control or param has a value after trimming; "no filter" means none of the six is set. Search and
+filters need only `view`, add no route and work the same in a completed project (EPIC-B intro
+*Read-only*; they write nothing).
+- AC1 Controls. Above the case list, any role sees: Priority, Type and Automation status
+  multi-selects (data-testid="filter-priority", "filter-type", "filter-automation") whose options carry
+  the REQ-012 labels; a Section single-select (data-testid="filter-section") with "All sections" first
+  and then one option per section of the project in tree order (REQ-011.AC6), indented by depth;
+  a text input "Refs" (data-testid="filter-refs"); a text input "Search title or ID"
+  (data-testid="case-search"); and a "Clear filters" button (data-testid="filter-clear"). Nothing
+  selected or empty = that filter is not set. Several values of one multi-select combine with OR;
+  different filters, and the search text, combine with AND. "Clear filters" empties all six. `filter-refs` and `case-search` accept at most 250 characters
+  (maxlength="250"; longer pasted text is cut to 250), so the UI never sends a 251-character value.
+- AC2 Result display. When a filter is set, the list shows "<n> cases" (data-testid="cases-count",
+  "1 case" for one, "0 cases" for none; no thousands separator) where n is the number of matching
+  cases across all pages. With none matching, it also shows "No test cases match."
+  (data-testid="cases-no-match") and no `cases-empty`; with no filter the count and `cases-no-match`
+  are not rendered and an empty section shows REQ-012.AC11 "No cases in this section.". While a request
+  is pending the list shows data-testid="cases-loading"; a failed request shows "Could not load test
+  cases." (role="alert", data-testid="cases-error") and keeps the controls' values.
+- AC3 Text matching. Search text and refs text are trimmed (all of the characters that JavaScript `trim`
+  removes) and must be at most 250 characters after trimming; empty after trimming = not set. Search
+  matches the case title, and refs matches the stored `refs` string (REQ-012 Fields), each as a
+  case-insensitive substring: both sides are compared after `String.prototype.toLowerCase()` (no other
+  normalisation). So "é" finds "É"; "ss" does not find "ß"; the title "ΟΔΟΣ" is found by "οδος" (final
+  sigma ς) and not by "οδοσ"; the title "İstanbul" is found by "i̇stanbul" (i plus U+0307) and not by
+  "istanbul";
+  `%`, `_` and `\` match themselves, so "100%" finds only titles containing "100%". Refs "A-1" matches a
+  case with refs "A-1, A-10" and one with only "A-10" (owner decision Q3). A case whose refs are null
+  never matches refs text. Search text of the form `C<n>`, `c<n>` or `<n>`, n a whole number of 1 or
+  more (digits only; "C12", "c12", "12", "012" all mean 12), also matches the case whose ID is exactly n
+  (owner decision Q4): so "12" and "C12" find C12 and not C120, plus every case whose title contains the
+  text. "C0", "0", "Cabc" and "C-1" are not IDs and match titles only.
+- AC4 Scope and rows. With no filter the list is REQ-012.AC11 (the direct cases of the selected section).
+  With any filter set, the list shows the matching cases of the whole project, or, when the Section
+  filter is set, of that section and all its descendants (owner decision Q1), in REQ-012.AC10 order,
+  and each row also shows its section's name (data-testid="case-section"; not shown with no filter).
+  The other filters and the ID match apply inside that scope: a case outside the chosen section is
+  never listed, also when its ID is searched. Selecting a section (REQ-012.AC11) while filters are set
+  changes the selected section, which Add case uses, but not the list. "Clear filters" returns to the
+  REQ-012.AC11 list of the selected section.
+- AC5 API parameters. `get_cases/{project_id}` takes optional query params `priority_id`, `type_id`,
+  `custom_automation_type` (each a comma list of its REQ-012 IDs, entries trimmed, repeats allowed),
+  `refs`, `filter` (the search text of AC3) and `subtree_section_id` (the section and its
+  descendants). They combine with AND (OR inside a comma list), together with the existing
+  `section_id` (direct cases) if both are sent, and are applied before `offset` and `limit`. A value that is
+  empty after trimming (`priority_id=`, `priority_id=%20`) = not set; an empty entry inside a list
+  (`1,,2`, `,`) is invalid. Checks, after the REQ-002.AC2 role check and the *Identity and not
+  found* checks of the project and `section_id`, in this order, the first failure returned as **400**
+  `{ "error": "<message>" }`: `subtree_section_id` unknown, deleted or of another project → "Field
+  :subtree_section_id is not a valid ID."; a list entry of `priority_id`, `type_id` or
+  `custom_automation_type` that is not one of the IDs above (also empty, `abc`, `1.5`) or any of these three
+  params sent twice → "Priority must be one of 1, 2, 3, 4.", "Type must be one of 1, 2, 3, 4, 5, 6, 7.",
+  "Automation status must be one of 0, 1, 2."; `refs` or `filter` sent twice → "Refs must be
+  text.", "Filter must be text."; `subtree_section_id` sent twice → its ID message above; `refs` or `filter` over 250 characters after trimming →
+  "Refs must be at most 250 characters.", "Filter must be at most 250 characters.". Nothing is changed.
+- AC6 Pagination and speed. With filters, `offset` and `limit` (REQ-030.AC3) page over the matching
+  cases only in REQ-012.AC10 order, and `_links.next` carries every filter param so that following it
+  returns the next page of the same matching set (null on the last page). The UI fetches the pages
+  until `_links.next` is null, as REQ-012.AC11 does. In a project of 5,000 cases, applying a filter or
+  search that matches all of them, and one that matches none, finishes (the list or "No test cases
+  match." is shown) in under 1 s (NFR-1), measured from Enter or the select change, not from a
+  keystroke.
+- AC7 URL and trigger. The filters are kept in the URL query of the repository page under the API names
+  of AC5 (`priority_id`, `type_id`, `custom_automation_type` and `subtree_section_id` as comma lists
+  or one ID, `refs`, `filter`), beside `section_id`. A reload, a browser Back and opening a URL restore
+  the controls and the list; clicking a section name (REQ-012.AC11) keeps them. A URL value that
+  AC5 would reject is ignored for that filter only (treated as not set). Select changes apply at once;
+  the text inputs apply on Enter or 300 ms after the last keystroke. The case page link
+  `case-back` is not changed by this REQ (REQ-012.AC11): it returns to the section list without filters.
+  A change of any filter abandons the pages still being fetched for earlier values; only the responses
+  for the current values are shown, and `cases-count` is the total of the current values.
+- AC8 Permissions. Every role, Viewer included, sees the controls and gets filtered `get_cases` results
+  (`view`; no forbidden state exists). In a completed project they work the same.
+- Depends on: REQ-011, REQ-012 · Out of scope: sort, saved filters, search inside steps, preconditions or
+  expected results, filters on estimate, template or dates, highlighting matched text, a keyboard
+  shortcut to focus search, the run-case picker (REQ-021) reusing these filters.
 
 ## Epic C — Execution
 
