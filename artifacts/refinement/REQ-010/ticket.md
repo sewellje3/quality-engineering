@@ -1,7 +1,7 @@
 ---
 req: REQ-010
 title: Projects
-status: ready
+status: in-dev
 round: 2
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-10T12:39:01.671Z
