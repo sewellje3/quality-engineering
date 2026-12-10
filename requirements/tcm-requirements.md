@@ -951,7 +951,7 @@ plain text (owner decision Q6): it is always shown as text, never as HTML or Mar
   can have at most 100 steps."; a field of the other template in the body (`custom_steps` or
   `custom_expected` with template 2, `custom_steps_separated` with template 1) → "<field> is not
   used by the <Text|Steps> template." (the last two inline in data-testid="case-steps-error").
-- AC3 Moved to REQ-014.AC1 (template switch).
+- AC3 Moved to REQ-014 (template switch).
 - AC4 `id` is an integer in the API, assigned once and never reused (*Identity and not found*); the UI
   shows it as `C<id>` (data-testid="case-id") on each `case-row`, on the case page and in the editor
   heading of an existing case.
@@ -998,9 +998,9 @@ plain text (owner decision Q6): it is always shown as text, never as HTML or Mar
   size, _links, history }` (REQ-030.AC3), newest first (`created_on`, then `id`, descending). The case
   page shows one `case-history-row` per entry with the user's name (`case-history-user`), the time as
   `YYYY-MM-DD HH:mm` in the browser's time zone (`case-history-time`) and one `case-history-change`
-  per change, "<Field label>: <old> → <new>" with the labels of Fields and of the values, not API names
+  per change, "<Field label>: <old> → <new>" with the labels of Fields (`custom_steps_separated` is labelled "Step list") and of the values, not API names
   or integer IDs (e.g. "Priority: Medium → High", "Estimate: 5m → 1h 30m"), where null is shown as
-  "(none)" and the steps as "<n> steps"; the API keeps names and integer IDs.
+  "(none)" and the steps as "<n> steps" ("1 step" for one, "0 steps" for none); the API keeps names and integer IDs.
   An unknown case ID returns the *Identity and not found* **400**. The history is removed with the case
   (AC12).
 - AC8 Permissions: Add case, Edit and Delete are not rendered for Viewer, the Case editor
@@ -1029,8 +1029,10 @@ plain text (owner decision Q6): it is always shown as text, never as HTML or Mar
   above, `section_id`, `project_id` and `id` included (moving is REQ-015), → **400** `{ "error":
   "Field <name> is not accepted." }` (the first such field in body order, checked before AC5) and
   nothing is changed. `update_case` with a `template_id` other than the case's own → **400** "Template
-  can not be changed here." (switching is REQ-014; this check comes right after the extra-field
-  check). The `estimate` string of `get_case` is a valid `update_case` input, so a read-then-write round trip keeps the estimate. `get_case/{case_id}` returns the case;
+  can not be changed here." (this check comes right after the extra-field check), except `template_id`
+  1 on a Steps case, which is the switch of REQ-014 (Text to Steps does not exist in v1, so `template_id`
+  2 on a Text case still gets this 400). The template of the AC2 and AC5 checks of the template fields
+  is the case's template at write time (on add, the sent one). The `estimate` string of `get_case` is a valid `update_case` input, so a read-then-write round trip keeps the estimate. `get_case/{case_id}` returns the case;
   `get_cases/{project_id}` (optional query `section_id`: only the cases directly in that section; an
   unknown or foreign one → **400** "Field :section_id is not a valid ID.") returns `{ offset, limit,
   size, _links, cases }` (REQ-030.AC3) ordered by section (the order of REQ-011.AC6), then `id`
@@ -1071,8 +1073,9 @@ plain text (owner decision Q6): it is always shown as text, never as HTML or Mar
   with no data request, also for an unknown ID; Tester, Lead and Admin with an unknown or deleted
   project, section or case ID get "Not found" (*Identity and not found*); on Add, a missing `section_id`, or one not in that
   project, also shows "Not found". The form has the fields
-  `case-title-input`, `case-template-input` (Text or Steps; choosable on Add, shown as text and not
-  changeable on Edit), `case-priority-input`, `case-type-input`, `case-refs-input`,
+  `case-title-input`, `case-template-input` (Text or Steps; choosable on Add; on Edit of a Steps case it
+  offers the switch to Text of REQ-014, on Edit of a Text case the template is shown as the text "Text" and
+  `case-template-input` is not rendered), `case-priority-input`, `case-type-input`, `case-refs-input`,
   `case-estimate-input`, `case-preconditions-input`, `case-automation-input` and the AC1 or AC2 fields
   of the template, with Save `case-save` and Cancel `case-cancel` (Cancel stores nothing and returns to
   the case list on Add and to the case page on Edit). Selects show the labels of Fields; Add starts
@@ -1081,18 +1084,75 @@ plain text (owner decision Q6): it is always shown as text, never as HTML or Mar
   on the page and keeps the values.
 - Depends on: REQ-002 (roles, forbidden page), REQ-010 (completed project for AC9; `case_count` for
   AC12; last activity for AC13), REQ-011 (sections, the section list and tree order) · Out of scope:
-  the template switch (REQ-014), copy and move (REQ-015), search and filter (REQ-013), restoring a
+  the template switch (REQ-014, which relaxes AC10 and AC14 for Steps to Text), copy and move (REQ-015), search and filter (REQ-013), restoring a
   case or an earlier version, bulk edit, attachments, custom fields, drag-and-drop of steps.
 
 ### REQ-014 Template switch
-A case's template can be changed in the Case editor (REQ-012). Owner decision E6, 2026-12-09: split
-from REQ-012.AC3.
-- AC1 Switching the template from Steps to Text, after the user confirms, concatenates the steps into
-  the Text template's Steps and Expected Result fields.
-- AC2 Cancelling the confirmation leaves the template and the steps unchanged.
-- AC3 The switch is saved only by `update_case`, so its permission and read-only cases are those of
-  REQ-012.AC8 (Viewer: 403, no Case editor) and REQ-012.AC9 (completed project); this REQ adds none.
-- Depends on: REQ-012 · Out of scope: switching from Text to Steps.
+Tester, Lead and Admin (PER-003, PER-002, PER-001) can switch a Steps case to the Text template in the
+Case editor (REQ-012.AC14), so that a case whose steps no longer need a list can be kept as free text.
+The switch removes the step list for good (High risk: data loss). Owner decision E6, 2026-12-09: split
+from REQ-012.AC3; owner decisions of 2026-12-10: the server merges (Q2), REQ-012.AC10 and AC14 allow
+Steps to Text only (Q3). Shared rules: EPIC-B intro *Read-only*, *Identity and not found* and
+*Cascade and history*.
+The merge (done by the server, on `update_case`): `custom_steps` is the line "<n>. <content>" for
+every step, `custom_expected` is the line "<n>. <expected>" for every step whose `expected` is not
+null (n is the step's own number, counted from 1, so the numbers can skip), lines joined by "\n", with
+content and expected copied as they are (not trimmed, line breaks inside them kept). With 0 steps, or
+no step with an expected result, the field is null. Example: steps ("Open page", null), ("Log in",
+"Dashboard shows") give Steps "1. Open page\n2. Log in" and Expected Result "2. Dashboard shows".
+- AC1 On Edit of a Steps case in a project that is not completed, `case-template-input` offers Text.
+  Choosing it opens a dialog "Switch to Text? On save, the steps (<n>) are merged into Steps and Expected
+  Result and the step list is removed." (n = the steps in the form now, also 0 or 1) with Confirm
+  (data-testid="template-switch-confirm") and Cancel (data-testid="template-switch-cancel"). Confirm
+  closes the dialog, leaves `case-template-input` showing Text and shows a notice
+  (data-testid="template-switch-notice") "The steps are merged when you save." above the step rows,
+  which stay and can still be edited; nothing is stored until `case-save`, and `case-cancel` still
+  stores nothing and returns to the case page (REQ-012.AC14). Choosing Steps again before saving
+  removes the notice and drops the pending switch.
+- AC2 Cancel in the dialog closes it, sends no request, shows Steps again in `case-template-input`
+  and leaves the case, the step rows and the user's unsaved edits in them as they were.
+- AC3 Save after Confirm sends one `update_case` with `template_id` 1 and, when the user changed
+  them, `custom_steps_separated` (the whole list as in the form) and any other changed field
+  (REQ-012.AC10). The server applies the step edits first (REQ-012.AC2 and AC5 checks, first failure
+  wins), then merges the resulting list, and returns **200** with the case: `template_id` 1,
+  `custom_steps` and `custom_expected` as merged, `custom_steps_separated` null. A direct API caller
+  sends the same body. `custom_steps` or `custom_expected` in a body with this switch → **400**
+  "<field> is not used by the Steps template." (REQ-012.AC10: the check is against the stored template)
+  and nothing changes.
+- AC4 If the merged `custom_steps` is over 10,000 characters → **400** `{ "error": "Steps must be at
+  most 10,000 characters." }`; else if the merged `custom_expected` is over 10,000 → **400**
+  "Expected Result must be at most 10,000 characters." (the REQ-012.AC5 limit, "\n" counts as one
+  character). Nothing is stored, the case stays a Steps case with its steps, the editor shows the
+  message inline (data-testid="case-template-error"), stays on the page and keeps the
+  form values and the pending switch. This check runs after the REQ-012.AC9 checks, so a completed
+  project returns its *Read-only* error first.
+- AC5 After a saved switch the case is a Text case, with `custom_steps_separated` null; the old steps
+  are kept only in the history (`get_history_for_case`). The switch adds one history entry
+  (REQ-012.AC7) with these changes in the Fields order: `template_id` 2 → 1, `custom_steps` null →
+  text and `custom_expected` null → text (each only when not null), `custom_steps_separated` list →
+  null (old = the list stored before the request, not the list after step edits in the same body; the
+  edited list survives only as merged text), and any other field changed in the same request. `updated_on` changes and the project's
+  `last_activity_on` is set (REQ-012.AC10, AC13). Tests already in runs keep their snapshot and runs
+  are unchanged (*Cascade and history*). On the case page the step list's change reads "Step list: <n> steps → (none)" (the label of
+  `custom_steps` stays "Steps"). The switch can not be undone: there is no way back to Steps.
+- AC6 On Edit of a Text case the template is shown as the text "Text" and `case-template-input` is
+  not rendered, and
+  `update_case` with `template_id` 2 still returns **400** "Template can not be changed here."
+  (REQ-012.AC10). `template_id` equal to the case's own template is not a switch and changes nothing by
+  itself (REQ-012.AC7: a save that changes no field adds no history entry).
+- AC7 Stale save. A request with `custom_steps_separated` for a case that is a Text case at write
+  time (for example another user switched it first, or the editor was open on the old state) → **400**
+  "custom_steps_separated is not used by the Text template." (REQ-012.AC10 check against the stored
+  template) and nothing changes; the editor shows it inline in `case-steps-error`, keeps the form and
+  the user reloads the case. A switch of a case whose stored list is empty is valid and gives Steps and
+  Expected Result null. When another save of the steps lands first, the switch merges the steps stored at
+  write time (last write wins, REQ-012.AC10).
+- AC8 Permissions and read-only are those of REQ-012.AC8 and AC9 and add no rule: Viewer gets the
+  forbidden page (no Case editor) and **403** from `update_case`; in a completed project
+  `case-template-input` and the switch controls are not rendered for any role (EPIC-B intro
+  *Read-only*) and `update_case` returns that error.
+- Depends on: REQ-012 · Out of scope: switching from Text to Steps (a later story could split lines into
+  steps), undoing a switch, editing the merged text before saving.
 
 ### REQ-015 Copy and move cases
 A Tester, Lead or Admin copies or moves cases to a section of the same project (owner decisions E6 and

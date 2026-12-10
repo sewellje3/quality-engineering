@@ -1,0 +1,115 @@
+<!-- REQ-014 from requirements/tcm-requirements.md -->
+### REQ-014 Template switch
+Tester, Lead and Admin (PER-003, PER-002, PER-001) can switch a Steps case to the Text template in the
+Case editor (REQ-012.AC14), so that a case whose steps no longer need a list can be kept as free text.
+The switch removes the step list for good (High risk: data loss). Owner decision E6, 2026-12-09: split
+from REQ-012.AC3; owner decisions of 2026-12-10: the server merges (Q2), REQ-012.AC10 and AC14 allow
+Steps to Text only (Q3). Shared rules: EPIC-B intro *Read-only*, *Identity and not found* and
+*Cascade and history*.
+The merge (done by the server, on `update_case`): `custom_steps` is the line "<n>. <content>" for
+every step, `custom_expected` is the line "<n>. <expected>" for every step whose `expected` is not
+null (n is the step's own number, counted from 1, so the numbers can skip), lines joined by "\n", with
+content and expected copied as they are (not trimmed, line breaks inside them kept). With 0 steps, or
+no step with an expected result, the field is null. Example: steps ("Open page", null), ("Log in",
+"Dashboard shows") give Steps "1. Open page\n2. Log in" and Expected Result "2. Dashboard shows".
+- AC1 On Edit of a Steps case in a project that is not completed, `case-template-input` offers Text.
+  Choosing it opens a dialog "Switch to Text? On save, the steps (<n>) are merged into Steps and Expected
+  Result and the step list is removed." (n = the steps in the form now, also 0 or 1) with Confirm
+  (data-testid="template-switch-confirm") and Cancel (data-testid="template-switch-cancel"). Confirm
+  closes the dialog, leaves `case-template-input` showing Text and shows a notice
+  (data-testid="template-switch-notice") "The steps are merged when you save." above the step rows,
+  which stay and can still be edited; nothing is stored until `case-save`, and `case-cancel` still
+  stores nothing and returns to the case page (REQ-012.AC14). Choosing Steps again before saving
+  removes the notice and drops the pending switch.
+- AC2 Cancel in the dialog closes it, sends no request, shows Steps again in `case-template-input`
+  and leaves the case, the step rows and the user's unsaved edits in them as they were.
+- AC3 Save after Confirm sends one `update_case` with `template_id` 1 and, when the user changed
+  them, `custom_steps_separated` (the whole list as in the form) and any other changed field
+  (REQ-012.AC10). The server applies the step edits first (REQ-012.AC2 and AC5 checks, first failure
+  wins), then merges the resulting list, and returns **200** with the case: `template_id` 1,
+  `custom_steps` and `custom_expected` as merged, `custom_steps_separated` null. A direct API caller
+  sends the same body. `custom_steps` or `custom_expected` in a body with this switch → **400**
+  "<field> is not used by the Steps template." (REQ-012.AC10: the check is against the stored template)
+  and nothing changes.
+- AC4 If the merged `custom_steps` is over 10,000 characters → **400** `{ "error": "Steps must be at
+  most 10,000 characters." }`; else if the merged `custom_expected` is over 10,000 → **400**
+  "Expected Result must be at most 10,000 characters." (the REQ-012.AC5 limit, "\n" counts as one
+  character). Nothing is stored, the case stays a Steps case with its steps, the editor shows the
+  message inline (data-testid="case-template-error"), stays on the page and keeps the
+  form values and the pending switch. This check runs after the REQ-012.AC9 checks, so a completed
+  project returns its *Read-only* error first.
+- AC5 After a saved switch the case is a Text case, with `custom_steps_separated` null; the old steps
+  are kept only in the history (`get_history_for_case`). The switch adds one history entry
+  (REQ-012.AC7) with these changes in the Fields order: `template_id` 2 → 1, `custom_steps` null →
+  text and `custom_expected` null → text (each only when not null), `custom_steps_separated` list →
+  null (old = the list stored before the request, not the list after step edits in the same body; the
+  edited list survives only as merged text), and any other field changed in the same request. `updated_on` changes and the project's
+  `last_activity_on` is set (REQ-012.AC10, AC13). Tests already in runs keep their snapshot and runs
+  are unchanged (*Cascade and history*). On the case page the step list's change reads "Step list: <n> steps → (none)" (the label of
+  `custom_steps` stays "Steps"). The switch can not be undone: there is no way back to Steps.
+- AC6 On Edit of a Text case the template is shown as the text "Text" and `case-template-input` is
+  not rendered, and
+  `update_case` with `template_id` 2 still returns **400** "Template can not be changed here."
+  (REQ-012.AC10). `template_id` equal to the case's own template is not a switch and changes nothing by
+  itself (REQ-012.AC7: a save that changes no field adds no history entry).
+- AC7 Stale save. A request with `custom_steps_separated` for a case that is a Text case at write
+  time (for example another user switched it first, or the editor was open on the old state) → **400**
+  "custom_steps_separated is not used by the Text template." (REQ-012.AC10 check against the stored
+  template) and nothing changes; the editor shows it inline in `case-steps-error`, keeps the form and
+  the user reloads the case. A switch of a case whose stored list is empty is valid and gives Steps and
+  Expected Result null. When another save of the steps lands first, the switch merges the steps stored at
+  write time (last write wins, REQ-012.AC10).
+- AC8 Permissions and read-only are those of REQ-012.AC8 and AC9 and add no rule: Viewer gets the
+  forbidden page (no Case editor) and **403** from `update_case`; in a completed project
+  `case-template-input` and the switch controls are not rendered for any role (EPIC-B intro
+  *Read-only*) and `update_case` returns that error.
+- Depends on: REQ-012 · Out of scope: switching from Text to Steps (a later story could split lines into
+  steps), undoing a switch, editing the merged text before saving.
+
+<!-- EPIC-B from requirements/tcm-requirements.md -->
+## Epic B — Projects & repository
+
+Rules shared by REQ-010 to REQ-015; the stories cite them by name (owner decisions Q1–Q6 and E6,
+2026-12-09, in `artifacts/refinement/EPIC-B/epic.md`).
+- *Read-only*: a project with is_completed true is completed. Every write to it, or to its sections,
+  cases, milestones or runs (section and case writes, copy and move, `add_milestone`, editing or
+  completing a milestone, `add_run`, `close_run`, `add_result_for_case`, `add_results_for_cases`,
+  `import_junit`), by a role that has the action returns **400**
+  `{ "error": "This project is completed and is read-only." }` and changes nothing (REQ-002 order of
+  checks, step 4). A role without the action gets the REQ-002.AC2 **403** first. In the UI, a completed
+  project shows a "Completed" badge (data-testid="project-completed-badge") and the controls for its
+  writes are not rendered for any role. A save that still gets this error shows the message in an alert
+  (role="alert", data-testid="readonly-alert") on the same page, keeps the form values and does not
+  navigate (the same pattern as the REQ-002 403 alert). A project can not be completed while it has an
+  open run (REQ-010.AC5), so a completed project has no open run. A write that meets this state
+  and also a closed run or a completed milestone gets this error: the project's state is checked first.
+  Reopening, renaming and deleting a completed project do not exist in
+  v1 (REQ-002 "Not in v1").
+- *Names*: project names, section names and case titles are trimmed before validation and storage;
+  length is counted after trimming; uniqueness (project names across all projects, section names among
+  siblings, that is, under the same parent) is case-insensitive, so "Login" and "login" clash. Lengths:
+  project 1–80, section 1–250, case title 1–250. Case titles are not unique: two cases, also in the
+  same section, may have the same title. Each API **400** message equals the UI inline message.
+- *Identity and not found*: project, section and case IDs are integers assigned once and never reused,
+  also after a delete. Move keeps the case ID and its history; copy creates a new case with a new ID and
+  new history. An unknown or deleted ID returns **400** `Field :<project_id|section_id|case_id|parent_id|after_id|case_ids>
+  is not a valid ID.` (REQ-030.AC2), after the role check. A page opened with an unknown ID shows "Not
+  found" (data-testid="not-found") with a link to /projects.
+- *Routes* (under `/api/v2`; the UI calls them with its session), each registered in the REQ-002 route
+  registry with one action ID. `view`: `get_projects`, `get_project/{project_id}`,
+  `get_sections/{project_id}`, `get_section/{section_id}`, `get_cases/{project_id}`,
+  `get_case/{case_id}`, `get_history_for_case/{case_id}`. `manage_projects_users`: `add_project`, `update_project/{project_id}` (body
+  `is_completed: true` only; it is how a project is marked completed; any other body returns **400**
+  `{ "error": "Only is_completed: true is accepted." }`). `edit_cases_sections`:
+  `add_section/{project_id}`, `update_section/{section_id}`, `move_section/{section_id}` (body
+  `parent_id`, `after_id`), `delete_section/{section_id}`, `add_case/{section_id}`,
+  `update_case/{case_id}`, `delete_case/{case_id}`, `copy_cases_to_section/{section_id}` and
+  `move_cases_to_section/{section_id}` (body `case_ids`). REQ-030 lists the same endpoints.
+- *Cascade and history*: deleting a section deletes its child sections and all their cases. A deleted
+  case and its history are removed. Tests already in runs keep their snapshot (REQ-021.AC5) and runs are
+  unchanged.
+- *Repository page*: a project's repository page is `/projects/:project_id` and needs `view` (every
+  role). Its name in the project's `project-row` on `/projects` is a link to it (data-testid="project-link").
+  An unknown or deleted project ID shows "Not found" per *Identity and not found*. The page shows the
+  section tree (REQ-011) and the cases (REQ-012, REQ-013).
+

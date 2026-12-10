@@ -1,0 +1,21 @@
+{
+  "feature": "REQ-014 switch permission and state: role x project state x switch body (AC8, AC4 check order); High tier (permissions, and irreversible data loss per owner decision Q4)",
+  "refs": ["REQ-014", "REQ-014.AC4", "REQ-014.AC8"],
+  "strength": 3,
+  "parameters": {
+    "role": ["Admin_PER-001", "Lead_PER-002", "Tester_PER-003", "Viewer_PER-004"],
+    "project": ["open", "completed"],
+    "body": ["switch_valid", "switch_merged_steps_over_10000"]
+  },
+  "constraints": [
+    { "if": { "role": "Viewer_PER-004" }, "then": "expect_403",
+      "why": "REQ-014.AC8 and REQ-012.AC8/AC9: role is checked first; Viewer gets the REQ-002.AC2 403, also in a completed project and with an over-long merge." },
+    { "if": { "role": ["Admin_PER-001", "Lead_PER-002", "Tester_PER-003"], "project": "completed" }, "then": "expect_readonly_400",
+      "why": "EPIC-B intro Read-only; REQ-014.AC4: the merged-length check runs after the REQ-012.AC9 checks, so the read-only error comes first." },
+    { "if": { "role": ["Admin_PER-001", "Lead_PER-002", "Tester_PER-003"], "project": "open", "body": "switch_merged_steps_over_10000" }, "then": "expect_steps_length_400",
+      "why": "REQ-014.AC4: merged custom_steps over 10,000 characters gives 400 \"Steps must be at most 10,000 characters.\" and nothing changes." },
+    { "if": { "role": ["Admin_PER-001", "Lead_PER-002", "Tester_PER-003"], "project": "open", "body": "switch_valid" }, "then": "expect_switched_200",
+      "why": "REQ-014.AC3: 200, the case is Text with the merged fields." }
+  ],
+  "seeds": []
+}

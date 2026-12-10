@@ -22,7 +22,7 @@ REQ-010, REQ-011, REQ-012, REQ-014, REQ-015, REQ-013 (review order; REQ-010 no l
 - [x] **Major** Assumption: no project can be renamed or deleted in v1 (see Open question).
 - [ ] **Minor** Assumption: the projects page route is `/projects` (the *Not found* link); no REQ gives it yet.
 - [ ] **Minor** Assumption: REQ-015.AC3 message is "Cases can only be copied or moved within one project."; copy keeps the source's field values and title unchanged; any invalid entry rejects the whole request (as REQ-030.AC4 does for results).
-- [ ] **Minor** Assumption: REQ-014.AC2, cancelling the switch confirmation leaves the case unchanged.
+- [x] **Minor** Assumption: REQ-014.AC2, cancelling the switch confirmation leaves the case unchanged.
 - [ ] **Minor** Assumption: REQ-010.AC6 before REQ-021 ships, last activity is the later of project creation and the last case save.
 
 ## Decisions

@@ -322,7 +322,7 @@
     },
     {
       "key": "REQ-012-TC-011",
-      "title": "A history change is shown with field and value labels, \"(none)\" for null and \"<n> steps\" for steps",
+      "title": "A history change is shown with field and value labels, \"(none)\" for null and \"<n> steps\" (\"1 step\", \"0 steps\") for the step list",
       "section": "Repository/Test cases",
       "persona": "PER-004",
       "layer": "L1",
@@ -339,14 +339,15 @@
         "given": [
           "the history formatter from packages/core; browser time zone UTC+2"
         ],
-        "when": "the formatter formats each row: priority_id 2 → 3 · estimate \"5m\" → \"1h 30m\" · refs null → \"REQ-1\" · custom_automation_type 0 → 2 · template_id null → 2 · custom_steps_separated 3 → 2 steps · created_on 1765274400",
+        "when": "the formatter formats each row: priority_id 2 → 3 · estimate \"5m\" → \"1h 30m\" · refs null → \"REQ-1\" · custom_automation_type 0 → 2 · template_id null → 2 · custom_steps_separated 3 → 2 steps · custom_steps_separated 1 step → 0 steps · created_on 1765274400",
         "then": [
           "\"Priority: Medium → High\"",
           "\"Estimate: 5m → 1h 30m\"",
           "\"Refs: (none) → REQ-1\"",
           "\"Automation status: None → Automated\"",
           "\"Template: (none) → Steps\"",
-          "\"Steps: 3 steps → 2 steps\"",
+          "\"Step list: 3 steps → 2 steps\" (label \"Step list\" for custom_steps_separated, REQ-014.AC5; \"Steps\" stays the label of custom_steps)",
+          "\"Step list: 1 step → 0 steps\"",
           "the time is \"2025-12-09 12:00\" (YYYY-MM-DD HH:mm in UTC+2); no API name or integer ID appears in the text"
         ]
       },
@@ -513,7 +514,7 @@
     },
     {
       "key": "REQ-012-TC-017",
-      "title": "On Add the editor starts with the defaults and the template choice switches the fields; on Edit the template is text and the heading shows C<id>",
+      "title": "On Add the editor starts with the defaults and the template choice switches the fields; on Edit a Steps case offers the switch to Text, a Text case shows its template as text, and the heading shows C<id>",
       "section": "Repository/Test cases",
       "persona": "PER-003",
       "layer": "L1",
@@ -531,13 +532,14 @@
       "why_layer": "Form defaults and field sets are a component decision with the API mocked; the API side is proven at L3.",
       "scenario": {
         "given": [
-          "the Case editor component (API mocked); case 42 with template Steps for Edit"
+          "the Case editor component (API mocked); case 42 with template Steps and case 43 with template Text, both in an open project, for Edit"
         ],
-        "when": "the editor renders for each row: Add · Add after choosing Steps in case-template-input · Edit of case 42",
+        "when": "the editor renders for each row: Add · Add after choosing Steps in case-template-input · Edit of case 42 · Edit of case 43",
         "then": [
           "Add: case-template-input \"Text\", case-priority-input \"Medium\", case-type-input \"Functional\", case-automation-input \"None\"; case-steps-input and case-expected-input are shown, no step-add",
           "Add with Steps: step-add is shown and case-steps-input and case-expected-input are not in the DOM",
-          "Edit of case 42: the heading shows case-id \"C42\", the template is shown as the text \"Steps\" and no element with testid case-template-input is in the DOM"
+          "Edit of case 42 (Steps): the heading shows case-id \"C42\"; case-template-input is shown with \"Steps\" selected and offers \"Text\" (the REQ-014 switch; its dialog is REQ-014-TC-005)",
+          "Edit of case 43 (Text): the heading shows case-id \"C43\"; the template is shown as the text \"Text\" and no element with testid case-template-input is in the DOM"
         ]
       },
       "automation": "planned",
@@ -1237,7 +1239,7 @@
     },
     {
       "key": "REQ-012-TC-041",
-      "title": "[Retire when REQ-014 ships] update_case switching a Steps case to Text is refused with \"Template can not be changed here.\"",
+      "title": "[Retired 2026-12-10: REQ-014 ships the switch] update_case switching a Steps case to Text is refused with \"Template can not be changed here.\"",
       "section": "Repository/Test cases",
       "persona": "PER-003",
       "layer": "L3",
@@ -1249,7 +1251,7 @@
       "technique": [
         "Equivalence"
       ],
-      "why_layer": "The temporary rule lives in update_case; only the wired app shows it. REQ-014.AC1 replaces it: retire this case (human approval, bindings §7) when REQ-014 ships.",
+      "why_layer": "Retired 2026-12-10 (owner decision REQ-014 Q3, approved): REQ-012.AC10 now exempts template_id 1 on a Steps case (the REQ-014 switch); the switch is covered by REQ-014-TC-013 and the template-change-before-title wiring moved to REQ-012-TC-042.",
       "scenario": {
         "given": [
           "PER-003 Tester signed in; open project \"Demo\" with Steps case C2 holding 2 steps"
@@ -1261,12 +1263,12 @@
         ]
       },
       "automation": "planned",
-      "status": "draft",
+      "status": "retired",
       "tcm_id": null
     },
     {
       "key": "REQ-012-TC-042",
-      "title": "update_case switching a Text case to Steps is refused with \"Template can not be changed here.\"",
+      "title": "update_case switching a Text case to Steps is refused with \"Template can not be changed here.\", before the title check",
       "section": "Repository/Test cases",
       "persona": "PER-003",
       "layer": "L3",
@@ -1276,16 +1278,18 @@
         "REQ-012.AC10"
       ],
       "technique": [
-        "Equivalence"
+        "Equivalence",
+        "Decision table"
       ],
-      "why_layer": "Text to Steps stays out of scope after REQ-014 (REQ-014 Out of scope), so this case stays; only the wired app shows it.",
+      "why_layer": "Text to Steps stays out of scope after REQ-014 (REQ-012.AC10, REQ-014.AC6), so this case stays and also carries the template-change-before-title wiring of retired TC-041; only the wired app shows it.",
       "scenario": {
         "given": [
           "PER-003 Tester signed in; open project \"Demo\" with Text case C1"
         ],
-        "when": "POST /api/v2/update_case/{C1} with { \"template_id\": 2 }",
+        "when": "POST /api/v2/update_case/{C1} with { \"template_id\": 2, \"title\": \"\" }",
         "then": [
-          "400 { \"error\": \"Template can not be changed here.\" }; C1 is unchanged"
+          "400 { \"error\": \"Template can not be changed here.\" } (not \"Title is required.\": the template-change check comes before title)",
+          "C1 is unchanged and no history entry was added"
         ]
       },
       "automation": "planned",

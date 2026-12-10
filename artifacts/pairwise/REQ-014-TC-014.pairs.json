@@ -1,0 +1,791 @@
+{
+  "feature": "REQ-014 update_case Steps to Text switch, valid bodies: merged list size x expected pattern x content shape x step edits in body x other field in body (intro merge rule, AC3, AC5); High tier (owner decision Q4: irreversible loss of the step list)",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "052a5570d546f8bb",
+  "strength": 3,
+  "parameters": [
+    "step_count",
+    "expected_pattern",
+    "content_shape",
+    "step_edits",
+    "other_field"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "first_null",
+        "content_shape": "plain",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ],
+      "seed": true
+    },
+    {
+      "id": 2,
+      "values": {
+        "step_count": "steps_0",
+        "expected_pattern": "all_null",
+        "content_shape": "plain",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "all_null",
+        "content_shape": "plain",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "all_null",
+        "content_shape": "multi_line",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "all_null",
+        "content_shape": "surrounding_spaces",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "all_null",
+        "content_shape": "unicode",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "all_null",
+        "content_shape": "html_like",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "first_null",
+        "content_shape": "plain",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "first_null",
+        "content_shape": "multi_line",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "first_null",
+        "content_shape": "surrounding_spaces",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "first_null",
+        "content_shape": "unicode",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "first_null",
+        "content_shape": "html_like",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "all_set",
+        "content_shape": "plain",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "all_set",
+        "content_shape": "multi_line",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "all_set",
+        "content_shape": "surrounding_spaces",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "all_set",
+        "content_shape": "unicode",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 17,
+      "values": {
+        "step_count": "steps_1",
+        "expected_pattern": "all_set",
+        "content_shape": "html_like",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 18,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "all_null",
+        "content_shape": "plain",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 19,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "all_null",
+        "content_shape": "multi_line",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 20,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "all_null",
+        "content_shape": "surrounding_spaces",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 21,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "all_null",
+        "content_shape": "unicode",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 22,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "all_null",
+        "content_shape": "html_like",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 23,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "first_null",
+        "content_shape": "multi_line",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 24,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "first_null",
+        "content_shape": "surrounding_spaces",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 25,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "first_null",
+        "content_shape": "unicode",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 26,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "first_null",
+        "content_shape": "html_like",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 27,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "last_null",
+        "content_shape": "plain",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 28,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "last_null",
+        "content_shape": "multi_line",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 29,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "last_null",
+        "content_shape": "surrounding_spaces",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 30,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "last_null",
+        "content_shape": "unicode",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 31,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "last_null",
+        "content_shape": "html_like",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 32,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "all_set",
+        "content_shape": "plain",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 33,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "all_set",
+        "content_shape": "multi_line",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 34,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "all_set",
+        "content_shape": "surrounding_spaces",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 35,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "all_set",
+        "content_shape": "unicode",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 36,
+      "values": {
+        "step_count": "steps_many_3",
+        "expected_pattern": "all_set",
+        "content_shape": "html_like",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 37,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "all_null",
+        "content_shape": "plain",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 38,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "all_null",
+        "content_shape": "multi_line",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 39,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "all_null",
+        "content_shape": "surrounding_spaces",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 40,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "all_null",
+        "content_shape": "unicode",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 41,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "all_null",
+        "content_shape": "html_like",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 42,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "first_null",
+        "content_shape": "plain",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 43,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "first_null",
+        "content_shape": "multi_line",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 44,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "first_null",
+        "content_shape": "surrounding_spaces",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 45,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "first_null",
+        "content_shape": "unicode",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 46,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "first_null",
+        "content_shape": "html_like",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 47,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "last_null",
+        "content_shape": "plain",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 48,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "last_null",
+        "content_shape": "multi_line",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 49,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "last_null",
+        "content_shape": "surrounding_spaces",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 50,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "last_null",
+        "content_shape": "unicode",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 51,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "last_null",
+        "content_shape": "html_like",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 52,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "all_set",
+        "content_shape": "plain",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 53,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "all_set",
+        "content_shape": "multi_line",
+        "step_edits": "edited_list_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 54,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "all_set",
+        "content_shape": "surrounding_spaces",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 55,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "all_set",
+        "content_shape": "unicode",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 56,
+      "values": {
+        "step_count": "steps_100",
+        "expected_pattern": "all_set",
+        "content_shape": "html_like",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 57,
+      "values": {
+        "step_count": "steps_0",
+        "expected_pattern": "all_null",
+        "content_shape": "plain",
+        "step_edits": "none_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 58,
+      "values": {
+        "step_count": "steps_0",
+        "expected_pattern": "all_null",
+        "content_shape": "plain",
+        "step_edits": "none_sent",
+        "other_field": "title_changed"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 59,
+      "values": {
+        "step_count": "steps_0",
+        "expected_pattern": "all_null",
+        "content_shape": "plain",
+        "step_edits": "edited_list_sent",
+        "other_field": "none"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    }
+  ],
+  "coverage": {
+    "tuples_total": 300,
+    "tuples_covered": 300,
+    "percent": 100,
+    "excluded_by_constraints": 56,
+    "exhaustive": 320
+  },
+  "warnings": []
+}

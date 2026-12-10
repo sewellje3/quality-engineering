@@ -4,9 +4,9 @@ title: Test cases
 status: ready
 round: 2
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-10T12:38:25.571Z
-req_hash: 83c3bbe671c27778
-cases_hash: 25a04853153e611d
+signoff_at: 2026-12-10T13:11:30.008Z
+req_hash: 2d459dc365cddd31
+cases_hash: 5dbf020efa085917
 ---
 
 ## Source
@@ -74,3 +74,5 @@ Epic B story 3 of 6; epic record `artifacts/refinement/EPIC-B/epic.md` (shared r
 | 2 | cases-1 m2 | fixed: AC5 adds type messages and their place in the check order (see the new Minor assumption). |
 
 ## Sign-off
+
+- 2026-12-10 Jeff Sewell: re-signed after REQ-014 refinement (AC3, AC7, AC10, AC14 edited; TC-041 retired; TC-042, TC-017, TC-011 updated). See artifacts/refinement/REQ-014/ticket.md.
