@@ -21,7 +21,7 @@ REQ-010, REQ-011, REQ-012, REQ-014, REQ-015, REQ-013 (review order; REQ-010 no l
 - [x] **Major** Assumption: when a write meets a completed project and also a closed run or completed milestone, the completed-project error wins (stated in *Read-only*). With Q2 A a completed project has no open run, so `close_run` there (REQ-021.AC7) can only target an already closed run; REQ-021 and REQ-022 should be aligned in their rounds.
 - [x] **Major** Assumption: no project can be renamed or deleted in v1 (see Open question).
 - [ ] **Minor** Assumption: the projects page route is `/projects` (the *Not found* link); no REQ gives it yet.
-- [ ] **Minor** Assumption: REQ-015.AC3 message is "Cases can only be copied or moved within one project."; copy keeps the source's field values and title unchanged; any invalid entry rejects the whole request (as REQ-030.AC4 does for results).
+- [x] **Minor** Assumption (now stated in REQ-015.AC1, AC3, AC4 and tracked in its ticket): REQ-015.AC3 message is "Cases can only be copied or moved within one project."; copy keeps the source's field values and title unchanged; any invalid entry rejects the whole request (as REQ-030.AC4 does for results).
 - [x] **Minor** Assumption: REQ-014.AC2, cancelling the switch confirmation leaves the case unchanged.
 - [ ] **Minor** Assumption: REQ-010.AC6 before REQ-021 ships, last activity is the later of project creation and the last case save.
 

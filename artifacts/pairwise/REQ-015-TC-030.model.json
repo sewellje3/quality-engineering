@@ -1,0 +1,60 @@
+{
+  "feature": "REQ-015 copy and move: role x project state x operation; order role, then completed project (AC5, AC6, AC10); High tier (permissions). Unknown IDs are negative values outside the rows (TC-026, TC-031), TP §4.4.5.",
+  "refs": [
+    "REQ-015",
+    "REQ-015.AC5",
+    "REQ-015.AC6",
+    "REQ-015.AC10"
+  ],
+  "strength": "full",
+  "parameters": {
+    "role": [
+      "Admin_PER-001",
+      "Lead_PER-002",
+      "Tester_PER-003",
+      "Viewer_PER-004"
+    ],
+    "project": [
+      "open",
+      "completed"
+    ],
+    "operation": [
+      "copy",
+      "move"
+    ]
+  },
+  "constraints": [
+    {
+      "if": {
+        "role": "Viewer_PER-004"
+      },
+      "then": "expect_forbidden_403",
+      "why": "AC5, AC6, AC10 step 1 and REQ-002 order of checks: role first, also in a completed project."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin_PER-001",
+          "Lead_PER-002",
+          "Tester_PER-003"
+        ],
+        "project": "completed"
+      },
+      "then": "expect_readonly_400",
+      "why": "AC6, AC10 step 6 and EPIC-B Read-only: 400 \"This project is completed and is read-only.\", nothing changed."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin_PER-001",
+          "Lead_PER-002",
+          "Tester_PER-003"
+        ],
+        "project": "open"
+      },
+      "then": "expect_ok_200",
+      "why": "AC1/AC2, AC8: 200 { cases: [...] }."
+    }
+  ],
+  "seeds": []
+}

@@ -4,8 +4,8 @@ title: Test cases
 status: ready
 round: 2
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-10T13:11:30.008Z
-req_hash: 2d459dc365cddd31
+signoff_at: 2026-12-10T13:35:10.014Z
+req_hash: b4cb1db828f74e2a
 cases_hash: 5dbf020efa085917
 ---
 
@@ -76,3 +76,4 @@ Epic B story 3 of 6; epic record `artifacts/refinement/EPIC-B/epic.md` (shared r
 ## Sign-off
 
 - 2026-12-10 Jeff Sewell: re-signed after REQ-014 refinement (AC3, AC7, AC10, AC14 edited; TC-041 retired; TC-042, TC-017, TC-011 updated). See artifacts/refinement/REQ-014/ticket.md.
+- 2026-12-10 Jeff Sewell: re-signed after REQ-015 refinement (AC7 and AC10 cross-reference REQ-015.AC1/AC2; no case changes). See artifacts/refinement/REQ-015/ticket.md.

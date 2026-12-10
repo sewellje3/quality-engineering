@@ -1002,7 +1002,7 @@ plain text (owner decision Q6): it is always shown as text, never as HTML or Mar
   or integer IDs (e.g. "Priority: Medium → High", "Estimate: 5m → 1h 30m"), where null is shown as
   "(none)" and the steps as "<n> steps" ("1 step" for one, "0 steps" for none); the API keeps names and integer IDs.
   An unknown case ID returns the *Identity and not found* **400**. The history is removed with the case
-  (AC12).
+  (AC12). Copy and move add entries as REQ-015.AC1 and AC2 define.
 - AC8 Permissions: Add case, Edit and Delete are not rendered for Viewer, the Case editor
   (AC14) shows the REQ-002.AC3 forbidden page to Viewer, and `add_case`, `update_case` and
   `delete_case` return 403 for Viewer, per REQ-002 `edit_cases_sections`. Viewer reads the case list,
@@ -1025,7 +1025,7 @@ plain text (owner decision Q6): it is always shown as text, never as HTML or Mar
   (string or null), estimate (the normalised string of AC5, e.g. "1h 30m", or null), custom_preconds (text or null),
   custom_automation_type, custom_steps, custom_expected, custom_steps_separated (the fields of the
   other template are null), created_on, updated_on (unix seconds) }`. `updated_on` equals `created_on`
-  on add and changes only when `update_case` changes a field. A body field that is not in the list
+  on add and changes only when `update_case` changes a field or a move changes the case's section (REQ-015.AC2). A body field that is not in the list
   above, `section_id`, `project_id` and `id` included (moving is REQ-015), → **400** `{ "error":
   "Field <name> is not accepted." }` (the first such field in body order, checked before AC5) and
   nothing is changed. `update_case` with a `template_id` other than the case's own → **400** "Template
@@ -1156,23 +1156,94 @@ no step with an expected result, the field is null. Example: steps ("Open page",
 
 ### REQ-015 Copy and move cases
 A Tester, Lead or Admin copies or moves cases to a section of the same project (owner decisions E6 and
-Q4, 2026-12-09). Split from REQ-012.AC6.
-- AC1 Copying cases with `copy_cases_to_section/{section_id}` (body `case_ids`) creates one new case
-  per ID in the target section, with the source's field values and a new ID and new history (EPIC-B
-  intro *Identity and not found*); the source cases are unchanged.
-- AC2 Moving cases with `move_cases_to_section/{section_id}` puts them in the target section and keeps
-  each case's ID and history.
-- AC3 A target section in another project than the cases returns **400**
-  `{ "error": "Cases can only be copied or moved within one project." }` and changes nothing.
-- AC4 An unknown case or section ID returns the *Identity and not found* **400**; any invalid entry
-  rejects the whole request and changes nothing.
-- AC5 Permissions: Copy and Move are not rendered for Viewer, and `copy_cases_to_section` and
-  `move_cases_to_section` return 403 for Viewer, per REQ-002 `edit_cases_sections`.
+Q4, 2026-12-09), in bulk: they tick cases on the repository case list and pick the target section in a
+dialog (owner decision Q1, 2026-12-10). Split from REQ-012.AC6. The shared rules are those of EPIC-B
+intro *Read-only*, *Identity and not found*, *Routes* and *Cascade and history*. Both routes take the
+section ID of the target as the path ID and the body `{ "case_ids": [ <case ID>, ... ] }`; the cases
+may come from several sections of the project. The AC numbers AC1 to AC6 are kept so that existing
+references stay valid (REQ-002 and the Epic B record cite AC6).
+- AC1 Copy. `copy_cases_to_section/{section_id}` creates one new case per `case_ids` entry in the
+  target section. Each new case has every REQ-012 Fields value of its source (title unchanged,
+  `custom_steps_separated` with its steps in order, also 0 steps), a new ID (*Identity and not found*),
+  `section_id` = the target, `created_on` = `updated_on` = now, and one history entry exactly as
+  REQ-012.AC7 `add_case` (user = the caller, `old` null, the changes are the fields whose stored value
+  is not null). The source's history is not copied and the source case is unchanged (fields, section,
+  `updated_on`, history). The target may be the source's own section (case titles are not unique).
+- AC2 Move. `move_cases_to_section/{section_id}` puts each case in the target section and keeps its ID,
+  field values and earlier history. Each case that changes section gets `updated_on` = now and one
+  history entry `{ field: "section_id", old: <old section ID>, new: <target section ID> }` (user = the
+  caller), which `get_history_for_case` returns and the case page shows as one `case-history-change`
+  "Section: <old section name> → <new section name>" with the section names at the time of viewing,
+  "(deleted section)" for a section that no longer exists (this entry is the only one with a
+  `section_id` field; REQ-012.AC7 has none). A case that is already in the target section is not
+  changed (no entry, `updated_on` kept) and still counts as a success.
+- AC3 If any case is in another project than the target section, the request returns **400**
+  `{ "error": "Cases can only be copied or moved within one project." }` and changes nothing (the
+  target's project is the project of the section; this check is step 5 of AC10).
+- AC4 An unknown or deleted `section_id` returns **400** `{ "error": "Field :section_id is not a valid
+  ID." }`; a `case_ids` entry that is unknown or deleted returns **400** `{ "error": "Field :case_ids is
+  not a valid ID." }` (*Identity and not found*). Any invalid entry rejects the whole request: nothing
+  is copied or moved.
+- AC5 Permissions: for Viewer, the `case-select` checkboxes, "Copy to…" (AC7) and "Move to…" are not
+  rendered, and `copy_cases_to_section` and `move_cases_to_section` return the REQ-002.AC2 **403**,
+  per REQ-002 `edit_cases_sections`, whatever the body is and also for a section or case ID that does
+  not exist (REQ-002 order of checks, role before IDs). Tester, Lead and Admin have the controls.
 - AC6 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
   a completed project, copying or moving cases by a Tester, Lead or Admin gets the EPIC-B intro
   *Read-only* error, not 403 and not a success, and changes nothing; the same request by a Viewer
-  gets the REQ-002.AC2 **403** (role before state), also for a section ID that does not exist.
-- Depends on: REQ-010 (completed project, for AC6), REQ-011, REQ-012.
+  gets the REQ-002.AC2 **403** (role before state), also for a section or case ID that does not exist.
+  In a completed project the `case-select` checkboxes, "Copy to…" and "Move to…" are not rendered for
+  any role.
+- AC7 UI. On the repository case list (REQ-012.AC11) each `case-row` has a checkbox (data-testid=
+  "case-select"), unchecked when the list loads; the page has one "Copy to…" (data-testid="cases-copy")
+  and one "Move to…" (data-testid="cases-move"), disabled while no case is ticked. A click opens a
+  dialog (role="dialog", data-testid="cases-target-dialog") titled "Copy <n> case(s) to…" or "Move <n>
+  case(s) to…" ("1 case", "3 cases") with one option per section of the project in tree order
+  (REQ-011.AC6; data-testid="target-section-option", showing the section's name and `data-depth="<depth>"`, indented by depth as REQ-011.AC7), where the user
+  picks exactly one. For Move the section selected on the page is not offered; when no section is
+  left, the dialog shows "No other section to move to." (data-testid="target-section-empty").
+  Confirm (data-testid="cases-target-confirm") is disabled until an option is picked and while the
+  request is pending; Cancel (data-testid="cases-target-cancel") closes the dialog, sends no request
+  and keeps the ticks. On success (AC8) the dialog closes, all ticks clear, the list reloads for the
+  same selected section and a status line (role="status", data-testid="cases-op-status") shows
+  "<n> case(s) copied to <section name>." or "<n> case(s) moved to <section name>." ("1 case",
+  "3 cases"); it stays until the next copy or move or until another section is selected, which also
+  clears the ticks. A **400** or **403** keeps the dialog open and the ticks; a 400 shows its message in an alert
+  (role="alert", data-testid="cases-op-alert"), except the *Read-only* error, which uses the
+  `readonly-alert` of EPIC-B intro *Read-only*, and a 403 shows the REQ-002 403 alert
+  (`forbidden-alert`).
+- AC8 Response. Both routes return **200** `{ "cases": [ <case as in REQ-012.AC10>, ... ] }` with one
+  entry per `case_ids` entry in request order: for copy the new cases, for move the moved cases with
+  the target `section_id` (a case that was already there is returned as it is).
+- AC9 Body. Only `case_ids` is accepted: another field returns **400** `{ "error": "Field <name> is
+  not accepted." }` (the first such field in body order; REQ-012.AC10 wording). A body without
+  `case_ids`, with `case_ids` null or not a list, with an empty list, or a body that is not a JSON
+  object returns **400** `{ "error": "Field :case_ids must be a non-empty list of case IDs." }`; a
+  list of more than 250 entries (250 is allowed) returns **400** `{ "error": "At most 250 cases can be
+  copied or moved at once." }`; an entry that is not an integer (for example "5", 1.5 or null) returns
+  **400** `{ "error": "Field :case_ids is not a valid ID." }`; an ID that appears twice returns **400**
+  `{ "error": "Field :case_ids must not contain the same ID twice." }`. Each of these rejects the
+  whole request (owner decision Q3, 2026-12-10).
+- AC10 Order of checks: 1 role (AC5); 2 `section_id` (AC4); 3 the body shape of AC9 (extra field, then
+  missing, not a list or empty, then more than 250); 4 each `case_ids` entry in list order, the first
+  failing entry deciding the message (not an integer, unknown or deleted per AC4, or a repeat of an
+  earlier entry per AC9); 5 same project (AC3); 6 completed project (AC6). So a completed target
+  project with a case of another project returns the AC3 error, not the *Read-only* one.
+- AC11 Last activity and count. A successful copy or move sets the project's `last_activity_on` to now
+  (REQ-010.AC6), also a move in which every case is already in the target section (as REQ-012.AC13
+  does for an update that changes nothing). A refused request leaves it unchanged. Copy raises the
+  project's `case_count` by the number of entries (REQ-010.AC2), move leaves it unchanged.
+- AC12 One transaction. Each request copies or moves all its cases or none: when a case or the target
+  section is deleted before the request commits, the AC4 error is returned and nothing is changed.
+  All timestamps set by one request (AC1, AC2, AC11) are the same `now`; the IDs of copies increase
+  in `case_ids` order. Runs, their tests and snapshots are not
+  changed: a copy is in no run, and the tests of a moved case keep their snapshot (*Cascade and
+  history*, REQ-021.AC5). Completing the project (REQ-010.AC5) and copy or move are serialised; a
+  request that commits after completion gets the *Read-only* error.
+- Depends on: REQ-002 (permissions, AC5 and AC6), REQ-010 (completed project, `case_count` and last
+  activity), REQ-011 (section tree), REQ-012 (Fields, history, case list) · Out of scope: copying or
+  moving a section, copying across projects (owner decision Q4), select-all, drag-and-drop of cases,
+  copy and move from the case page.
 
 ### REQ-013 Search & filter
 - AC1 Filter cases by section (incl. children), priority, type, automation status, refs text.

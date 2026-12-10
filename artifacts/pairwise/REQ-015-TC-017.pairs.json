@@ -1,0 +1,132 @@
+{
+  "feature": "REQ-015 successful copy and move: operation x selection x target x template (AC1, AC2, AC8); Standard tier",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "05ece0e51c025ca2",
+  "strength": 2,
+  "parameters": [
+    "operation",
+    "selection",
+    "target",
+    "template"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "operation": "copy",
+        "selection": "one_case",
+        "target": "other_section",
+        "template": "text_all_fields"
+      },
+      "expect": [
+        "expect_copied"
+      ],
+      "seed": true
+    },
+    {
+      "id": 2,
+      "values": {
+        "operation": "move",
+        "selection": "many_several_sections",
+        "target": "other_section",
+        "template": "steps_n"
+      },
+      "expect": [
+        "expect_moved"
+      ],
+      "seed": true
+    },
+    {
+      "id": 3,
+      "values": {
+        "operation": "copy",
+        "selection": "many_same_section",
+        "target": "own_section",
+        "template": "steps_0"
+      },
+      "expect": [
+        "expect_copied"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "operation": "copy",
+        "selection": "many_several_sections",
+        "target": "own_section",
+        "template": "text_all_fields"
+      },
+      "expect": [
+        "expect_copied"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "operation": "move",
+        "selection": "one_case",
+        "target": "own_section",
+        "template": "steps_0"
+      },
+      "expect": [
+        "expect_noop"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "operation": "move",
+        "selection": "many_same_section",
+        "target": "other_section",
+        "template": "text_all_fields"
+      },
+      "expect": [
+        "expect_moved"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "operation": "copy",
+        "selection": "one_case",
+        "target": "own_section",
+        "template": "steps_n"
+      },
+      "expect": [
+        "expect_copied"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "operation": "copy",
+        "selection": "many_same_section",
+        "target": "other_section",
+        "template": "steps_n"
+      },
+      "expect": [
+        "expect_copied"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "operation": "copy",
+        "selection": "many_several_sections",
+        "target": "other_section",
+        "template": "steps_0"
+      },
+      "expect": [
+        "expect_copied"
+      ]
+    }
+  ],
+  "coverage": {
+    "tuples_total": 37,
+    "tuples_covered": 37,
+    "percent": 100,
+    "excluded_by_constraints": 0,
+    "exhaustive": 36
+  },
+  "warnings": []
+}
