@@ -1,0 +1,25 @@
+{
+  "feature": "REQ-015 successful copy and move: operation x selection x target x template (AC1, AC2, AC8); Standard tier",
+  "refs": ["REQ-015", "REQ-015.AC1", "REQ-015.AC2", "REQ-015.AC8"],
+  "strength": 2,
+  "parameters": {
+    "operation": ["copy", "move"],
+    "selection": ["one_case", "many_same_section", "many_several_sections"],
+    "target": ["other_section", "own_section"],
+    "template": ["text_all_fields", "steps_0", "steps_n"]
+  },
+  "constraints": [
+    { "if": { "operation": "copy" }, "then": "expect_copied",
+      "why": "AC1: one new case per entry in the target, every Fields value of its source, new ID, one add_case history entry; the source is unchanged. own_section is allowed (titles are not unique)." },
+    { "if": { "operation": "move", "target": "other_section" }, "then": "expect_moved",
+      "why": "AC2: each case changes section, keeps ID, fields and earlier history, gets updated_on = now and one section_id history entry." },
+    { "if": { "operation": "move", "target": "own_section", "selection": ["one_case", "many_same_section"] }, "then": "expect_noop",
+      "why": "AC2: a case already in the target is not changed (no entry, updated_on kept) and still counts as a success; AC8 returns it as it is." },
+    { "if": { "operation": "move", "target": "own_section", "selection": "many_several_sections" }, "then": "expect_mixed",
+      "why": "AC2: own_section with several source sections means the target is the section of some listed cases: those are unchanged, the others are moved with an entry." }
+  ],
+  "seeds": [
+    { "operation": "copy", "selection": "one_case", "target": "other_section", "template": "text_all_fields" },
+    { "operation": "move", "selection": "many_several_sections", "target": "other_section", "template": "steps_n" }
+  ]
+}

@@ -1,12 +1,12 @@
 ---
 req: REQ-002
 title: Roles and permissions
-status: done
+status: ready
 round: 3
 issue: 3
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-08T21:20:47.069Z
-req_hash: ed5ac0889de203e8
+signoff_at: 2026-12-09T21:22:29.597Z
+req_hash: a786e90ca3942bfb
 cases_hash: c12a43f91cca44ed
 ---
 
@@ -70,6 +70,8 @@ Round 3. Review-1's Q1–Q11 and the round-2 decisions are settled by the Decisi
 - 2026-12-08 Jeff Sewell: unsupported method on a known path (review-cases-1 F3) → counts as "a path that matches no route" (REQ-002.AC6): 401 signed out, 404 { "error": "Not found" } signed in; add to the REQ-002 intro.
 - 2026-12-08 Jeff Sewell: bindings §7 coverage move → approved: the signed-in malformed-JSON 400 half of test-case-repo apps/api/src/app.int.test.ts (~line 31) moves to REQ-007 (POST /api/users); the REQ-002 build rewrites the signed-out half under AC6.
 - 2026-12-08 Jeff Sewell: REQ-005 not built (dependency) → build REQ-002 now with a minimal stub of the REQ-005 session check and GET /api/auth/me inside the REQ-002 PR, following the current REQ-005 draft text; REQ-005 refinement must later reconcile with that stub.
+
+- 2026-12-09 Jeff Sewell: re-sign after the Epic B pass (EPIC-B/epic.md, epic-review-2 N2): four reference edits only (feature list adds REQ-015; edit_cases_sections row split REQ-012/REQ-015; "Not in v1" adds reopening, renaming or deleting a project per Epic B Q3/Q7; Read-only states proof list adds REQ-015.AC6, REQ-020.AC5, REQ-022.AC8, REQ-031.AC5). ACs and cases unchanged; no extra review round (owner decision).
 
 ## Findings log
 | Round | Finding | Author response |

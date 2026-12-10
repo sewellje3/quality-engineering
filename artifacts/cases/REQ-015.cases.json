@@ -1,0 +1,1281 @@
+{
+  "req": "REQ-015",
+  "generated": "2026-12-10",
+  "cases": [
+    {
+      "key": "REQ-015-TC-001",
+      "title": "A body without a non-empty case_ids list is rejected with the list message",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC9"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The body rules are a pure validator in packages/core with no I/O; L3 TC-027 only proves the wiring.",
+      "scenario": {
+        "given": [
+          "the copy/move body validator",
+          "one row per invalid shape: {} · { \"case_ids\": null } · { \"case_ids\": 5 } · { \"case_ids\": \"1,2\" } · { \"case_ids\": {} } · { \"case_ids\": [] } · body [1, 2] (not an object) · body \"x\""
+        ],
+        "when": "the row's body is validated",
+        "then": [
+          "every row: { \"error\": \"Field :case_ids must be a non-empty list of case IDs.\" } as the result"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-002",
+      "title": "A body field other than case_ids is rejected, the first one in body order, before the list shape",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC9",
+        "REQ-015.AC10"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The body rules are a pure validator in packages/core with no I/O; L3 TC-027 only proves the wiring.",
+      "scenario": {
+        "given": [
+          "the copy/move body validator",
+          "rows: { \"case_ids\": [1], \"section_id\": 2 } · { \"foo\": 1, \"bar\": 2, \"case_ids\": [1] } · { \"foo\": 1 } (no case_ids)"
+        ],
+        "when": "the row's body is validated",
+        "then": [
+          "row 1: \"Field section_id is not accepted.\"",
+          "row 2: \"Field foo is not accepted.\" (first in body order)",
+          "row 3: \"Field foo is not accepted.\" (extra field before the missing-list check)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-003",
+      "title": "case_ids accepts 1 and 250 entries and rejects 251",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC9"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The body rules are a pure validator in packages/core with no I/O; L3 TC-027 only proves the wiring.",
+      "scenario": {
+        "given": [
+          "the copy/move body validator",
+          "rows: case_ids of 1, 250 and 251 distinct positive integers"
+        ],
+        "when": "the row's body is validated",
+        "then": [
+          "1 and 250 entries: valid",
+          "251 entries: { \"error\": \"At most 250 cases can be copied or moved at once.\" }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-004",
+      "title": "The first failing case_ids entry decides between not-a-valid-ID and repeated-ID",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC9",
+        "REQ-015.AC10"
+      ],
+      "technique": [
+        "Equivalence",
+        "Decision table"
+      ],
+      "why_layer": "The body rules are a pure validator in packages/core with no I/O; L3 TC-027 only proves the wiring. The order between unknown or deleted IDs and repeats needs storage and is proven at L3 (TC-029 rows 5-7).",
+      "scenario": {
+        "given": [
+          "the copy/move body validator",
+          "rows: [\"5\"] · [1.5] · [null] · [true] · [3, 3] · [3, \"x\", 3] · [3, 3, \"x\"]"
+        ],
+        "when": "the row's body is validated",
+        "then": [
+          "[\"5\"], [1.5], [null], [true]: \"Field :case_ids is not a valid ID.\"",
+          "[3, 3] and [3, 3, \"x\"]: \"Field :case_ids must not contain the same ID twice.\"",
+          "[3, \"x\", 3]: \"Field :case_ids is not a valid ID.\" (the second entry fails first)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-005",
+      "title": "A move history change shows section names at viewing time and \"(deleted section)\" for a missing one",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC2"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Turning a stored { field: \"section_id\", old, new } change into text is a pure formatter given the current sections.",
+      "scenario": {
+        "given": [
+          "the history change formatter",
+          "current sections: 10 \"Login\", 11 \"Checkout\" (renamed from \"Cart\" after the move)",
+          "rows: { old 10, new 11 } · { old 99 (deleted), new 11 } · { old 10, new 98 (deleted) }"
+        ],
+        "when": "each row's change is formatted",
+        "then": [
+          "row 1: \"Section: Login → Checkout\" (the current name, not \"Cart\")",
+          "row 2: \"Section: (deleted section) → Checkout\"",
+          "row 3: \"Section: Login → (deleted section)\"",
+          "no row shows a section ID"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-006",
+      "title": "Copy and move controls are rendered for Admin, Lead and Tester in an open project and for no role in a completed one",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC5",
+        "REQ-015.AC6"
+      ],
+      "technique": [
+        "Decision table",
+        "Permission matrix"
+      ],
+      "why_layer": "Rendering by role and project state is a component decision with the API mocked; the API 403 and read-only error are proven at L3 (TC-030).",
+      "scenario": {
+        "given": [
+          "the repository page component (API mocked) with section S1 holding cases C1 and C2",
+          "one row per role (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer) × project open / completed: 8 rows"
+        ],
+        "when": "the page renders ?section_id=S1 for the row's role and project state",
+        "then": [
+          "Admin, Lead and Tester in the open project: each case-row has one case-select; cases-copy and cases-move are each in the DOM once",
+          "Viewer in the open project and every role in the completed project: no element with testid case-select, cases-copy or cases-move is in the DOM (not hidden or disabled)",
+          "every row: case-row, case-id and case-title are shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-007",
+      "title": "Checkboxes start unticked and Copy to… and Move to… are disabled until a case is ticked",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC7"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Rendering and dialog behaviour of one page component with the API mocked; no server rule is involved, and the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester, open project, repository page (API mocked) with S1 holding C1 and C2"
+        ],
+        "when": "the page loads, then C1's case-select is ticked, then unticked",
+        "then": [
+          "after load: both case-select unchecked; cases-copy and cases-move disabled",
+          "C1 ticked: both enabled",
+          "C1 unticked: both disabled again"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-008",
+      "title": "The target dialog title counts the ticked cases and lists every section in tree order with its depth",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Rendering and dialog behaviour of one page component with the API mocked; no server rule is involved, and the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester, open project with sections A (depth 0), A > Login (depth 1), B (depth 0), B > Login (depth 1); repository page on ?section_id=A (API mocked)",
+          "rows: 1 case ticked then cases-copy · 3 cases ticked then cases-copy · 3 cases ticked then cases-move"
+        ],
+        "when": "the row's button is clicked",
+        "then": [
+          "cases-target-dialog (role=\"dialog\") opens titled \"Copy 1 case to…\", \"Copy 3 cases to…\" or \"Move 3 cases to…\"",
+          "Copy rows: target-section-option in the order A, Login, B, Login with data-depth 0, 1, 0, 1, the depth-1 ones indented; A (the current section) is offered",
+          "no option is picked when the dialog opens"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-009",
+      "title": "Move does not offer the current section, and shows \"No other section to move to.\" when none is left",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC7"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "Rendering and dialog behaviour of one page component with the API mocked; no server rule is involved, and the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester, open project, one case ticked on ?section_id=A (API mocked)",
+          "rows: sections A and B · only section A"
+        ],
+        "when": "cases-move is clicked",
+        "then": [
+          "A and B: one target-section-option, \"B\"; target-section-empty is not rendered",
+          "only A: no target-section-option; target-section-empty shows \"No other section to move to.\"; cases-target-confirm is disabled"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-010",
+      "title": "Confirm is disabled until a section is picked and while the request is pending",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC7"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Rendering and dialog behaviour of one page component with the API mocked; no server rule is involved, and the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester, open project, C1 ticked on ?section_id=A, the copy dialog open with options A and B; the mocked copy_cases_to_section stays pending until released"
+        ],
+        "when": "option B is picked, cases-target-confirm is clicked, then the mock is released",
+        "then": [
+          "before picking: cases-target-confirm disabled",
+          "after picking: enabled",
+          "while pending: disabled, and a second click sends no second request (one call to copy_cases_to_section/B with { \"case_ids\": [C1] })"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-011",
+      "title": "Cancel closes the dialog, sends no request and keeps the ticks",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC7"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Rendering and dialog behaviour of one page component with the API mocked; no server rule is involved, and the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester, open project, C1 and C2 ticked, the move dialog open with B picked (API mocked)"
+        ],
+        "when": "cases-target-cancel is clicked",
+        "then": [
+          "cases-target-dialog is gone",
+          "no request to move_cases_to_section or copy_cases_to_section was sent",
+          "C1 and C2 are still ticked; cases-op-status is not shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-012",
+      "title": "A successful copy or move closes the dialog, clears the ticks, reloads the list and shows the status line",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC7",
+        "REQ-015.AC8"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Rendering and dialog behaviour of one page component with the API mocked; no server rule is involved, and the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester, open project, sections Alpha and Beta, on ?section_id=Alpha (API mocked, 200 { \"cases\": [...] })",
+          "rows: copy C1 to Alpha · move C1, C2, C3 to Beta"
+        ],
+        "when": "the row's target is picked and cases-target-confirm is clicked",
+        "then": [
+          "the dialog closes and no case-select is ticked",
+          "get_cases is requested again with section_id=Alpha and the URL keeps ?section_id=Alpha",
+          "cases-op-status (role=\"status\") reads \"1 case copied to Alpha.\" or \"3 cases moved to Beta.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-013",
+      "title": "Selecting another section clears the ticks and the status line",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC7"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Rendering and dialog behaviour of one page component with the API mocked; no server rule is involved, and the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester, open project, on ?section_id=Alpha after a copy: cases-op-status shows \"1 case copied to Alpha.\"; C2 ticked (API mocked)"
+        ],
+        "when": "section-name \"Beta\" is clicked",
+        "then": [
+          "cases-op-status is not shown",
+          "no case-select is ticked on Beta's list; cases-copy and cases-move are disabled"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-014",
+      "title": "A refused request keeps the dialog and ticks and shows the message in the right alert",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC7"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Rendering and dialog behaviour of one page component with the API mocked; no server rule is involved, and the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester, open project, C1 ticked, the copy dialog open with B picked",
+          "mocked responses per row: 400 \"Cases can only be copied or moved within one project.\" · 400 \"This project is completed and is read-only.\" · 403 \"You are not allowed to perform this action.\""
+        ],
+        "when": "cases-target-confirm is clicked",
+        "then": [
+          "every row: cases-target-dialog stays open, B is still picked, C1 is still ticked, cases-op-status is not shown",
+          "row 1: cases-op-alert (role=\"alert\") shows \"Cases can only be copied or moved within one project.\"",
+          "row 2: readonly-alert shows \"This project is completed and is read-only.\" and cases-op-alert is not shown",
+          "row 3: forbidden-alert shows \"You do not have permission to do this.\" (REQ-002) and cases-op-alert is not shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-015",
+      "title": "A failure part way through a bulk copy or move rolls back every case and history write",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC4",
+        "REQ-015.AC12"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Atomicity is a property of the repository transaction on SQLite; a fault can be injected only at that integration point, not through the API.",
+      "scenario": {
+        "given": [
+          "the case repository on SQLite with section S1 holding C1, C2, C3 and section S2; a fault injected on the third case write",
+          "rows: copy [C1, C2, C3] to S2 · move [C1, C2, C3] to S2"
+        ],
+        "when": "the row's bulk operation runs",
+        "then": [
+          "it fails",
+          "copy: S2 holds no case and no new history row exists",
+          "move: C1, C2 and C3 are still in S1 with their updated_on and history unchanged",
+          "the project's last_activity_on is unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-016",
+      "title": "Copy of a fully populated Text case creates a new case with every field value and leaves the source unchanged",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC1",
+        "REQ-015.AC8"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Copy runs through the route, validation, storage and the history writer; only the API shows the whole result.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester with a session; clock 1000: project \"Demo\" with sections S1 and S2; C1 in S1 with title \"Login\", priority_id 3, type_id 2, refs \"R-1, R-2\", estimate \"1h 30m\", custom_preconds \"P\", custom_automation_type 2, custom_steps \"S\", custom_expected \"E\"; C1 then updated at clock 1500",
+          "clock 2000"
+        ],
+        "when": "POST /api/v2/copy_cases_to_section/{S2} { \"case_ids\": [C1] }",
+        "then": [
+          "200 { \"cases\": [ X ] } with exactly the REQ-012.AC10 keys",
+          "X.id > C1 and not any earlier ID; X.section_id S2; X.project_id Demo; every Fields value equals C1's (title \"Login\" unchanged, estimate \"1h 30m\", refs \"R-1, R-2\"); X.custom_steps_separated null; X.created_on = X.updated_on = 2000",
+          "get_case C1 is unchanged: section S1, updated_on 1500, same fields"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-017",
+      "title": "Successful copy and move across selection, target and template give the AC1/AC2 results (2-way)",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC1",
+        "REQ-015.AC2",
+        "REQ-015.AC8"
+      ],
+      "technique": [
+        "Pairwise"
+      ],
+      "why_layer": "The result depends on storage, history and the response together; only the API exercises them as one.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-015-TC-017.model.json",
+        "strength": 2,
+        "rows": "artifacts/pairwise/REQ-015-TC-017.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "PER-002 Lead with a session; project \"Demo\" with sections S1, S2, S3; a fresh database per row",
+          "template: text_all_fields = all Text fields set; steps_0 = Steps case with []; steps_n = Steps case with 3 steps, the second with expected null",
+          "selection: one_case = C1 in S1; many_same_section = C1, C2 in S1; many_several_sections = C1 in S1, C3 in S2",
+          "target: other_section = S3; own_section = S1"
+        ],
+        "when": "POST /api/v2/<operation>_cases_to_section/{target} { \"case_ids\": <selection> }",
+        "then": [
+          "expect_copied: 200; one new case per entry in request order in the target, each with all Fields of its source (steps in order, [] stays []), a new ID, one history entry; the sources are unchanged; steps_0 rows: the copy has custom_steps_separated [] and its history changes include { field \"custom_steps_separated\", old null, new [] }",
+          "expect_moved: 200; each case keeps its ID, fields and earlier history, has section_id = target, updated_on = now and one new history entry { field \"section_id\", old <its old section>, new <target> }",
+          "expect_noop: 200 with the cases as they were; no new history entry; updated_on unchanged",
+          "expect_mixed: 200; cases already in the target are unchanged, the others are moved as in expect_moved"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-018",
+      "title": "A copy starts with one add_case-style history entry by the copier; the source history is not copied",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "History is written by the storage path and read through get_history_for_case; only the API shows both.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin created C1 in S1 with title \"Login\" and priority_id 3, then updated its title to \"Login 2\", so C1 has 2 history entries",
+          "PER-003 Tester with a session; clock 3000"
+        ],
+        "when": "PER-003 sends POST /api/v2/copy_cases_to_section/{S1} { \"case_ids\": [C1] }",
+        "then": [
+          "get_history_for_case on the copy returns size 1: user_id PER-003, created_on 3000, changes = the fields whose stored value is not null, in Fields order, each with old null (title \"Login 2\", template_id 1, priority_id 3, type_id 1, custom_automation_type 0)",
+          "no change has field section_id",
+          "get_history_for_case C1 still returns its 2 entries"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-019",
+      "title": "Move keeps the ID and earlier history and adds one section_id entry by the mover",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC2",
+        "REQ-015.AC8"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The move updates the case and writes history in one request; only the API shows both and the history order.",
+      "scenario": {
+        "given": [
+          "C1 in S1 created at clock 1000 by PER-001 Admin (1 history entry)",
+          "PER-003 Tester with a session; clock 2000"
+        ],
+        "when": "POST /api/v2/move_cases_to_section/{S2} { \"case_ids\": [C1] }",
+        "then": [
+          "200 { \"cases\": [ C1 with id C1, section_id S2, created_on 1000, updated_on 2000, the other fields unchanged ] }",
+          "get_history_for_case C1 returns size 2, newest first: { user_id PER-003, created_on 2000, changes [ { field \"section_id\", old S1, new S2 } ] }, then the create entry unchanged",
+          "get_cases with section_id S1 no longer lists C1; with S2 it does"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-020",
+      "title": "Moving a case into the section it is already in changes nothing for it and still succeeds",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC2",
+        "REQ-015.AC8"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Only the API can request it (the dialog does not offer the current section).",
+      "scenario": {
+        "given": [
+          "C1 in S1 with updated_on 1000 and 1 history entry",
+          "PER-003 Tester with a session; clock 2000"
+        ],
+        "when": "POST /api/v2/move_cases_to_section/{S1} { \"case_ids\": [C1] }",
+        "then": [
+          "200 { \"cases\": [ C1 as before, section_id S1, updated_on 1000 ] }",
+          "get_history_for_case C1 still returns size 1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-021",
+      "title": "A move of cases that are and are not in the target changes only those that change section",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC2",
+        "REQ-015.AC8"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Per-case outcomes inside one request exist only in the wired service.",
+      "scenario": {
+        "given": [
+          "C1 in S2 and C2 in S1, both with updated_on 1000 and 1 history entry",
+          "PER-003 Tester with a session; clock 2000"
+        ],
+        "when": "POST /api/v2/move_cases_to_section/{S2} { \"case_ids\": [C1, C2] }",
+        "then": [
+          "200 with cases in order [C1, C2], both with section_id S2",
+          "C1: updated_on 1000, 1 history entry",
+          "C2: updated_on 2000, 2 history entries, the newest with change { field \"section_id\", old S1, new S2 }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-022",
+      "title": "The response follows request order and copy IDs increase in case_ids order",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC8",
+        "REQ-015.AC12"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "ID assignment and response order come from storage and the route together; only the API shows them.",
+      "scenario": {
+        "given": [
+          "C1, C2, C3 in S1 (C1 < C2 < C3)",
+          "PER-003 Tester with a session"
+        ],
+        "when": "POST /api/v2/copy_cases_to_section/{S2} { \"case_ids\": [C3, C1, C2] }",
+        "then": [
+          "200 with 3 cases whose titles are those of C3, C1, C2 in that order",
+          "their IDs strictly increase in that order and are all greater than C3"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-023",
+      "title": "Any case of another project rejects the whole request with the same-project error",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule compares stored projects of the cases and the section; only the API reaches both.",
+      "scenario": {
+        "given": [
+          "project \"Demo\" with S1 (C1) and S2; project \"Other\" with S9 (C9)",
+          "PER-003 Tester with a session",
+          "rows: copy [C9] to S2 · move [C1, C9] to S2 · move [C1] to S9"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "every row: 400 { \"error\": \"Cases can only be copied or moved within one project.\" }",
+          "nothing changed: get_cases for the project, case_count, last_activity_on and every case history are as before the request, in both projects"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-024",
+      "title": "Last activity is set by every successful copy and move, a no-op move included, and not by a refused request",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC11"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "last_activity_on is written on the project by the case service; only the API shows it (REQ-010.AC6 proof for copy and move).",
+      "scenario": {
+        "given": [
+          "project \"Demo\" with last_activity_on 1000; C1 in S1; PER-003 Tester with a session; clock 2000; a fresh database per row",
+          "rows: copy [C1] to S2 · move [C1] to S2 · move [C1] to S1 (no-op) · copy [999999] to S2 (refused)"
+        ],
+        "when": "the row's request is sent and get_project Demo is read",
+        "then": [
+          "copy, move and no-op move: last_activity_on 2000",
+          "refused: 400 \"Field :case_ids is not a valid ID.\" and last_activity_on 1000"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-025",
+      "title": "Copy raises the project case_count by the number of entries; move leaves it unchanged",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC11"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "case_count is computed from stored cases (REQ-010.AC2); only the API shows it after the write.",
+      "scenario": {
+        "given": [
+          "project \"Demo\" with case_count 3 (C1, C2, C3 in S1) and section S2; PER-003 Tester with a session; a fresh database per row",
+          "rows: copy [C1, C2, C3] to S2 · move [C1, C2] to S2"
+        ],
+        "when": "the row's request is sent and get_projects is read",
+        "then": [
+          "copy: case_count 6",
+          "move: case_count 3"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-026",
+      "title": "An unknown or deleted section or case ID returns the not-a-valid-ID error and changes nothing",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "ID lookup runs against storage; only the API shows the message and that nothing changed.",
+      "scenario": {
+        "given": [
+          "project \"Demo\" with S1 (C1, C2) and S2; section S8 and case C8 created then deleted",
+          "PER-003 Tester with a session",
+          "rows: copy [C1] to 999999 · move [C1] to S8 · copy [C1, 999999] to S2 · move [C1, C8] to S2"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "rows 1-2: 400 { \"error\": \"Field :section_id is not a valid ID.\" }",
+          "rows 3-4: 400 { \"error\": \"Field :case_ids is not a valid ID.\" }",
+          "every row: nothing changed: get_cases for the project, case_count, last_activity_on and every case history are as before the request; C1 is still only in S1 with its history"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-027",
+      "title": "Each body error of AC9 reaches the API caller and changes nothing",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-006",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC9"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Wiring check: the L1 validator (TC-001–004) owns the rules; this proves the route uses it before any write, one row per message.",
+      "scenario": {
+        "given": [
+          "PER-006 integration client with an API key of a Tester; project \"Demo\" with S1 (C1) and S2",
+          "rows to copy_cases_to_section/{S2}: { \"case_ids\": [] } · 251 entries · { \"case_ids\": [C1, C1] } · { \"case_ids\": [\"5\"] } · { \"case_ids\": [C1], \"foo\": 1 } · Content-Type application/json with the raw body {\"case_ids\": [ (invalid JSON, not a JSON object)"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "row 1: 400 { \"error\": \"Field :case_ids must be a non-empty list of case IDs.\" }",
+          "row 2: 400 { \"error\": \"At most 250 cases can be copied or moved at once.\" }",
+          "row 3: 400 { \"error\": \"Field :case_ids must not contain the same ID twice.\" }",
+          "row 4: 400 { \"error\": \"Field :case_ids is not a valid ID.\" }",
+          "row 5: 400 { \"error\": \"Field foo is not accepted.\" }",
+          "row 6: 400 { \"error\": \"Field :case_ids must be a non-empty list of case IDs.\" }",
+          "every row: nothing changed: get_cases for the project, case_count, last_activity_on and every case history are as before the request"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-028",
+      "title": "A copy of exactly 250 cases succeeds in one request",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-006",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC9",
+        "REQ-015.AC8"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The upper boundary must hold through storage and the response, not only in the validator.",
+      "scenario": {
+        "given": [
+          "PER-006 integration client with an API key of a Tester; project \"Demo\" with 250 cases in S1 (seed builder) and S2"
+        ],
+        "when": "POST /api/v2/copy_cases_to_section/{S2} with the 250 IDs",
+        "then": [
+          "200 with 250 cases, all with section_id S2",
+          "case_count rises by 250"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-029",
+      "title": "Checks run in the order role, section, body shape, entries, same project, completed project",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC10",
+        "REQ-015.AC3",
+        "REQ-015.AC6"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The order across the guard, lookups, validator and state check exists only in the wired app; each row holds two failures of adjacent steps.",
+      "scenario": {
+        "given": [
+          "open project \"Demo\" with S1 (C1) and S2; case C8 created then deleted; completed project \"Done\" with SD (CD); project \"Other\" with C9",
+          "rows (persona, route, path, body): PER-004 copy 999999 { \"case_ids\": \"x\" } · PER-003 copy 999999 { \"foo\": 1 } · PER-003 copy S2 { \"foo\": 1, \"case_ids\": [] } · PER-003 copy S2 251 entries the first \"x\" · PER-003 move S2 [999999, C1, C1] · PER-003 move S2 [C1, C1, 999999] · PER-003 move S2 [C8, \"x\"] · PER-003 move S2 [C9, 999999] · PER-003 copy SD [CD, C9]"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "row 1: 403 { \"error\": \"You are not allowed to perform this action.\" } (REQ-002.AC2)",
+          "row 2: 400 { \"error\": \"Field :section_id is not a valid ID.\" }",
+          "row 3: 400 { \"error\": \"Field foo is not accepted.\" }",
+          "row 4: 400 { \"error\": \"At most 250 cases can be copied or moved at once.\" }",
+          "row 5: 400 { \"error\": \"Field :case_ids is not a valid ID.\" } (the unknown first entry decides, not the later repeat)",
+          "row 6: 400 { \"error\": \"Field :case_ids must not contain the same ID twice.\" } (the repeat comes before the unknown entry)",
+          "row 7: 400 { \"error\": \"Field :case_ids is not a valid ID.\" } (the deleted first entry decides)",
+          "row 8: 400 { \"error\": \"Field :case_ids is not a valid ID.\" } (entries before same project)",
+          "row 9: 400 { \"error\": \"Cases can only be copied or moved within one project.\" } (not the read-only error)",
+          "every row: nothing changed"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-030",
+      "title": "Copy and move by each role in an open and a completed project get 403, read-only or 200 (all 16 combinations)",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC5",
+        "REQ-015.AC6",
+        "REQ-015.AC10"
+      ],
+      "technique": [
+        "Pairwise",
+        "Permission matrix"
+      ],
+      "why_layer": "Role and state checks run in order across the guard and the state check; only the API shows the order (REQ-002: role rules at L3). Unknown IDs are kept out of the rows (TP §4.4.5) and covered by TC-026 and TC-031.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-015-TC-030.model.json",
+        "strength": "full",
+        "rows": "artifacts/pairwise/REQ-015-TC-030.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "the row's persona signed in (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer); a fresh database per row",
+          "project \"Demo\", open or completed per row (completed via update_project is_completed true after seeding), with S1 (C1) and S2"
+        ],
+        "when": "POST /api/v2/<operation>_cases_to_section/{S2} { \"case_ids\": [C1] }",
+        "then": [
+          "expect_forbidden_403: 403 { \"error\": \"You are not allowed to perform this action.\" } (REQ-002.AC2)",
+          "expect_readonly_400: 400 { \"error\": \"This project is completed and is read-only.\" }",
+          "expect_ok_200: copy: 200 with one new case in S2 (AC1); move: 200 with C1 in S2 (AC2)",
+          "every non-200 row: nothing changed (C1 in S1, case_count, last_activity_on and history as before)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-031",
+      "title": "Viewer gets 403 whatever the body and for unknown case IDs",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC5",
+        "REQ-015.AC6",
+        "REQ-015.AC10"
+      ],
+      "technique": [
+        "Equivalence",
+        "Permission matrix"
+      ],
+      "why_layer": "Role before body is a guard-ordering rule of the wired app (REQ-002 order of checks).",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer with a session; open project \"Demo\" with S1 (C1) and S2; completed project \"Done\" with SD",
+          "rows: copy S2 with Content-Type application/json and the raw body {\"case_ids\": [ (invalid JSON) · move S2 { \"case_ids\": [999999] } · copy S2 { \"foo\": 1 } · move S2 251 entries · copy SD { \"case_ids\": [999999] } · move 999999 { \"case_ids\": [CD] } (unknown section, case of the completed project)"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "every row: 403 { \"error\": \"You are not allowed to perform this action.\" } (REQ-002.AC2)",
+          "nothing changed"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-032",
+      "title": "A list with valid cases and one invalid entry copies or moves none of them",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC4",
+        "REQ-015.AC12"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Partial writes would show only in storage after the request; the API is the lowest layer where validation and writes meet.",
+      "scenario": {
+        "given": [
+          "project \"Demo\" with S1 (C1, C2) and S2; PER-003 Tester with a session",
+          "rows: copy [C1, C2, 999999] to S2 · move [C1, C2, 999999] to S2"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "400 { \"error\": \"Field :case_ids is not a valid ID.\" }",
+          "S2 holds no case; C1 and C2 are in S1 with unchanged updated_on and history; case_count unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-033",
+      "title": "A case or the target section deleted after the checks and before commit fails the whole request",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC12",
+        "REQ-015.AC4"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Interleaving two requests needs the whole server and the shared database; the beforeCommit hook fixes the order so the test is deterministic (TP §2.7).",
+      "scenario": {
+        "given": [
+          "project \"Demo\" with S1 (C1, C2) and S2; PER-003 Tester and PER-002 Lead with sessions; a fresh database per row",
+          "the test-only beforeCommit hook of the test server (a barrier that pauses a copy or move after all AC10 checks pass and before its transaction commits)",
+          "rows: copy [C1, C2] to S2 with C2 deleted · move [C1, C2] to S2 with C2 deleted · copy [C1, C2] to S2 with S2 deleted · move [C1, C2] to S2 with S2 deleted"
+        ],
+        "when": "PER-003's request pauses at the hook, PER-002's delete_case C2 or delete_section S2 returns 200, then the hook is released",
+        "then": [
+          "C2 deleted rows: 400 { \"error\": \"Field :case_ids is not a valid ID.\" }",
+          "S2 deleted rows: 400 { \"error\": \"Field :section_id is not a valid ID.\" }",
+          "every row: C1 is in S1 with unchanged updated_on and history, no copy exists, and last_activity_on and case_count are as after the delete alone"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-034",
+      "title": "A copy or move that commits after the project was completed gets the read-only error",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC12",
+        "REQ-015.AC6"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Serialisation of two requests needs the whole server and the shared database; the beforeCommit hook fixes the order (TP §2.7).",
+      "scenario": {
+        "given": [
+          "open project \"Demo\" with S1 (C1) and S2 and no open run; PER-003 Tester and PER-001 Admin with sessions; a fresh database per row",
+          "the test-only beforeCommit hook of the test server (a barrier that pauses a copy or move after all AC10 checks pass and before its transaction commits)",
+          "rows: copy [C1] to S2 · move [C1] to S2"
+        ],
+        "when": "PER-003's request pauses at the hook, PER-001's update_project { \"is_completed\": true } is sent, then the hook is released",
+        "then": [
+          "update_project returns 200 while PER-003's request is paused, and the project is completed",
+          "after the release PER-003's request gets 400 { \"error\": \"This project is completed and is read-only.\" }",
+          "S2 holds no case; C1 is in S1 unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-035",
+      "title": "Copy and move leave runs, their tests and snapshots unchanged; a copy is in no run",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC12"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Runs and snapshots are stored separately from cases; only the API shows that a case write leaves them alone. Needs REQ-021 (add_run, get_tests): automate when REQ-021 ships. Kept draft until REQ-021 ships (note for sign-off).",
+      "scenario": {
+        "given": [
+          "PER-002 Lead with a session; project \"Demo\" with C1 (title \"Login\") in S1 and S2; open run R1 with test T1 of C1",
+          "rows: copy [C1] to S2 · move [C1] to S2"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "every row: get_tests R1 returns only T1, with the same title and fields as before",
+          "copy row: no test of any run refers to the copy's ID"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-036",
+      "title": "All timestamps set by one copy or move are one value, even when the clock advances between reads",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC12",
+        "REQ-015.AC11"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The timestamps come from the case service, the history writer and the project update in one request; only the API shows them together.",
+      "scenario": {
+        "given": [
+          "project \"Demo\" with C1, C2, C3 in S1 and section S2; PER-003 Tester with a session; a fresh database per row",
+          "a clock stub that returns 5000, 5001, 5002, … on successive reads",
+          "rows: copy [C1, C2, C3] to S2 · move [C1, C2] to S2"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "copy: the created_on and updated_on of the 3 copies, the created_on of their 3 history entries and the project's last_activity_on are all one value",
+          "move: the updated_on of C1 and C2, the created_on of their new history entries and the project's last_activity_on are all one value"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-037",
+      "title": "A copy that committed before completion stays, and completion succeeds",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC12"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The order opposite to TC-034, run in sequence: the copy has committed before update_project starts; completion and the case store meet only in the wired app.",
+      "scenario": {
+        "given": [
+          "open project \"Demo\" with S1 (C1) and S2 and no open run; PER-001 Admin with a session",
+          "PER-003 Tester's copy_cases_to_section/{S2} { \"case_ids\": [C1] } has returned 200 with one case X in S2"
+        ],
+        "when": "PER-001 sends update_project/{Demo} { \"is_completed\": true }",
+        "then": [
+          "200 and the project is completed",
+          "get_cases lists X in S2 with its fields unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-038",
+      "title": "The status line is replaced by the next copy or move",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC7"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Rendering and dialog behaviour of one page component with the API mocked; no server rule is involved, and the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester, open project, sections Alpha and Beta, on ?section_id=Alpha after a copy: cases-op-status shows \"1 case copied to Alpha.\" (API mocked)"
+        ],
+        "when": "C2 and C3 are ticked and moved to Beta (cases-move, pick Beta, cases-target-confirm; mock 200)",
+        "then": [
+          "exactly one cases-op-status is shown and it reads \"2 cases moved to Beta.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-039",
+      "title": "Picking a second section in the dialog replaces the first pick",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC7"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Rendering and dialog behaviour of one page component with the API mocked; no server rule is involved, and the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester, open project, C1 ticked on ?section_id=A, the copy dialog open with options A and B (API mocked)"
+        ],
+        "when": "option A is picked, then option B, then cases-target-confirm is clicked",
+        "then": [
+          "only B is shown as selected",
+          "one request copy_cases_to_section/B { \"case_ids\": [C1] } is sent"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-015-TC-040",
+      "title": "The case page shows a stored move as one \"Section:\" history change with current section names",
+      "section": "Repository/Test cases/Copy and move",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-015",
+        "REQ-015.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Wiring of the formatter (TC-005) into the case page component with the API mocked; the stored entry is proven at L3 (TC-019).",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer on /cases/C1 (API mocked): get_history_for_case returns one entry with changes [ { field \"section_id\", old 10, new 11 } ]; get_sections returns 10 \"Login\" and 11 \"Checkout\""
+        ],
+        "when": "the case page renders",
+        "then": [
+          "one case-history-row with exactly one case-history-change reading \"Section: Login → Checkout\"",
+          "no section ID is shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

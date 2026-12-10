@@ -1,0 +1,136 @@
+{
+  "from": "REQ-010",
+  "to": "REQ-021",
+  "note": "Owner decision 2026-12-09 (REQ-010 ticket, review-cases-1 placement → A): cases that need a later story move to the REQ that ships the request (Q12 A pattern). Copy into artifacts/cases/<REQ>.cases.json when that REQ is refined; keep keys.",
+  "cases": [
+    {
+      "from": "REQ-010",
+      "key": "REQ-010-TC-026",
+      "title": "Completing a project that has an open run is refused and changes nothing",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC5",
+        "REQ-010.AC2"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The rule reads the runs of the project through the service and database; only the wired app shows it. Runs only exist once REQ-021 ships, so this case is automated then.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in",
+          "project 'Demo' with one open run (created with add_run; REQ-021 must have shipped)"
+        ],
+        "when": "POST /api/v2/update_project/{Demo id} with { \"is_completed\": true }",
+        "then": [
+          "400 { \"error\": \"Close all runs before completing the project.\" }",
+          "get_project returns is_completed false and completed_on null",
+          "get_projects shows active_run_count 1 for Demo (the open run counts, REQ-010.AC2)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "from": "REQ-010",
+      "key": "REQ-010-TC-027",
+      "title": "A project whose runs are all closed can be completed",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC5",
+        "REQ-010.AC3",
+        "REQ-010.AC2"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Boundary of the AC5 rule (open vs closed run) needs real runs in the database. Pending until REQ-021 ships.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in",
+          "project 'Demo' with one run that has been closed (add_run then close_run; REQ-021 must have shipped)"
+        ],
+        "when": "POST /api/v2/update_project/{Demo id} with { \"is_completed\": true }",
+        "then": [
+          "200 with is_completed true",
+          "before the update, get_projects shows active_run_count 0 for Demo (a closed run does not count, REQ-010.AC2)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "from": "REQ-010",
+      "key": "REQ-010-TC-028",
+      "title": "Completing a project and adding a run at the same time never leave a completed project with an open run",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "A race between two requests exists only in the running API. PENDING: add_run ships in REQ-021, so this case stays draft and is automated when REQ-021 ships (review-2 test-design note).",
+      "scenario": {
+        "given": [
+          "PER-001 Admin and PER-002 Lead signed in",
+          "open project 'Demo' with no runs and one case (REQ-021 must have shipped)"
+        ],
+        "when": "the Admin's update_project { \"is_completed\": true } and the Lead's add_run for 'Demo' are sent in parallel, repeated 20 times on fresh projects",
+        "then": [
+          "each time exactly one of: (a) add_run 200 and update_project 400 \"Close all runs before completing the project.\"; or (b) update_project 200 and add_run 400 \"This project is completed and is read-only.\"",
+          "never a project with is_completed true and an open run"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "from": "REQ-010",
+      "key": "REQ-010-TC-032",
+      "title": "A Lead completing a project that has an open run gets the 403, not the open-run 400",
+      "section": "Repository/Projects",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC4",
+        "REQ-010.AC5"
+      ],
+      "technique": [
+        "Permission matrix"
+      ],
+      "why_layer": "Role before state needs the guard and a real open run in the wired app; runs exist only once REQ-021 ships (review-cases-1 M1).",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in",
+          "project 'Demo' with one open run (created with add_run; REQ-021 must have shipped)"
+        ],
+        "when": "POST /api/v2/update_project/{Demo id} with { \"is_completed\": true }",
+        "then": [
+          "403 { \"error\": \"You are not allowed to perform this action.\" }, not 400 \"Close all runs before completing the project.\"",
+          "get_project returns is_completed false"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

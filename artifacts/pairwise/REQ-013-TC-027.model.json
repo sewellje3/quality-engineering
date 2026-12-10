@@ -1,0 +1,18 @@
+{
+  "feature": "REQ-013 get_cases filter combination: priority x type x automation x refs x filter (search) x scope (AC1, AC3, AC4, AC5); Standard tier. Fixture F13 and the case set of each class are in REQ-013-TC-027's given; no-match values are covered in TC-012 and TC-036.",
+  "refs": ["REQ-013", "REQ-013.AC1", "REQ-013.AC3", "REQ-013.AC4", "REQ-013.AC5"],
+  "strength": 2,
+  "parameters": {
+    "priority_id": ["unset", "one_High_3", "several_Low_1_Medium_2"],
+    "type_id": ["unset", "one_Functional_1", "several_Regression_2_Smoke_3"],
+    "custom_automation_type": ["unset", "one_None_0", "several_Planned_1_Automated_2"],
+    "refs": ["unset", "substring_other_case"],
+    "filter": ["unset", "title_substring_other_case", "id_form"],
+    "scope": ["whole_project", "subtree_parent", "subtree_leaf", "section_id_direct"]
+  },
+  "constraints": [],
+  "seeds": [
+    { "priority_id": "unset", "type_id": "unset", "custom_automation_type": "unset", "refs": "unset", "filter": "title_substring_other_case", "scope": "whole_project" },
+    { "priority_id": "several_Low_1_Medium_2", "type_id": "unset", "custom_automation_type": "unset", "refs": "substring_other_case", "filter": "unset", "scope": "subtree_parent" }
+  ]
+}

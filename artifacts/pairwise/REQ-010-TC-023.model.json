@@ -1,0 +1,87 @@
+{
+  "feature": "REQ-010 update_project/{project_id}: role x project x body; order of checks role, project ID, body, completed state (AC3, AC4)",
+  "refs": [
+    "REQ-010",
+    "REQ-010.AC3",
+    "REQ-010.AC4"
+  ],
+  "strength": 3,
+  "parameters": {
+    "role": [
+      "Admin",
+      "Lead",
+      "Tester",
+      "Viewer"
+    ],
+    "project": [
+      "open_no_runs",
+      "completed",
+      "unknown_id"
+    ],
+    "body": [
+      "is_completed_true",
+      "is_completed_false",
+      "extra_field",
+      "empty",
+      "string_true",
+      "number_one"
+    ]
+  },
+  "constraints": [
+    {
+      "if": {
+        "role": [
+          "Lead",
+          "Tester",
+          "Viewer"
+        ]
+      },
+      "then": "expect_forbidden_403",
+      "why": "can(role, 'manage_projects_users') is false; role is checked first (AC4, REQ-002 order of checks), before ID, body and state."
+    },
+    {
+      "if": {
+        "role": "Admin",
+        "project": "unknown_id"
+      },
+      "then": "expect_invalid_id_400",
+      "why": "AC3 order: project ID before body; EPIC-B *Identity and not found*: 400 'Field :project_id is not a valid ID.'"
+    },
+    {
+      "if": {
+        "role": "Admin",
+        "project": [
+          "open_no_runs",
+          "completed"
+        ],
+        "body": [
+          "is_completed_false",
+          "extra_field",
+          "empty",
+          "string_true",
+          "number_one"
+        ]
+      },
+      "then": "expect_body_400",
+      "why": "EPIC-B *Routes*: any body other than is_completed: true returns 400 'Only is_completed: true is accepted.'; body is checked before completed state (AC3), so a completed project also gets this, not the read-only error. empty, string_true (\"true\") and number_one (1) catch a truthiness check instead of a strict is_completed === true (review-cases-1 C3)."
+    },
+    {
+      "if": {
+        "role": "Admin",
+        "project": "open_no_runs",
+        "body": "is_completed_true"
+      },
+      "then": "expect_ok_200",
+      "why": "AC3/AC7: Admin completes an open project with no open run; 200 with the project, is_completed true."
+    },
+    {
+      "if": {
+        "role": "Admin",
+        "project": "completed",
+        "body": "is_completed_true"
+      },
+      "then": "expect_readonly_400",
+      "why": "AC3 and EPIC-B *Read-only*: update_project on an already completed project returns 400 'This project is completed and is read-only.'"
+    }
+  ]
+}

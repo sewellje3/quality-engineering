@@ -1,0 +1,310 @@
+{
+  "feature": "REQ-012 case writes: role x route x project state x target ID; order of checks role, IDs, completed project (AC8, AC9); permissions and data deletion, High tier",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "f237ba7bb788e4dd",
+  "strength": 3,
+  "parameters": [
+    "role",
+    "route",
+    "project",
+    "target_id"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "role": "Admin",
+        "route": "add_case",
+        "project": "open",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "role": "Admin",
+        "route": "add_case",
+        "project": "completed",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "role": "Admin",
+        "route": "update_case",
+        "project": "open",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "role": "Admin",
+        "route": "update_case",
+        "project": "completed",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "role": "Admin",
+        "route": "delete_case",
+        "project": "open",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_deleted_200"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "role": "Admin",
+        "route": "delete_case",
+        "project": "completed",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "role": "Lead",
+        "route": "add_case",
+        "project": "open",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "role": "Lead",
+        "route": "add_case",
+        "project": "completed",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "role": "Lead",
+        "route": "update_case",
+        "project": "open",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "role": "Lead",
+        "route": "update_case",
+        "project": "completed",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "role": "Lead",
+        "route": "delete_case",
+        "project": "open",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "role": "Lead",
+        "route": "delete_case",
+        "project": "completed",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "role": "Tester",
+        "route": "add_case",
+        "project": "open",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "role": "Tester",
+        "route": "add_case",
+        "project": "completed",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "role": "Tester",
+        "route": "update_case",
+        "project": "open",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "role": "Tester",
+        "route": "update_case",
+        "project": "completed",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 17,
+      "values": {
+        "role": "Tester",
+        "route": "delete_case",
+        "project": "open",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_deleted_200"
+      ]
+    },
+    {
+      "id": 18,
+      "values": {
+        "role": "Tester",
+        "route": "delete_case",
+        "project": "completed",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 19,
+      "values": {
+        "role": "Viewer",
+        "route": "add_case",
+        "project": "open",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 20,
+      "values": {
+        "role": "Viewer",
+        "route": "add_case",
+        "project": "completed",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 21,
+      "values": {
+        "role": "Viewer",
+        "route": "update_case",
+        "project": "open",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 22,
+      "values": {
+        "role": "Viewer",
+        "route": "update_case",
+        "project": "completed",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 23,
+      "values": {
+        "role": "Viewer",
+        "route": "delete_case",
+        "project": "open",
+        "target_id": "existing"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 24,
+      "values": {
+        "role": "Viewer",
+        "route": "delete_case",
+        "project": "completed",
+        "target_id": "unknown"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    }
+  ],
+  "coverage": {
+    "tuples_total": 76,
+    "tuples_covered": 76,
+    "percent": 100,
+    "excluded_by_constraints": 0,
+    "exhaustive": 48
+  },
+  "warnings": []
+}

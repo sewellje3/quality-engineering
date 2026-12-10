@@ -1,0 +1,864 @@
+{
+  "req": "REQ-010",
+  "generated": "2026-12-09",
+  "cases": [
+    {
+      "key": "REQ-010-TC-001",
+      "title": "Project name validation gives the AC1 message for each invalid class and accepts 1 to 80 characters after trimming",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC1"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "Trimming, length after trimming and type checks are one pure function in packages/core with no I/O.",
+      "scenario": {
+        "given": [
+          "the project name validator from packages/core (EPIC-B intro *Names*)"
+        ],
+        "when": "the validator is called for each row: 'A' · 80 x 'a' · '  ' + 80 x 'a' + '  ' · '' · '   ' · 81 x 'a' · ' ' + 81 x 'a' · missing · null · 42 · ['x']",
+        "then": [
+          "'A', 80 x 'a' and the padded 80 x 'a' are valid and the stored value is the trimmed string (1 and 80 characters)",
+          "'', '   ', missing, null, 42 and ['x'] give exactly \"Name is required.\"",
+          "81 x 'a' and ' ' + 81 x 'a' give exactly \"Name must be at most 80 characters.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-002",
+      "title": "Announcement validation stores null for absent or blank, accepts up to 1,000 characters after trimming, and rejects longer or non-text values",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC8"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "Normalising and validating the announcement is a pure function with no I/O.",
+      "scenario": {
+        "given": [
+          "the announcement validator from packages/core"
+        ],
+        "when": "the validator is called for each row: absent · null · '' · '   ' · 'x' · 1000 x 'a' · '  ' + 1000 x 'a' + '  ' · 1001 x 'a' · 42 · {} · true",
+        "then": [
+          "absent, null, '' and '   ' are valid and normalise to null",
+          "'x', 1000 x 'a' and the padded 1000 x 'a' are valid and normalise to the trimmed string",
+          "1001 x 'a' gives exactly \"Announcement must be at most 1,000 characters.\"",
+          "42, {} and true give exactly \"Announcement must be text.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-003",
+      "title": "Projects are ordered open first, then completed, each group by name case-insensitively",
+      "section": "Repository/Projects",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC2"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The ordering rule is a pure comparator in packages/core that both the API and the UI use.",
+      "scenario": {
+        "given": [
+          "projects in this input order: 'beta' (open), 'Zulu' (completed), 'alpha' (completed), 'Charlie' (open), 'Alpha2' (open)"
+        ],
+        "when": "the projects comparator sorts them",
+        "then": [
+          "the order is 'Alpha2', 'beta', 'Charlie', 'alpha', 'Zulu'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-004",
+      "title": "Last activity takes the later time and never decreases",
+      "section": "Repository/Projects",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC6"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The rule for the next last_activity_on is a pure function of the stored value and the event time.",
+      "scenario": {
+        "given": [
+          "stored last_activity_on 1765000000"
+        ],
+        "when": "the next-last-activity function is called with event times 1765000001, 1765000000 and 1764999999",
+        "then": [
+          "it returns 1765000001, 1765000000 and 1765000000 (never less than the stored value)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-005",
+      "title": "Last activity is shown as YYYY-MM-DD HH:mm in the browser's time zone",
+      "section": "Repository/Projects",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Formatting unix seconds for a given time zone is a pure function; the test fixes the time zone.",
+      "scenario": {
+        "given": [
+          "last_activity_on 1765239300 (2025-12-09 00:15 UTC)"
+        ],
+        "when": "the formatter is called with time zones UTC, America/New_York and Asia/Kolkata",
+        "then": [
+          "it returns '2025-12-09 00:15', '2025-12-08 19:15' and '2025-12-09 05:45'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-006",
+      "title": "Add project and Complete project are rendered for Admin only, and Complete is not rendered on a completed project",
+      "section": "Repository/Projects",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC4",
+        "REQ-010.AC3",
+        "REQ-002.AC1"
+      ],
+      "technique": [
+        "Permission matrix",
+        "Decision table"
+      ],
+      "why_layer": "Which controls render depends only on the role from GET /api/auth/me and the project state; a component test with a stubbed API shows the DOM, and the 403 is proven at L3 (TC-022, TC-023).",
+      "scenario": {
+        "given": [
+          "the projects page rendered with GET /api/auth/me stubbed for each row's role (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer)",
+          "get_projects stubbed with project 'Open One' (is_completed false) and 'Done One' (is_completed true)"
+        ],
+        "when": "the page has rendered the list",
+        "then": [
+          "Admin: one 'project-add'; one 'project-complete' inside the 'Open One' row and none inside the 'Done One' row; 'project-completed-badge' inside 'Done One' only",
+          "Lead, Tester, Viewer: no element with data-testid 'project-add' or 'project-complete' in the DOM (not hidden, not disabled); both rows and the badge on 'Done One' are shown",
+          "before GET /api/auth/me returns, no 'project-add' or 'project-complete' is in the DOM for any role"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-007",
+      "title": "Complete project asks for confirmation, and Cancel sends no request",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC3"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The dialog and the absence of a request are client behaviour; a component test with a spied fetch shows both.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin on the projects page with open project 'Demo' (stubbed API, fetch spied)"
+        ],
+        "when": "the Admin clicks 'project-complete' in the 'Demo' row and then 'project-complete-cancel'",
+        "then": [
+          "after the first click the confirmation reads exactly \"Complete project Demo? It becomes read-only and can not be reopened.\" with 'project-complete-confirm' and 'project-complete-cancel'",
+          "after Cancel the confirmation is closed, no update_project request was sent, and 'Demo' has no 'project-completed-badge'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-008",
+      "title": "Confirming completion shows the Completed badge on the project's row",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC3"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The UI's reaction to the 200 is client behaviour; the server side is proven at L3 (TC-024).",
+      "scenario": {
+        "given": [
+          "PER-001 Admin on the projects page with open project 'Demo'",
+          "update_project stubbed to return 200 with 'Demo' and is_completed true"
+        ],
+        "when": "the Admin clicks 'project-complete-confirm' in the open confirmation for 'Demo'",
+        "then": [
+          "exactly one update_project/{id} request with body { \"is_completed\": true } was sent",
+          "the confirmation closes; the 'Demo' row shows 'project-completed-badge' and has no 'project-complete'; 'Demo' is now in the completed group"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-009",
+      "title": "Add project disables Save while pending, then closes the form and shows the new row",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC1"
+      ],
+      "technique": [
+        "Error guessing",
+        "State transition"
+      ],
+      "why_layer": "Pending-state and form behaviour are client logic; a component test with a deferred stub controls the timing.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin on the projects page with the Add project form open",
+          "add_project stubbed with a response that resolves only when the test releases it"
+        ],
+        "when": "the Admin fills 'project-name-input' with 'Demo' and clicks 'project-save' twice",
+        "then": [
+          "'project-save' is disabled while the request is pending and exactly one add_project request was sent",
+          "after the 200 is released the form is closed and a 'project-row' for 'Demo' is shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-010",
+      "title": "A name or announcement 400 is shown inline and the form stays open with its values",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC1",
+        "REQ-010.AC8"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Mapping a 400 to the inline error is client logic; the API messages are proven at L3 (TC-018 to TC-020).",
+      "scenario": {
+        "given": [
+          "PER-001 Admin with the Add project form open, name 'login', announcement 'Note'",
+          "add_project stubbed per row: 400 { \"error\": \"A project with this name already exists.\" } · 400 { \"error\": \"Announcement must be at most 1,000 characters.\" }"
+        ],
+        "when": "the Admin clicks 'project-save'",
+        "then": [
+          "row 1: 'project-name-error' reads exactly \"A project with this name already exists.\"",
+          "row 2: 'project-announcement-error' reads exactly \"Announcement must be at most 1,000 characters.\"",
+          "in both rows the form stays open, 'project-name-input' is 'login', 'project-announcement-input' is 'Note' and no new row is shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-011",
+      "title": "Cancel on the Add project form closes it and sends no request",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Client-only behaviour; a spied fetch shows that no request is sent.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin with the Add project form open and 'project-name-input' filled with 'Demo'"
+        ],
+        "when": "the Admin clicks 'project-cancel'",
+        "then": [
+          "the form is closed, no add_project request was sent, and no 'Demo' row is shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-012",
+      "title": "The open-run refusal is shown in the project-complete alert and the project stays open",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The UI's reaction to the AC5 400 is client logic and does not need a real run; the server rule is TC-026.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin with the confirmation for open project 'Demo' shown",
+          "update_project stubbed to return 400 { \"error\": \"Close all runs before completing the project.\" }"
+        ],
+        "when": "the Admin clicks 'project-complete-confirm'",
+        "then": [
+          "'project-complete-alert' (role=\"alert\") on the projects page reads exactly \"Close all runs before completing the project.\"",
+          "the confirmation is closed; 'Demo' has no 'project-completed-badge' and still has 'project-complete'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-013",
+      "title": "The announcement is shown as text, never as HTML, and is not rendered when null",
+      "section": "Repository/Projects",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC8"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Rendering of a value is a component concern; a component test inspects the DOM directly.",
+      "scenario": {
+        "given": [
+          "get_projects stubbed with 'P1' announcement '<img src=x onerror=\"window.__xss=1\"><b>bold</b>' and 'P2' announcement null"
+        ],
+        "when": "the projects page renders the list",
+        "then": [
+          "'project-announcement' in 'P1' has textContent exactly '<img src=x onerror=\"window.__xss=1\"><b>bold</b>' and contains no img or b element; window.__xss is undefined",
+          "'P2' has no 'project-announcement' element"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-014",
+      "title": "With no projects the page shows \"No projects yet.\"",
+      "section": "Repository/Projects",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC2"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The empty state is a rendering branch on an empty list; a stubbed API shows it.",
+      "scenario": {
+        "given": [
+          "get_projects stubbed with size 0 and projects []"
+        ],
+        "when": "the projects page renders",
+        "then": [
+          "inside the page root 'projects-dashboard', 'projects-empty' reads exactly \"No projects yet.\" and there is no 'project-row'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-015",
+      "title": "Each row shows the API's name, case count, active run count and last activity",
+      "section": "Repository/Projects",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC2",
+        "REQ-010.AC7"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Mapping the API values onto the row is component logic; the values themselves are proven at L3.",
+      "scenario": {
+        "given": [
+          "browser time zone UTC",
+          "get_projects stubbed with 'Demo': case_count 12, active_run_count 0, last_activity_on 1765239300"
+        ],
+        "when": "the projects page renders",
+        "then": [
+          "the 'Demo' row shows 'project-case-count' '12', 'project-active-run-count' '0' and 'project-last-activity' '2025-12-09 00:15'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-016",
+      "title": "The database refuses a second project whose name differs only in case",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC1"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "AC1 puts uniqueness in the database; only Drizzle on real SQLite shows that the index is case-insensitive.",
+      "scenario": {
+        "given": [
+          "in-memory SQLite with the migrated schema and a project row named 'Login'"
+        ],
+        "when": "the repository inserts a project row named 'login' directly, without the service check",
+        "then": [
+          "the insert fails with a unique-constraint error and the table still has one row"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-017",
+      "title": "Admin's add_project returns 200 with the full project, and get_project returns the same",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC1",
+        "REQ-010.AC7",
+        "REQ-010.AC6",
+        "REQ-010.AC8"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The response joins guard, validation, repository and serialisation; only the wired app shows the exact body.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in; app from createApp with in-memory SQLite and the clock fixed at 1765239300"
+        ],
+        "when": "POST /api/v2/add_project with { \"name\": \"  Demo  \", \"announcement\": \"   \" }",
+        "then": [
+          "200 with exactly the keys id, name, announcement, is_completed, completed_on, created_on, case_count, active_run_count, last_activity_on",
+          "name 'Demo', announcement null, is_completed false, completed_on null, created_on 1765239300, last_activity_on 1765239300, case_count 0, active_run_count 0, id an integer",
+          "GET /api/v2/get_project/{id} returns 200 with the same object"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-018",
+      "title": "add_project rejects a blank, missing, non-string or 81-character name with the AC1 message and stores nothing",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC1"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "TC-001 proves the validator; this proves the route uses it and stores nothing, which needs the wired app.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in; no projects"
+        ],
+        "when": "POST /api/v2/add_project with each row's body: { \"name\": \"   \" } · {} · { \"name\": 42 } · { \"name\": 81 x 'a' }",
+        "then": [
+          "rows 1–3: 400 { \"error\": \"Name is required.\" }",
+          "row 4: 400 { \"error\": \"Name must be at most 80 characters.\" }",
+          "after each row, get_projects returns size 0"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-019",
+      "title": "add_project refuses a name that clashes with an existing project (one row per clash condition)",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC1"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The clash check spans the service, the completed project and the database; only the wired app shows all three.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in",
+          "a fresh database per row with one project: rows 1–2 open 'Login'; row 3 'Login' marked completed"
+        ],
+        "when": "POST /api/v2/add_project with the row's name: row 1 'login' (differs only in case) · row 2 ' Login ' (differs only by padding) · row 3 'Login' (clash with a completed project)",
+        "then": [
+          "each row: 400 { \"error\": \"A project with this name already exists.\" }",
+          "each row: get_projects returns size 1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-020",
+      "title": "add_project rejects an over-long or non-text announcement and stores nothing",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC8"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "TC-002 proves the validator; this proves the route uses it and stores nothing.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in; no projects"
+        ],
+        "when": "POST /api/v2/add_project with each row's body: { \"name\": \"A\", \"announcement\": 1001 x 'a' } · { \"name\": \"A\", \"announcement\": 5 }",
+        "then": [
+          "row 1: 400 { \"error\": \"Announcement must be at most 1,000 characters.\" }",
+          "row 2: 400 { \"error\": \"Announcement must be text.\" }",
+          "after each row, get_projects returns size 0"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-021",
+      "title": "Of two concurrent add_project calls with the same name, exactly one succeeds",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC1"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "A race between two requests exists only in the running API with its database.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in; no projects"
+        ],
+        "when": "two POST /api/v2/add_project requests with { \"name\": \"Demo\" } and { \"name\": \"demo\" } are sent in parallel",
+        "then": [
+          "one gets 200 and the other gets 400 { \"error\": \"A project with this name already exists.\" }",
+          "get_projects returns size 1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-022",
+      "title": "add_project is allowed for Admin only, and the 403 comes before any name or announcement 400",
+      "section": "Repository/Projects",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC4",
+        "REQ-010.AC1",
+        "REQ-002.AC2"
+      ],
+      "technique": [
+        "Decision table",
+        "Permission matrix"
+      ],
+      "why_layer": "The guard runs before the body is validated only in the wired app; Supertest on createApp shows the order.",
+      "scenario": {
+        "given": [
+          "the row's persona signed in (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer); no projects",
+          "all 12 rows of role (4) × body (valid { \"name\": \"Demo\" } · blank name { \"name\": \"\" } · announcement 1001 x 'a'): exhaustive, 2 parameters"
+        ],
+        "when": "POST /api/v2/add_project with the row's body",
+        "then": [
+          "Lead, Tester, Viewer (9 rows): 403 { \"error\": \"You are not allowed to perform this action.\" }, never 400, and get_projects size stays 0",
+          "Admin: valid → 200; blank name → 400 \"Name is required.\"; long announcement → 400 \"Announcement must be at most 1,000 characters.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-023",
+      "title": "update_project follows the order role, project ID, body, completed state (role × project × body)",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC3",
+        "REQ-010.AC4",
+        "REQ-010.AC7"
+      ],
+      "technique": [
+        "Pairwise",
+        "Permission matrix",
+        "Error guessing"
+      ],
+      "why_layer": "The order of checks across the guard, ID lookup, body validation and state check exists only in the wired app.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-010-TC-023.model.json",
+        "strength": 3,
+        "rows": "artifacts/pairwise/REQ-010-TC-023.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "the row's persona signed in (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer); a fresh database per row",
+          "project row: open_no_runs = an open project with no runs; completed = a project already completed; unknown_id = project_id 999999 that was never assigned",
+          "body row: is_completed_true = { \"is_completed\": true }; is_completed_false = { \"is_completed\": false }; extra_field = { \"is_completed\": true, \"name\": \"X\" }; empty = {}; string_true = { \"is_completed\": \"true\" }; number_one = { \"is_completed\": 1 }"
+        ],
+        "when": "POST /api/v2/update_project/{project_id} with the row's body",
+        "then": [
+          "expect_forbidden_403: 403 { \"error\": \"You are not allowed to perform this action.\" } and the project unchanged",
+          "expect_invalid_id_400: 400 { \"error\": \"Field :project_id is not a valid ID.\" }",
+          "expect_body_400: 400 { \"error\": \"Only is_completed: true is accepted.\" } and get_project still shows the project unchanged (an open project stays is_completed false: \"true\", 1 and {} must not complete it); in particular { \"is_completed\": false } on a completed project gets this *Routes* body 400, not the read-only error (the body is checked before the state)",
+          "expect_ok_200: 200 with the project, is_completed true and completed_on equal to the fixed clock",
+          "expect_readonly_400: 400 { \"error\": \"This project is completed and is read-only.\" } and completed_on unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-024",
+      "title": "After completion, get_project and get_projects report the project as completed",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC3",
+        "REQ-010.AC7",
+        "REQ-010.AC2"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Persisting the state and reading it back crosses the service and the database; the wired app shows both.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in; clock fixed at 1765239300",
+          "open projects 'Alpha' and 'Beta'"
+        ],
+        "when": "POST /api/v2/update_project/{Alpha id} with { \"is_completed\": true }",
+        "then": [
+          "get_project for 'Alpha' returns is_completed true and completed_on 1765239300",
+          "get_projects lists 'Beta' then 'Alpha' (open group first)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-025",
+      "title": "get_projects returns the paginated envelope in the AC2 order for every role",
+      "section": "Repository/Projects",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC2",
+        "REQ-010.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "TC-003 proves the comparator; this proves the endpoint applies it, wraps it in the REQ-030.AC3 envelope and allows view.",
+      "scenario": {
+        "given": [
+          "each role row signed in (PER-001, PER-002, PER-003, PER-004)",
+          "projects 'beta' (open), 'Alpha' (open), 'aardvark' (completed)"
+        ],
+        "when": "GET /api/v2/get_projects",
+        "then": [
+          "200 with keys offset, limit, size, _links, projects; size 3",
+          "projects names in order 'Alpha', 'beta', 'aardvark'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-031",
+      "title": "get_project with an ID that was never assigned returns the not-a-valid-ID error",
+      "section": "Repository/Projects",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The lookup and the error format cross the router and the repository; the wired app shows them.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; project 'Demo' only"
+        ],
+        "when": "GET /api/v2/get_project/{id} for each row: 999999 (never assigned) · 0 · abc",
+        "then": [
+          "each row: 400 { \"error\": \"Field :project_id is not a valid ID.\" } (EPIC-B *Identity and not found*; 0 and abc are never assigned IDs)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-033",
+      "title": "add_project stores a real announcement trimmed, up to 1,000 characters, and returns it",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC8",
+        "REQ-010.AC7"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "TC-002 proves the validator; only the wired app shows the route persists the trimmed value and get_project/get_projects return it.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in; a fresh database per row"
+        ],
+        "when": "POST /api/v2/add_project with the row's body: row 1 { \"name\": \"A\", \"announcement\": \"  Note  \" } · row 2 { \"name\": \"A\", \"announcement\": '  ' + 1000 x 'a' + '  ' }",
+        "then": [
+          "200 with announcement 'Note' (row 1) or exactly 1000 x 'a' (row 2)",
+          "get_project and get_projects return the same announcement"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-034",
+      "title": "Completing a project another Admin already completed shows the read-only alert",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC3"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The UI's reaction to the read-only 400 is client logic; the server response is a TC-023 row.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin with the confirmation for 'Demo' shown (page loaded while 'Demo' was open)",
+          "update_project stubbed to return 400 { \"error\": \"This project is completed and is read-only.\" }"
+        ],
+        "when": "the Admin clicks 'project-complete-confirm'",
+        "then": [
+          "'readonly-alert' (role=\"alert\") on the projects page reads exactly \"This project is completed and is read-only.\"",
+          "the page does not navigate"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

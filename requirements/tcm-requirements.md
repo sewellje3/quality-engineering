@@ -119,7 +119,7 @@ Every signed-in user acts with one role. The app allows or refuses each action b
 API and in the UI alike, so a forbidden action never succeeds and its control is never offered. This
 REQ is the core (owner decision Q1, 2026-12-08): the role model, the action catalogue,
 `can(role, action)`, the API guard and its route registry, the forbidden page and the UI's response
-to a 403. User management is REQ-007. Each feature REQ (REQ-003, REQ-007, REQ-010–REQ-012,
+to a 403. User management is REQ-007. Each feature REQ (REQ-003, REQ-007, REQ-010–REQ-012, REQ-015,
 REQ-020–REQ-022, REQ-030, REQ-031) has its own permission AC that names its controls, pages and
 endpoints and cites an action ID below; that REQ's cases hold the allowed and forbidden rows for them.
 A rule below that names the REQ that proves it has its cases in that REQ, not here (owner decisions
@@ -136,11 +136,11 @@ Q11 A and Q12 A, 2026-12-08: the cases go in the REQ that ships the request they
   | `view` | ✔ | ✔ | ✔ | ✔ | every `get_*` and `get_statuses` (REQ-030), run export as CSV or JUnit XML (REQ-023.AC3) | every page not restricted below; Export |
   | `manage_projects_users` | ✔ | ✖ | ✖ | ✖ | `add_project`, marking a project completed (REQ-010); `GET /api/users` (AC8) and the REQ-007 user endpoints | Add project, Complete project; header link "Users"; the Users page |
   | `manage_milestones_runs` | ✔ | ✔ | ✖ | ✖ | `add_milestone`, editing and completing a milestone (REQ-020); `add_run`, `close_run` (REQ-021) | Add milestone, Edit milestone, Complete milestone, Add run, Close run |
-  | `edit_cases_sections` | ✔ | ✔ | ✔ | ✖ | `add_section`, editing, reordering and deleting a section, including one that contains cases (REQ-011; owner decision Q9); `add_case`, `update_case`, `delete_case`, copying and moving cases (REQ-012) | Add section, Add case, Edit, Delete, Copy, Move, Move up/down; the Case editor |
+  | `edit_cases_sections` | ✔ | ✔ | ✔ | ✖ | `add_section`, editing, reordering and deleting a section, including one that contains cases (REQ-011; owner decision Q9); `add_case`, `update_case`, `delete_case` (REQ-012); copying and moving cases (REQ-015) | Add section, Add case, Edit, Delete, Copy, Move, Move up/down; the Case editor |
   | `record_results` | ✔ | ✔ | ✔ | ✖ | `add_result_for_case`, `add_results_for_cases` (REQ-022), `import_junit` (REQ-031) | Add result, Pass & Next; the Test execution panel |
   | `own_api_key` | ✔ | ✔ | ✔ | ✔ | generating one's own API key (REQ-003.AC1) | My API key |
 - *Not in v1 for any role* (owner decision Q5): deleting a milestone, deleting or reopening a run,
-  editing or deleting a result (REQ-022.AC3), deleting or deactivating a user (REQ-007). No control and
+  editing or deleting a result (REQ-022.AC3), deleting or deactivating a user (REQ-007), reopening, renaming or deleting a project (REQ-010; owner decision Q3, 2026-12-09). No control and
   no endpoint exists for them.
 - *View scope*: `view` covers the requests and pages in its row only. The users list is
   `manage_projects_users` (AC8). No role can read any user's API key after the one response that
@@ -194,7 +194,8 @@ Q11 A and Q12 A, 2026-12-08: the cases go in the REQ that ships the request they
   that REQ defines, neither 403 nor a success; a role without the action gets 403 (order of checks).
   The REQ that owns the state defines its read-only error (REQ-010.AC3, REQ-020.AC3, REQ-021.AC4);
   the cases are in the REQ that ships each write (owner decision Q12 A): a completed project in
-  REQ-011.AC5 (section writes), REQ-012.AC9 (case writes) and REQ-021.AC7 (run writes); a completed
+  REQ-011.AC5 (section writes), REQ-012.AC9 (add, update and delete case), REQ-015.AC6 (copy and move), REQ-020.AC5 (milestone writes), REQ-021.AC7 (run writes) and
+  REQ-022.AC8 and REQ-031.AC5 (result writes and `import_junit`); a completed
   milestone in REQ-021.AC7 (`add_run`); a closed run in REQ-022.AC7 (`add_result_for_case`,
   `add_results_for_cases`) and REQ-031.AC4 (`import_junit`).
 - *UI response to a 403 on a save*: when a save or action that the UI sent returns **403**, the UI
@@ -735,58 +736,598 @@ REQ-005, which keeps the server's session rules). Rules:
 
 ## Epic B — Projects & repository
 
+Rules shared by REQ-010 to REQ-015; the stories cite them by name (owner decisions Q1–Q6 and E6,
+2026-12-09, in `artifacts/refinement/EPIC-B/epic.md`).
+- *Read-only*: a project with is_completed true is completed. Every write to it, or to its sections,
+  cases, milestones or runs (section and case writes, copy and move, `add_milestone`, editing or
+  completing a milestone, `add_run`, `close_run`, `add_result_for_case`, `add_results_for_cases`,
+  `import_junit`), by a role that has the action returns **400**
+  `{ "error": "This project is completed and is read-only." }` and changes nothing (REQ-002 order of
+  checks, step 4). A role without the action gets the REQ-002.AC2 **403** first. In the UI, a completed
+  project shows a "Completed" badge (data-testid="project-completed-badge") and the controls for its
+  writes are not rendered for any role. A save that still gets this error shows the message in an alert
+  (role="alert", data-testid="readonly-alert") on the same page, keeps the form values and does not
+  navigate (the same pattern as the REQ-002 403 alert). A project can not be completed while it has an
+  open run (REQ-010.AC5), so a completed project has no open run. A write that meets this state
+  and also a closed run or a completed milestone gets this error: the project's state is checked first.
+  Reopening, renaming and deleting a completed project do not exist in
+  v1 (REQ-002 "Not in v1").
+- *Names*: project names, section names and case titles are trimmed before validation and storage;
+  length is counted after trimming; uniqueness (project names across all projects, section names among
+  siblings, that is, under the same parent) is case-insensitive, so "Login" and "login" clash. Lengths:
+  project 1–80, section 1–250, case title 1–250. Case titles are not unique: two cases, also in the
+  same section, may have the same title. Each API **400** message equals the UI inline message.
+- *Identity and not found*: project, section and case IDs are integers assigned once and never reused,
+  also after a delete. Move keeps the case ID and its history; copy creates a new case with a new ID and
+  new history. An unknown or deleted ID returns **400** `Field :<project_id|section_id|case_id|parent_id|after_id|case_ids>
+  is not a valid ID.` (REQ-030.AC2), after the role check. A page opened with an unknown ID shows "Not
+  found" (data-testid="not-found") with a link to /projects.
+- *Routes* (under `/api/v2`; the UI calls them with its session), each registered in the REQ-002 route
+  registry with one action ID. `view`: `get_projects`, `get_project/{project_id}`,
+  `get_sections/{project_id}`, `get_section/{section_id}`, `get_cases/{project_id}`,
+  `get_case/{case_id}`, `get_history_for_case/{case_id}`. `manage_projects_users`: `add_project`, `update_project/{project_id}` (body
+  `is_completed: true` only; it is how a project is marked completed; any other body returns **400**
+  `{ "error": "Only is_completed: true is accepted." }`). `edit_cases_sections`:
+  `add_section/{project_id}`, `update_section/{section_id}`, `move_section/{section_id}` (body
+  `parent_id`, `after_id`), `delete_section/{section_id}`, `add_case/{section_id}`,
+  `update_case/{case_id}`, `delete_case/{case_id}`, `copy_cases_to_section/{section_id}` and
+  `move_cases_to_section/{section_id}` (body `case_ids`). REQ-030 lists the same endpoints.
+- *Cascade and history*: deleting a section deletes its child sections and all their cases. A deleted
+  case and its history are removed. Tests already in runs keep their snapshot (REQ-021.AC5) and runs are
+  unchanged.
+- *Repository page*: a project's repository page is `/projects/:project_id` and needs `view` (every
+  role). Its name in the project's `project-row` on `/projects` is a link to it (data-testid="project-link").
+  An unknown or deleted project ID shows "Not found" per *Identity and not found*. The page shows the
+  section tree (REQ-011) and the cases (REQ-012, REQ-013).
+
 ### REQ-010 Projects
-- AC1 Admin creates a project with name (1–80 chars, unique, trimmed) and optional announcement.
-- AC2 Projects list shows case count, active run count and last activity.
-- AC3 Projects can be marked completed (read-only for cases and runs).
+The projects page is `/projects` (data-testid="projects-dashboard", REQ-001 intro); REQ-002.AC3 and EPIC-B intro *Identity and
+not found* link to it. Admin creates and completes projects; every role lists them. Routes and action
+IDs are in EPIC-B intro *Routes*. Fields: name (EPIC-B intro *Names*) and announcement (AC8).
+- AC1 Admin creates a project with `add_project` (body `name`, optional `announcement`) through the
+  Add project form (data-testid="project-add" opens it; the name field is "project-name-input", the
+  announcement field "project-announcement-input", Save "project-save" and Cancel "project-cancel";
+  Cancel closes the form and nothing is stored). Name errors (rules per *Names*; completed projects count for the clash) are **400** `{ "error": "<message>" }` and the same text inline in the
+  form (data-testid="project-name-error"); the form stays open with its values and nothing is
+  stored: blank, missing or a non-string name → "Name is required."; over 80 characters
+  → "Name must be at most 80 characters."; a clash with another project → "A project with this name already exists.". Save is disabled
+  while the request is pending, and the database enforces uniqueness, so of two concurrent adds with
+  the same name one succeeds and the other gets the clash message. After a successful save the form
+  closes and the list shows the new row.
+- AC2 The projects list (data-testid="project-row" per project) shows each project's name, announcement
+  (AC8), case count (data-testid="project-case-count"), active run count
+  (data-testid="project-active-run-count") and last activity (AC6). The case count is the number of
+  cases in all sections of the project, deleted cases excluded (the count over real cases is proven in
+  REQ-011 and REQ-012, which ship sections and cases). The active run count is the number of
+  runs not closed, and 0 until REQ-021 ships. Order: open projects first, then completed projects (each
+  with the Completed badge of EPIC-B intro *Read-only*), each group sorted by name case-insensitively
+  (owner decision, review-1 Q5). With no projects the page shows "No projects yet."
+  (data-testid="projects-empty").
+- AC3 Admin completes a project with `update_project/{project_id}` (body `{ "is_completed": true }`).
+  The Complete project control (data-testid="project-complete") opens a confirmation "Complete project
+  <name>? It becomes read-only and can not be reopened." with Confirm and Cancel
+  (data-testid="project-complete-confirm" and "project-complete-cancel"); Cancel changes nothing and
+  sends no request. After Confirm the project is read-only per EPIC-B intro *Read-only*, and its row
+  shows the Completed badge. `update_project` on an already completed project returns the *Read-only*
+  **400** "This project is completed and is read-only."; any body other than `is_completed: true` is
+  rejected per EPIC-B intro *Routes*. Checks run in this order: role (AC4), project ID, body, completed
+  state, open run (AC5).
 - AC4 Permissions: Add project and Complete project are not rendered for Lead, Tester and Viewer, and
-  `add_project` and marking a project completed return 403 for them, per REQ-002
-  `manage_projects_users`.
-- The AC3 read-only error's status and message are set when this REQ is refined. The cases proving
-  that it binds every role are in the REQs that ship the writes: REQ-011.AC5, REQ-012.AC9 and
-  REQ-021.AC7 (REQ-002 intro "Read-only states", owner decision Q12 A, 2026-12-08).
+  `add_project` and `update_project` return 403 for them, per REQ-002 `manage_projects_users`; the 403
+  comes before any 400 of AC1, AC3 and AC5.
+- AC5 Marking a project completed while it has an open run returns **400**
+  `{ "error": "Close all runs before completing the project." }` and changes nothing. The UI shows it
+  in an alert (role="alert", data-testid="project-complete-alert") on the projects page; the project
+  stays open and the confirmation closes. The refusal with a real open run is proven in REQ-021, which ships `add_run`. Completing and `add_run` are serialised, so the rule holds
+  when they run at the same time.
+- AC6 Last activity is stored on the project (`last_activity_on`, unix seconds) and set to now when the
+  project is created and on each case add or update, including copy and move (REQ-012.AC13, REQ-015).
+  Case delete does not change it, and it never decreases (owner decision, review-1 Q3). The list shows
+  it as `YYYY-MM-DD HH:mm` in the browser's time zone (data-testid="project-last-activity"). A run
+  created or closed (REQ-021) and a result recorded (REQ-022) also set it; those cases are proven in
+  those REQs; the case-write part is proven in REQ-012 (copy and move in REQ-015).
+- AC7 `add_project` and `update_project` return **200** with the project; `get_project/{project_id}`
+  returns it; `get_projects` returns `{ offset, limit, size, _links, projects }` (REQ-030.AC3) in the
+  order of AC2. A project is `{ id, name, announcement (string or null), is_completed, completed_on
+  (unix seconds or null), created_on (unix seconds), case_count, active_run_count, last_activity_on }`; the UI list
+  shows the same values. `project-complete` and `project-announcement` are rendered once per
+  `project-row`, so tests scope them to the row. An unknown project ID returns the *Identity and not found* **400**.
+- AC8 Announcement: optional plain text, 0–1,000 characters after trimming; empty or whitespace-only
+  after trimming, absent or null is stored as null (and the API returns null); over 1,000 characters
+  returns **400** `{ "error": "Announcement must be at most 1,000 characters." }`, and a value that is neither a string nor null returns **400** `{ "error": "Announcement must be text." }` (both inline in the
+  form in data-testid="project-announcement-error"; nothing is stored). It is always shown as text,
+  never as HTML, on the project's row (data-testid="project-announcement"), which is not rendered when
+  the announcement is null.
+- The read-only error is defined in EPIC-B intro *Read-only*. The cases proving that it binds every
+  role are in the REQs that ship the writes: REQ-011.AC5, REQ-012.AC9, REQ-015.AC6 and REQ-021.AC7
+  (REQ-002 intro "Read-only states", owner decision Q12 A, 2026-12-08).
+- Out of scope: reopening, renaming and deleting a project (REQ-002 "Not in v1"; owner decisions Q3 and Q7); filtering `get_projects` by `is_completed`.
 
 ### REQ-011 Sections
-- AC1 Sections nest to any depth; sibling names are unique.
-- AC2 Deleting a section that contains cases requires confirmation and deletes child cases.
-- AC3 Sections can be reordered by drag-and-drop or "Move up/down".
-- AC4 Permissions: the controls to add, edit, reorder and delete sections are not rendered for Viewer,
-  and those requests return 403 for Viewer, per REQ-002 `edit_cases_sections`. Tester, Lead and Admin
-  can delete a section that contains cases, after the AC2 confirmation (owner decision Q9,
-  2026-12-08).
+Sections organise a project's cases in a tree. Tester, Lead and Admin add, rename, move and delete
+sections; every role sees the tree on the repository page (EPIC-B intro *Repository page*). Fields:
+name (EPIC-B intro *Names*) and the parent section (none = top level). Routes and
+action IDs are in EPIC-B intro *Routes*. Section writes do not change the project's last activity
+(REQ-010.AC6).
+- AC1 Add: `add_section/{project_id}` (body `name`, optional `parent_id`: a section ID of the same
+  project, or null or absent for top level) through the Add section form (data-testid="section-add"
+  opens it for a top-level section; "section-add-child" on each `section-row` opens it for a child of
+  that row; the name field is "section-name-input", Save "section-save", Cancel "section-cancel";
+  Cancel closes the form and stores nothing). A new section goes last among its siblings. Sections
+  nest to any depth: the depth is not limited, and a tree 50 deep loads within NFR-1 (< 1 s with 5,000
+  cases); the tree, move and delete are computed without a fixed depth limit. Name errors (rules per
+  *Names*) are **400** `{ "error": "<message>" }` and the same text inline (data-testid="section-name-error");
+  the form stays open with its values and nothing is stored: blank, missing or a non-string name →
+  "Name is required."; over 250 characters → "Name must be at most 250 characters."; a sibling with
+  the same name (top-level sections are siblings of each other) → "A section with this name already
+  exists here."; the same name under another parent is valid. A `parent_id` that is unknown, deleted or
+  in another project → **400** "Field :parent_id is not a valid ID."; an unknown `project_id` → "Field
+  :project_id is not a valid ID." (*Identity and not found*). Save is disabled while the request is
+  pending, and the database enforces sibling uniqueness, so of two concurrent adds of the same name
+  under the same parent one succeeds and the other gets the clash message.
+- AC2 Delete: the Delete control (data-testid="section-delete") opens a confirmation "Delete section
+  <name>? This deletes <n> subsections and <m> cases." with Confirm and Cancel
+  (data-testid="section-delete-confirm" and "section-delete-cancel"), for every section, also an empty
+  one (owner decision, review-1 Q1 A); <n> and <m> count the whole subtree (all depths), the words are
+  always "subsections" and "cases", and Cancel sends no request. `delete_section/{section_id}` deletes
+  at once (the API has no confirmation step) and returns **200** `{}`; in one transaction the section,
+  its subsections and all their cases are deleted, or nothing is, per EPIC-B intro *Cascade and
+  history*. Afterwards their IDs return the *Identity and not found* **400**, a second delete of the
+  same ID included, and the project's `case_count` (REQ-010.AC2) drops by <m>.
+- AC3 Move: `move_section/{section_id}` (body `parent_id`: a section ID of the same project, or null for
+  top level, absent = the current parent; `after_id`: a child of the target parent, or null or absent
+  for first place) puts the section and its subtree there and returns **200** with the section (AC6);
+  a section can be moved under another parent (owner decision, review-1 Q2 A). Errors, all **400** `{
+  "error": "<message>" }` and nothing is changed: `parent_id` is the section or one of its descendants
+  → "A section can not be moved into itself or its subsections."; `after_id` is not a child of the
+  target parent → "Field :after_id is not a valid ID." (also when `after_id` is the section itself); `parent_id` unknown, deleted or in another
+  project → "Field :parent_id is not a valid ID."; a sibling at the target with the same name → the
+  AC1 clash message "A section with this name already exists here." (the section is not its own
+  sibling, so moving within the same parent never clashes). The Move up and Move down controls
+  (data-testid="section-move-up" and "section-move-down") swap the section with its previous or next
+  sibling (the same `move_section` call) and stay within the siblings; Move up is not rendered on the
+  first sibling and Move down not on the last. Drag-and-drop calls `move_section` with the same body:
+  dropping a row on the top edge of another row places it before that row under that row's parent;
+  dropping it on the bottom edge places it after that row; dropping it on the body of another row makes
+  it the last child of that row; the UI does not offer a drop onto the section itself or its
+  descendants. Drag-and-drop is keyboard operable: with a `section-row` focused, Space picks it up,
+  arrow keys move through the same drop positions, Space drops (the same `move_section` call) and
+  Escape cancels with no request.
+- AC4 Permissions: Add section, Add child, Edit, Delete, Move up, Move down and drag-and-drop are not
+  rendered for Viewer, and `add_section`, `update_section`, `move_section` and `delete_section` return
+  403 for Viewer, per REQ-002 `edit_cases_sections`. Tester, Lead and Admin can delete a section that
+  contains cases, after the AC2 confirmation (owner decision Q9, 2026-12-08).
 - AC5 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
-  a completed project (REQ-010.AC3), adding, editing, reordering or deleting a section by a Tester,
-  Lead or Admin gets the REQ-010.AC3 read-only error, not 403 and not a success, and changes nothing;
-  the same request by a Viewer gets the REQ-002.AC2 **403** (role before state).
-- Depends on: REQ-010 (completed project, for AC5).
+  a completed project, `add_section`, `update_section`, `move_section` and `delete_section` by a
+  Tester, Lead or Admin get the EPIC-B intro *Read-only* error, not 403 and not a success, and change
+  nothing; the same request by a Viewer gets the REQ-002.AC2 **403** (role before state). Checks run
+  in this order: role (403, also for an ID that does not exist), IDs (*Identity and not found*), body
+  (the AC1, AC3 and AC6 errors; for `update_section` the AC6 extra-field check comes first), completed project. In a completed project the tree shows no section
+  controls for any role (*Read-only*).
+- AC6 `add_section`, `update_section` and `move_section` return **200** with the section `{ id,
+  project_id, parent_id (section ID or null), name, depth (0 = top level), display_order }`, where
+  `display_order` is the position among its siblings, counted from 1 without gaps (the siblings are
+  renumbered after a move or delete). `update_section/{section_id}` takes the body `name` only
+  (rules and messages of AC1, the section's own name is not a clash; a body with any field other
+  than `name` → **400** `{ "error": "Only name is accepted." }` and nothing is changed; this check runs before the name checks, so `{ "name": "", "parent_id": 1 }` returns "Only name is accepted."); it neither moves the section nor changes its cases. `get_section/{section_id}` returns the
+  section; `get_sections/{project_id}` returns `{ offset, limit, size, _links, sections }`
+  (REQ-030.AC3) in tree order: depth first, siblings by `display_order`. An unknown ID returns the
+  *Identity and not found* **400**.
+- AC7 The repository page `/projects/:project_id` (EPIC-B intro *Repository page*) shows the tree: one
+  `section-row` (data-testid) per section with its name (data-testid="section-name") and
+  `data-depth="<depth>"`, indented by depth, in the AC6 order. With no sections it shows "No sections
+  yet." (data-testid="sections-empty"), also to Viewer, who sees no Add section control. Edit
+  (data-testid="section-edit") opens the AC1 form with the name filled in; Save sends `update_section`.
+  Controls other than `section-add` are rendered once per `section-row`, so tests scope them to the row.
+- Depends on: REQ-010 (completed project, for AC5; the project row link, for AC7) · Out of scope: a
+  section description and section history; the cases shown in a section (REQ-012, REQ-013).
 
 ### REQ-012 Test cases
-Fields: title (1–250 chars, required), section, template (**Text** | **Steps**), priority
-(Low, Medium, High, Critical; default Medium), type (Functional, Regression, Smoke, Security,
-Performance, Usability, Other; default Functional), refs (comma list), estimate (e.g. `30s`, `5m`,
-`1h 30m`), preconditions, automation status (None, Planned, Automated).
-- AC1 Text template: free-text Steps and Expected Result fields.
-- AC2 Steps template: ordered list of steps, each with content (required) and expected result
-  (optional); steps can be added, removed and reordered; max 100 steps.
-- AC3 Switching template Steps→Text concatenates steps into the text fields (with confirmation).
-- AC4 Case IDs are displayed as `C<id>` and are stable.
-- AC5 Invalid estimate shows "Estimate must look like 30s, 5m or 1h 30m".
-- AC6 Copy and move cases between sections.
-- AC7 Every save creates a history entry (who, when, changed fields).
-- AC8 Permissions: Add case, Edit, Delete, Copy and Move are not rendered for Viewer, the Case editor
-  shows the REQ-002.AC3 forbidden page to Viewer, and `add_case`, `update_case`, `delete_case`, copy
-  and move return 403 for Viewer, per REQ-002 `edit_cases_sections`.
+Tester, Lead and Admin add, edit and delete test cases; every role reads them (REQ-002 `view`). Names,
+IDs, read-only state, routes and the repository page follow EPIC-B intro *Names*, *Identity and not
+found*, *Read-only*, *Routes* and *Repository page*. This REQ is case create, edit, delete and read;
+the template switch is REQ-014 and copy and move are REQ-015 (owner decision E6, 2026-12-09). The AC
+numbers are kept so that existing references stay valid.
+Fields, with the API names of owner decision Q1 (TestRail names, fixed integer IDs): `title` (required,
+per *Names*; case titles are not unique); `template_id` (1 Text, 2 Steps; default 1); `priority_id` (1
+Low, 2 Medium, 3 High, 4 Critical; default 2); `type_id` (1 Functional, 2 Regression, 3 Smoke, 4
+Security, 5 Performance, 6 Usability, 7 Other; default 1); `refs` (comma list); `estimate`;
+`custom_preconds` (preconditions; empty or absent is stored as null); `custom_automation_type` (0 None, 1 Planned, 2 Automated; default
+0); for the Text template `custom_steps` and `custom_expected`; for the Steps template
+`custom_steps_separated`. The section is the path ID of `add_case` and is not a body field. All text is
+plain text (owner decision Q6): it is always shown as text, never as HTML or Markdown.
+- AC1 Text template (`template_id` 1): the Case editor shows two free-text fields, "Steps"
+  (`custom_steps`, data-testid="case-steps-input") and "Expected Result" (`custom_expected`,
+  data-testid="case-expected-input"), both optional; an empty or absent value is stored as null.
+- AC2 Steps template (`template_id` 2): `custom_steps_separated` is an ordered list of 0 to 100 steps
+  (owner decision Q8: 0 is allowed), each `{ content, expected }` with content required (not blank
+  after trimming) and expected optional (empty or absent is stored as null). The editor shows one
+  `step-row` per step with "case-step-content-input" and "case-step-expected-input" and the controls
+  `step-remove`, `step-move-up` (not rendered on the first step) and `step-move-down` (not rendered on
+  the last), all scoped to the row; `step-add` appends an empty step and is not rendered at 100 steps.
+  Reordering uses these buttons only (no drag-and-drop in v1). A sent list replaces the whole list.
+  Errors (AC5 shape): blank content → "Step <n> content is required." (n from 1, the first failing
+  step; inline in the `step-row` as data-testid="case-step-content-error"); a 101st step → "A case
+  can have at most 100 steps."; a field of the other template in the body (`custom_steps` or
+  `custom_expected` with template 2, `custom_steps_separated` with template 1) → "<field> is not
+  used by the <Text|Steps> template." (the last two inline in data-testid="case-steps-error").
+- AC3 Moved to REQ-014 (template switch).
+- AC4 `id` is an integer in the API, assigned once and never reused (*Identity and not found*); the UI
+  shows it as `C<id>` (data-testid="case-id") on each `case-row`, on the case page and in the editor
+  heading of an existing case.
+- AC5 Validation. Errors are **400** `{ "error": "<message>" }` and the same text inline in the Case
+  editor (data-testid="case-<field>-error", e.g. "case-title-error"); the form keeps its values and
+  nothing is stored. A request returns the first failing check, in this order: extra field and template
+  change (AC10), title, template, priority, type, estimate, refs, preconditions, automation, then the template fields (AC2).
+  Title (per *Names*): blank, missing or non-string → "Title is required."; over 250 → "Title must be
+  at most 250 characters.". `template_id`, `priority_id`, `type_id`, `custom_automation_type` outside
+  their lists or not integers → "Template must be one of 1, 2.", "Priority must be one of 1, 2, 3,
+  4.", "Type must be one of 1, 2, 3, 4, 5, 6, 7.", "Automation status must be one of 0, 1, 2."
+  Estimate (trimmed; null, absent or empty = none): units `h`, `m`, `s`, each a positive integer
+  without leading zeros, each at most once, in that order, one space between units ("30s", "5m", "1h
+  30m", "90m"; not "1h30m", "0m", "1.5h", "30", "30m 1h"); anything else, also a non-string → "Estimate
+  must look like 30s, 5m or 1h 30m"; above 1000h (3,600,000 s) → "Estimate must be at most 1000h.".
+  A lower unit may be 60 or more beside a higher one ("1h 60m", "1m 90s"): it is allowed and
+  normalised ("1h 60m" → "2h", "90m" → "1h 30m", "90s" → "1m 30s"; zero units omitted, at most one
+  space between units). The maximum is 1000h = 3,600,000 s: "1000h" and "3600000s" are valid, "1000h
+  1s" is not. Stored as seconds (an internal detail); the API returns and the UI shows the normalised
+  string (AC10).
+  `refs`: split on commas, each entry trimmed, empty entries and repeated entries (exact match) dropped,
+  joined with ", "; nothing left = null; over 250 characters after that → "Refs must be at most 250
+  characters.". `custom_preconds`, `custom_steps`, `custom_expected`, each step's `content` and
+  `expected`: at most 10,000 characters each (not trimmed) → "<Field> must be at most 10,000
+  characters." with <Field> "Preconditions", "Steps", "Expected Result", "Step <n> content", "Step
+  <n> expected result".
+  Types, checked before the length of the same field: `refs` that is not a string → "Refs must be
+  text."; `custom_preconds` → "Preconditions must be text."; `custom_steps` → "Steps must be text.";
+  `custom_expected` → "Expected Result must be text." (null is allowed and means empty). Among the
+  template fields (AC2) the order is: field of the other template, `custom_steps`,
+  `custom_expected`, then `custom_steps_separated`: not a list (null is not a list) → "Steps must be a
+  list."; an entry that is not an object, or whose `content` or `expected` is present and not a
+  string (`expected` null is allowed) → "Step <n> must be an object with text content and expected
+  result." (the first such step); then more than 100 steps; then blank content and lengths, step by
+  step. Inline for these in the field's `case-<field>-error`, for the steps in `case-steps-error`.
+- AC6 Moved to REQ-015 (copy and move).
+- AC7 History. `add_case`, and each `update_case` that changes at least one field, add one history
+  entry `{ id, case_id, user_id, created_on (unix seconds), changes: [ { field, old, new } ] }`.
+  `field` is the API name of AC10 (the steps are one field, `custom_steps_separated`, with the whole
+  list as old and new; `estimate` old and new are the normalised string or null, as in AC10), in the order of the Fields list. On create `old` is null and the changes are
+  the fields whose stored value is not null (so the defaults are included); on update the changes are
+  the fields whose value differs. A save that changes nothing, and any refused request (400, 403 or
+  read-only), add none. `get_history_for_case/{case_id}` (`view`) returns **200** `{ offset, limit,
+  size, _links, history }` (REQ-030.AC3), newest first (`created_on`, then `id`, descending). The case
+  page shows one `case-history-row` per entry with the user's name (`case-history-user`), the time as
+  `YYYY-MM-DD HH:mm` in the browser's time zone (`case-history-time`) and one `case-history-change`
+  per change, "<Field label>: <old> → <new>" with the labels of Fields (`custom_steps_separated` is labelled "Step list") and of the values, not API names
+  or integer IDs (e.g. "Priority: Medium → High", "Estimate: 5m → 1h 30m"), where null is shown as
+  "(none)" and the steps as "<n> steps" ("1 step" for one, "0 steps" for none); the API keeps names and integer IDs.
+  An unknown case ID returns the *Identity and not found* **400**. The history is removed with the case
+  (AC12). Copy and move add entries as REQ-015.AC1 and AC2 define.
+- AC8 Permissions: Add case, Edit and Delete are not rendered for Viewer, the Case editor
+  (AC14) shows the REQ-002.AC3 forbidden page to Viewer, and `add_case`, `update_case` and
+  `delete_case` return 403 for Viewer, per REQ-002 `edit_cases_sections`. Viewer reads the case list,
+  the case page and `get_history_for_case` (`view`).
 - AC9 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
-  a completed project (REQ-010.AC3), `add_case`, `update_case`, `delete_case`, copying or moving a case
-  by a Tester, Lead or Admin gets the REQ-010.AC3 read-only error, not 403 and not a success, and
-  changes nothing; the same request by a Viewer gets the REQ-002.AC2 **403** (role before state), also
-  for a section ID that does not exist.
-- Depends on: REQ-010 (completed project, for AC9).
+  a completed project, `add_case`, `update_case` and `delete_case` by a Tester, Lead or Admin get the
+  EPIC-B intro *Read-only* error, not 403 and not a success, and change nothing; the same request by a
+  Viewer gets the REQ-002.AC2 **403** (role before state), also for a section or case ID that does not
+  exist. Checks run in this order: role (403, also for an ID that does not exist), IDs (*Identity and
+  not found*), body (the AC10 extra-field and template-change checks, then AC5), completed project. In a completed project
+  no case controls (Add case, Edit, Delete, step controls) are rendered for any role, and an editor
+  URL (AC14) shows Tester, Lead and Admin no form, only the *Read-only* alert
+  (data-testid="readonly-alert") with "This project is completed and is read-only."; Viewer gets the
+  forbidden page (AC14).
+- AC10 API contract. `add_case/{section_id}` (body `title`; optional `template_id`, `priority_id`,
+  `type_id`, `refs`, `estimate`, `custom_preconds`, `custom_automation_type` and the template's fields
+  of AC1 or AC2; defaults per Fields) and `update_case/{case_id}` (the same fields, all optional: only
+  a sent field changes, the rest stay; the Case editor sends only the fields the user changed) return
+  **200** with the case `{ id, section_id, project_id, title, template_id, priority_id, type_id, refs
+  (string or null), estimate (the normalised string of AC5, e.g. "1h 30m", or null), custom_preconds (text or null),
+  custom_automation_type, custom_steps, custom_expected, custom_steps_separated (the fields of the
+  other template are null), created_on, updated_on (unix seconds) }`. `updated_on` equals `created_on`
+  on add and changes only when `update_case` changes a field or a move changes the case's section (REQ-015.AC2). A body field that is not in the list
+  above, `section_id`, `project_id` and `id` included (moving is REQ-015), → **400** `{ "error":
+  "Field <name> is not accepted." }` (the first such field in body order, checked before AC5) and
+  nothing is changed. `update_case` with a `template_id` other than the case's own → **400** "Template
+  can not be changed here." (this check comes right after the extra-field check), except `template_id`
+  1 on a Steps case, which is the switch of REQ-014 (Text to Steps does not exist in v1, so `template_id`
+  2 on a Text case still gets this 400). The template of the AC2 and AC5 checks of the template fields
+  is the case's template at write time (on add, the sent one). The `estimate` string of `get_case` is a valid `update_case` input, so a read-then-write round trip keeps the estimate. `get_case/{case_id}` returns the case;
+  `get_cases/{project_id}` (optional query `section_id`: only the cases directly in that section; an
+  unknown or foreign one → **400** "Field :section_id is not a valid ID.") returns `{ offset, limit,
+  size, _links, cases }` (REQ-030.AC3) ordered by section (the order of REQ-011.AC6), then `id`
+  ascending. Save is disabled while a request is pending; of concurrent saves the last write wins,
+  field by field, and each changing save has its own history entry.
+- AC11 Case list and case page. The repository page (EPIC-B intro *Repository page*) lists the cases
+  directly in the selected section, not in its subsections: one `case-row` per case, all of them (the UI
+  fetches `get_cases` in pages of 250 until `_links.next` is null, so case 251 is listed) with `case-id`
+  and `case-title` (a link to the case page), in the AC10 order; with none, "No cases in this
+  section." (data-testid="cases-empty"). The selected section is `?section_id=<id>` in the URL, set
+  by clicking a section's name (data-testid="section-name"), and is the first section in tree order
+  when the URL has none; a `section_id` that is unknown, deleted or of another project shows "Not
+  found" (*Identity and not found*). With no sections the page shows no case list and no Add case.
+  Add case (data-testid="case-add", once on the page) opens the editor (AC14) for the selected section.
+  The case page `/cases/:case_id` (data-testid="case-page", `view`) shows the case read-only: elements
+  `case-title`, `case-id`, `case-template` ("Text" or "Steps"), `case-priority`, `case-type`,
+  `case-refs`, `case-estimate`, `case-preconditions`, `case-automation` ("None", "Planned" or
+  "Automated"), then for Text `case-steps` and `case-expected`, for Steps one `case-step-row` per step
+  with `case-step-content` and `case-step-expected`; an empty value is shown as "-". It also shows
+  the history (AC7), a link to its section's list (data-testid="case-back"), and Edit
+  (data-testid="case-edit") and Delete (data-testid="case-delete") for roles with
+  `edit_cases_sections`. An unknown case ID shows "Not found".
+- AC12 Delete (High risk: data deletion). Delete opens "Delete case C<id> <title>? Its history is
+  deleted too." with Confirm and Cancel (data-testid="case-delete-confirm" and "case-delete-cancel");
+  Cancel closes it and sends no request. `delete_case/{case_id}` deletes at once (the API has no
+  confirmation step), returns **200** `{}` and the UI returns to the case's section list. Afterwards
+  `get_case`, `get_history_for_case` and a second `delete_case` for that ID return the *Identity and
+  not found* **400** "Field :case_id is not a valid ID.", the case page shows "Not found", the ID is
+  never reused, and the project's `case_count` (REQ-010.AC2) drops by 1. If the delete gets that
+  **400** (the case was deleted meanwhile), the dialog closes and the message shows in an alert
+  (role="alert", data-testid="case-delete-alert"). Runs and the snapshots of their tests are unchanged
+  (*Cascade and history*).
+- AC13 Last activity: `add_case` and `update_case` set the project's `last_activity_on` to now
+  (REQ-010.AC6), also an `update_case` that changes nothing; `delete_case` and any refused request do
+  not. Copy and move are REQ-015.
+- AC14 Case editor. Routes: `/projects/:project_id/cases/new?section_id=<id>` (Add case) and
+  `/cases/:case_id/edit` (Edit), both needing `edit_cases_sections`: Viewer gets the forbidden page
+  with no data request, also for an unknown ID; Tester, Lead and Admin with an unknown or deleted
+  project, section or case ID get "Not found" (*Identity and not found*); on Add, a missing `section_id`, or one not in that
+  project, also shows "Not found". The form has the fields
+  `case-title-input`, `case-template-input` (Text or Steps; choosable on Add; on Edit of a Steps case it
+  offers the switch to Text of REQ-014, on Edit of a Text case the template is shown as the text "Text" and
+  `case-template-input` is not rendered), `case-priority-input`, `case-type-input`, `case-refs-input`,
+  `case-estimate-input`, `case-preconditions-input`, `case-automation-input` and the AC1 or AC2 fields
+  of the template, with Save `case-save` and Cancel `case-cancel` (Cancel stores nothing and returns to
+  the case list on Add and to the case page on Edit). Selects show the labels of Fields; Add starts
+  with the defaults. A successful save opens the case page. A save that gets a **400** shows the
+  AC5 or AC10 message inline or, for the *Read-only* error, in `readonly-alert` (*Read-only*), stays
+  on the page and keeps the values.
+- Depends on: REQ-002 (roles, forbidden page), REQ-010 (completed project for AC9; `case_count` for
+  AC12; last activity for AC13), REQ-011 (sections, the section list and tree order) · Out of scope:
+  the template switch (REQ-014, which relaxes AC10 and AC14 for Steps to Text), copy and move (REQ-015), search and filter (REQ-013), restoring a
+  case or an earlier version, bulk edit, attachments, custom fields, drag-and-drop of steps.
+
+### REQ-014 Template switch
+Tester, Lead and Admin (PER-003, PER-002, PER-001) can switch a Steps case to the Text template in the
+Case editor (REQ-012.AC14), so that a case whose steps no longer need a list can be kept as free text.
+The switch removes the step list for good (High risk: data loss). Owner decision E6, 2026-12-09: split
+from REQ-012.AC3; owner decisions of 2026-12-10: the server merges (Q2), REQ-012.AC10 and AC14 allow
+Steps to Text only (Q3). Shared rules: EPIC-B intro *Read-only*, *Identity and not found* and
+*Cascade and history*.
+The merge (done by the server, on `update_case`): `custom_steps` is the line "<n>. <content>" for
+every step, `custom_expected` is the line "<n>. <expected>" for every step whose `expected` is not
+null (n is the step's own number, counted from 1, so the numbers can skip), lines joined by "\n", with
+content and expected copied as they are (not trimmed, line breaks inside them kept). With 0 steps, or
+no step with an expected result, the field is null. Example: steps ("Open page", null), ("Log in",
+"Dashboard shows") give Steps "1. Open page\n2. Log in" and Expected Result "2. Dashboard shows".
+- AC1 On Edit of a Steps case in a project that is not completed, `case-template-input` offers Text.
+  Choosing it opens a dialog "Switch to Text? On save, the steps (<n>) are merged into Steps and Expected
+  Result and the step list is removed." (n = the steps in the form now, also 0 or 1) with Confirm
+  (data-testid="template-switch-confirm") and Cancel (data-testid="template-switch-cancel"). Confirm
+  closes the dialog, leaves `case-template-input` showing Text and shows a notice
+  (data-testid="template-switch-notice") "The steps are merged when you save." above the step rows,
+  which stay and can still be edited; nothing is stored until `case-save`, and `case-cancel` still
+  stores nothing and returns to the case page (REQ-012.AC14). Choosing Steps again before saving
+  removes the notice and drops the pending switch.
+- AC2 Cancel in the dialog closes it, sends no request, shows Steps again in `case-template-input`
+  and leaves the case, the step rows and the user's unsaved edits in them as they were.
+- AC3 Save after Confirm sends one `update_case` with `template_id` 1 and, when the user changed
+  them, `custom_steps_separated` (the whole list as in the form) and any other changed field
+  (REQ-012.AC10). The server applies the step edits first (REQ-012.AC2 and AC5 checks, first failure
+  wins), then merges the resulting list, and returns **200** with the case: `template_id` 1,
+  `custom_steps` and `custom_expected` as merged, `custom_steps_separated` null. A direct API caller
+  sends the same body. `custom_steps` or `custom_expected` in a body with this switch → **400**
+  "<field> is not used by the Steps template." (REQ-012.AC10: the check is against the stored template)
+  and nothing changes.
+- AC4 If the merged `custom_steps` is over 10,000 characters → **400** `{ "error": "Steps must be at
+  most 10,000 characters." }`; else if the merged `custom_expected` is over 10,000 → **400**
+  "Expected Result must be at most 10,000 characters." (the REQ-012.AC5 limit, "\n" counts as one
+  character). Nothing is stored, the case stays a Steps case with its steps, the editor shows the
+  message inline (data-testid="case-template-error"), stays on the page and keeps the
+  form values and the pending switch. This check runs after the REQ-012.AC9 checks, so a completed
+  project returns its *Read-only* error first.
+- AC5 After a saved switch the case is a Text case, with `custom_steps_separated` null; the old steps
+  are kept only in the history (`get_history_for_case`). The switch adds one history entry
+  (REQ-012.AC7) with these changes in the Fields order: `template_id` 2 → 1, `custom_steps` null →
+  text and `custom_expected` null → text (each only when not null), `custom_steps_separated` list →
+  null (old = the list stored before the request, not the list after step edits in the same body; the
+  edited list survives only as merged text), and any other field changed in the same request. `updated_on` changes and the project's
+  `last_activity_on` is set (REQ-012.AC10, AC13). Tests already in runs keep their snapshot and runs
+  are unchanged (*Cascade and history*). On the case page the step list's change reads "Step list: <n> steps → (none)" (the label of
+  `custom_steps` stays "Steps"). The switch can not be undone: there is no way back to Steps.
+- AC6 On Edit of a Text case the template is shown as the text "Text" and `case-template-input` is
+  not rendered, and
+  `update_case` with `template_id` 2 still returns **400** "Template can not be changed here."
+  (REQ-012.AC10). `template_id` equal to the case's own template is not a switch and changes nothing by
+  itself (REQ-012.AC7: a save that changes no field adds no history entry).
+- AC7 Stale save. A request with `custom_steps_separated` for a case that is a Text case at write
+  time (for example another user switched it first, or the editor was open on the old state) → **400**
+  "custom_steps_separated is not used by the Text template." (REQ-012.AC10 check against the stored
+  template) and nothing changes; the editor shows it inline in `case-steps-error`, keeps the form and
+  the user reloads the case. A switch of a case whose stored list is empty is valid and gives Steps and
+  Expected Result null. When another save of the steps lands first, the switch merges the steps stored at
+  write time (last write wins, REQ-012.AC10).
+- AC8 Permissions and read-only are those of REQ-012.AC8 and AC9 and add no rule: Viewer gets the
+  forbidden page (no Case editor) and **403** from `update_case`; in a completed project
+  `case-template-input` and the switch controls are not rendered for any role (EPIC-B intro
+  *Read-only*) and `update_case` returns that error.
+- Depends on: REQ-012 · Out of scope: switching from Text to Steps (a later story could split lines into
+  steps), undoing a switch, editing the merged text before saving.
+
+### REQ-015 Copy and move cases
+A Tester, Lead or Admin copies or moves cases to a section of the same project (owner decisions E6 and
+Q4, 2026-12-09), in bulk: they tick cases on the repository case list and pick the target section in a
+dialog (owner decision Q1, 2026-12-10). Split from REQ-012.AC6. The shared rules are those of EPIC-B
+intro *Read-only*, *Identity and not found*, *Routes* and *Cascade and history*. Both routes take the
+section ID of the target as the path ID and the body `{ "case_ids": [ <case ID>, ... ] }`; the cases
+may come from several sections of the project. The AC numbers AC1 to AC6 are kept so that existing
+references stay valid (REQ-002 and the Epic B record cite AC6).
+- AC1 Copy. `copy_cases_to_section/{section_id}` creates one new case per `case_ids` entry in the
+  target section. Each new case has every REQ-012 Fields value of its source (title unchanged,
+  `custom_steps_separated` with its steps in order, also 0 steps), a new ID (*Identity and not found*),
+  `section_id` = the target, `created_on` = `updated_on` = now, and one history entry exactly as
+  REQ-012.AC7 `add_case` (user = the caller, `old` null, the changes are the fields whose stored value
+  is not null). The source's history is not copied and the source case is unchanged (fields, section,
+  `updated_on`, history). The target may be the source's own section (case titles are not unique).
+- AC2 Move. `move_cases_to_section/{section_id}` puts each case in the target section and keeps its ID,
+  field values and earlier history. Each case that changes section gets `updated_on` = now and one
+  history entry `{ field: "section_id", old: <old section ID>, new: <target section ID> }` (user = the
+  caller), which `get_history_for_case` returns and the case page shows as one `case-history-change`
+  "Section: <old section name> → <new section name>" with the section names at the time of viewing,
+  "(deleted section)" for a section that no longer exists (this entry is the only one with a
+  `section_id` field; REQ-012.AC7 has none). A case that is already in the target section is not
+  changed (no entry, `updated_on` kept) and still counts as a success.
+- AC3 If any case is in another project than the target section, the request returns **400**
+  `{ "error": "Cases can only be copied or moved within one project." }` and changes nothing (the
+  target's project is the project of the section; this check is step 5 of AC10).
+- AC4 An unknown or deleted `section_id` returns **400** `{ "error": "Field :section_id is not a valid
+  ID." }`; a `case_ids` entry that is unknown or deleted returns **400** `{ "error": "Field :case_ids is
+  not a valid ID." }` (*Identity and not found*). Any invalid entry rejects the whole request: nothing
+  is copied or moved.
+- AC5 Permissions: for Viewer, the `case-select` checkboxes, "Copy to…" (AC7) and "Move to…" are not
+  rendered, and `copy_cases_to_section` and `move_cases_to_section` return the REQ-002.AC2 **403**,
+  per REQ-002 `edit_cases_sections`, whatever the body is and also for a section or case ID that does
+  not exist (REQ-002 order of checks, role before IDs). Tester, Lead and Admin have the controls.
+- AC6 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): in
+  a completed project, copying or moving cases by a Tester, Lead or Admin gets the EPIC-B intro
+  *Read-only* error, not 403 and not a success, and changes nothing; the same request by a Viewer
+  gets the REQ-002.AC2 **403** (role before state), also for a section or case ID that does not exist.
+  In a completed project the `case-select` checkboxes, "Copy to…" and "Move to…" are not rendered for
+  any role.
+- AC7 UI. On the repository case list (REQ-012.AC11) each `case-row` has a checkbox (data-testid=
+  "case-select"), unchecked when the list loads; the page has one "Copy to…" (data-testid="cases-copy")
+  and one "Move to…" (data-testid="cases-move"), disabled while no case is ticked. A click opens a
+  dialog (role="dialog", data-testid="cases-target-dialog") titled "Copy <n> case(s) to…" or "Move <n>
+  case(s) to…" ("1 case", "3 cases") with one option per section of the project in tree order
+  (REQ-011.AC6; data-testid="target-section-option", showing the section's name and `data-depth="<depth>"`, indented by depth as REQ-011.AC7), where the user
+  picks exactly one. For Move the section selected on the page is not offered; when no section is
+  left, the dialog shows "No other section to move to." (data-testid="target-section-empty").
+  Confirm (data-testid="cases-target-confirm") is disabled until an option is picked and while the
+  request is pending; Cancel (data-testid="cases-target-cancel") closes the dialog, sends no request
+  and keeps the ticks. On success (AC8) the dialog closes, all ticks clear, the list reloads for the
+  same selected section and a status line (role="status", data-testid="cases-op-status") shows
+  "<n> case(s) copied to <section name>." or "<n> case(s) moved to <section name>." ("1 case",
+  "3 cases"); it stays until the next copy or move or until another section is selected, which also
+  clears the ticks. A **400** or **403** keeps the dialog open and the ticks; a 400 shows its message in an alert
+  (role="alert", data-testid="cases-op-alert"), except the *Read-only* error, which uses the
+  `readonly-alert` of EPIC-B intro *Read-only*, and a 403 shows the REQ-002 403 alert
+  (`forbidden-alert`).
+- AC8 Response. Both routes return **200** `{ "cases": [ <case as in REQ-012.AC10>, ... ] }` with one
+  entry per `case_ids` entry in request order: for copy the new cases, for move the moved cases with
+  the target `section_id` (a case that was already there is returned as it is).
+- AC9 Body. Only `case_ids` is accepted: another field returns **400** `{ "error": "Field <name> is
+  not accepted." }` (the first such field in body order; REQ-012.AC10 wording). A body without
+  `case_ids`, with `case_ids` null or not a list, with an empty list, or a body that is not a JSON
+  object returns **400** `{ "error": "Field :case_ids must be a non-empty list of case IDs." }`; a
+  list of more than 250 entries (250 is allowed) returns **400** `{ "error": "At most 250 cases can be
+  copied or moved at once." }`; an entry that is not an integer (for example "5", 1.5 or null) returns
+  **400** `{ "error": "Field :case_ids is not a valid ID." }`; an ID that appears twice returns **400**
+  `{ "error": "Field :case_ids must not contain the same ID twice." }`. Each of these rejects the
+  whole request (owner decision Q3, 2026-12-10).
+- AC10 Order of checks: 1 role (AC5); 2 `section_id` (AC4); 3 the body shape of AC9 (extra field, then
+  missing, not a list or empty, then more than 250); 4 each `case_ids` entry in list order, the first
+  failing entry deciding the message (not an integer, unknown or deleted per AC4, or a repeat of an
+  earlier entry per AC9); 5 same project (AC3); 6 completed project (AC6). So a completed target
+  project with a case of another project returns the AC3 error, not the *Read-only* one.
+- AC11 Last activity and count. A successful copy or move sets the project's `last_activity_on` to now
+  (REQ-010.AC6), also a move in which every case is already in the target section (as REQ-012.AC13
+  does for an update that changes nothing). A refused request leaves it unchanged. Copy raises the
+  project's `case_count` by the number of entries (REQ-010.AC2), move leaves it unchanged.
+- AC12 One transaction. Each request copies or moves all its cases or none: when a case or the target
+  section is deleted before the request commits, the AC4 error is returned and nothing is changed.
+  All timestamps set by one request (AC1, AC2, AC11) are the same `now`; the IDs of copies increase
+  in `case_ids` order. Runs, their tests and snapshots are not
+  changed: a copy is in no run, and the tests of a moved case keep their snapshot (*Cascade and
+  history*, REQ-021.AC5). Completing the project (REQ-010.AC5) and copy or move are serialised; a
+  request that commits after completion gets the *Read-only* error.
+- Depends on: REQ-002 (permissions, AC5 and AC6), REQ-010 (completed project, `case_count` and last
+  activity), REQ-011 (section tree), REQ-012 (Fields, history, case list) · Out of scope: copying or
+  moving a section, copying across projects (owner decision Q4), select-all, drag-and-drop of cases,
+  copy and move from the case page.
 
 ### REQ-013 Search & filter
-- AC1 Filter cases by section (incl. children), priority, type, automation status, refs text.
-- AC2 Filters combine with AND; result count is shown; empty result shows "No test cases match".
-- AC3 Free-text search over title and ID (`C12` or `12`).
+Every role (REQ-002 `view`) narrows the case list of the repository page (EPIC-B intro *Repository page*,
+REQ-012.AC11) by section, priority, type, automation status, refs and search text, to find a case or
+to pick cases. Filtering is done by `get_cases` query params (owner decision Q2, 2026-12-10); there is
+no new route. Field names, IDs and labels are those of REQ-012 Fields (`priority_id` 1 Low, 2 Medium, 3
+High, 4 Critical; `type_id` 1 Functional, 2 Regression, 3 Smoke, 4 Security, 5 Performance, 6
+Usability, 7 Other; `custom_automation_type` 0 None, 1 Planned, 2 Automated). A filter is "set" when
+its control or param has a value after trimming; "no filter" means none of the six is set. Search and
+filters need only `view`, add no route and work the same in a completed project (EPIC-B intro
+*Read-only*; they write nothing).
+- AC1 Controls. Above the case list, any role sees: Priority, Type and Automation status
+  multi-selects (data-testid="filter-priority", "filter-type", "filter-automation") whose options carry
+  the REQ-012 labels; a Section single-select (data-testid="filter-section") with "All sections" first
+  and then one option per section of the project in tree order (REQ-011.AC6), indented by depth;
+  a text input "Refs" (data-testid="filter-refs"); a text input "Search title or ID"
+  (data-testid="case-search"); and a "Clear filters" button (data-testid="filter-clear"). Nothing
+  selected or empty = that filter is not set. Several values of one multi-select combine with OR;
+  different filters, and the search text, combine with AND. "Clear filters" empties all six. `filter-refs` and `case-search` accept at most 250 characters
+  (maxlength="250"; longer pasted text is cut to 250), so the UI never sends a 251-character value.
+- AC2 Result display. When a filter is set, the list shows "<n> cases" (data-testid="cases-count",
+  "1 case" for one, "0 cases" for none; no thousands separator) where n is the number of matching
+  cases across all pages. With none matching, it also shows "No test cases match."
+  (data-testid="cases-no-match") and no `cases-empty`; with no filter the count and `cases-no-match`
+  are not rendered and an empty section shows REQ-012.AC11 "No cases in this section.". While a request
+  is pending the list shows data-testid="cases-loading"; a failed request shows "Could not load test
+  cases." (role="alert", data-testid="cases-error") and keeps the controls' values.
+- AC3 Text matching. Search text and refs text are trimmed (all of the characters that JavaScript `trim`
+  removes) and must be at most 250 characters after trimming; empty after trimming = not set. Search
+  matches the case title, and refs matches the stored `refs` string (REQ-012 Fields), each as a
+  case-insensitive substring: both sides are compared after `String.prototype.toLowerCase()` (no other
+  normalisation). So "é" finds "É"; "ss" does not find "ß"; the title "ΟΔΟΣ" is found by "οδος" (final
+  sigma ς) and not by "οδοσ"; the title "İstanbul" is found by "i̇stanbul" (i plus U+0307) and not by
+  "istanbul";
+  `%`, `_` and `\` match themselves, so "100%" finds only titles containing "100%". Refs "A-1" matches a
+  case with refs "A-1, A-10" and one with only "A-10" (owner decision Q3). A case whose refs are null
+  never matches refs text. Search text of the form `C<n>`, `c<n>` or `<n>`, n a whole number of 1 or
+  more (digits only; "C12", "c12", "12", "012" all mean 12), also matches the case whose ID is exactly n
+  (owner decision Q4): so "12" and "C12" find C12 and not C120, plus every case whose title contains the
+  text. "C0", "0", "Cabc" and "C-1" are not IDs and match titles only.
+- AC4 Scope and rows. With no filter the list is REQ-012.AC11 (the direct cases of the selected section).
+  With any filter set, the list shows the matching cases of the whole project, or, when the Section
+  filter is set, of that section and all its descendants (owner decision Q1), in REQ-012.AC10 order,
+  and each row also shows its section's name (data-testid="case-section"; not shown with no filter).
+  The other filters and the ID match apply inside that scope: a case outside the chosen section is
+  never listed, also when its ID is searched. Selecting a section (REQ-012.AC11) while filters are set
+  changes the selected section, which Add case uses, but not the list. "Clear filters" returns to the
+  REQ-012.AC11 list of the selected section.
+- AC5 API parameters. `get_cases/{project_id}` takes optional query params `priority_id`, `type_id`,
+  `custom_automation_type` (each a comma list of its REQ-012 IDs, entries trimmed, repeats allowed),
+  `refs`, `filter` (the search text of AC3) and `subtree_section_id` (the section and its
+  descendants). They combine with AND (OR inside a comma list), together with the existing
+  `section_id` (direct cases) if both are sent, and are applied before `offset` and `limit`. A value that is
+  empty after trimming (`priority_id=`, `priority_id=%20`) = not set; an empty entry inside a list
+  (`1,,2`, `,`) is invalid. Checks, after the REQ-002.AC2 role check and the *Identity and not
+  found* checks of the project and `section_id`, in this order, the first failure returned as **400**
+  `{ "error": "<message>" }`: `subtree_section_id` unknown, deleted or of another project → "Field
+  :subtree_section_id is not a valid ID."; a list entry of `priority_id`, `type_id` or
+  `custom_automation_type` that is not one of the IDs above (also empty, `abc`, `1.5`) or any of these three
+  params sent twice → "Priority must be one of 1, 2, 3, 4.", "Type must be one of 1, 2, 3, 4, 5, 6, 7.",
+  "Automation status must be one of 0, 1, 2."; `refs` or `filter` sent twice → "Refs must be
+  text.", "Filter must be text."; `subtree_section_id` sent twice → its ID message above; `refs` or `filter` over 250 characters after trimming →
+  "Refs must be at most 250 characters.", "Filter must be at most 250 characters.". Nothing is changed.
+- AC6 Pagination and speed. With filters, `offset` and `limit` (REQ-030.AC3) page over the matching
+  cases only in REQ-012.AC10 order, and `_links.next` carries every filter param so that following it
+  returns the next page of the same matching set (null on the last page). The UI fetches the pages
+  until `_links.next` is null, as REQ-012.AC11 does. In a project of 5,000 cases, applying a filter or
+  search that matches all of them, and one that matches none, finishes (the list or "No test cases
+  match." is shown) in under 1 s (NFR-1), measured from Enter or the select change, not from a
+  keystroke.
+- AC7 URL and trigger. The filters are kept in the URL query of the repository page under the API names
+  of AC5 (`priority_id`, `type_id`, `custom_automation_type` and `subtree_section_id` as comma lists
+  or one ID, `refs`, `filter`), beside `section_id`. A reload, a browser Back and opening a URL restore
+  the controls and the list; clicking a section name (REQ-012.AC11) keeps them. A URL value that
+  AC5 would reject is ignored for that filter only (treated as not set). Select changes apply at once;
+  the text inputs apply on Enter or 300 ms after the last keystroke. The case page link
+  `case-back` is not changed by this REQ (REQ-012.AC11): it returns to the section list without filters.
+  A change of any filter abandons the pages still being fetched for earlier values; only the responses
+  for the current values are shown, and `cases-count` is the total of the current values.
+- AC8 Permissions. Every role, Viewer included, sees the controls and gets filtered `get_cases` results
+  (`view`; no forbidden state exists). In a completed project they work the same.
+- Depends on: REQ-011, REQ-012 · Out of scope: sort, saved filters, search inside steps, preconditions or
+  expected results, filters on estimate, template or dates, highlighting matched text, a keyboard
+  shortcut to focus search, the run-case picker (REQ-021) reusing these filters.
 
 ## Epic C — Execution
 
@@ -799,8 +1340,13 @@ Performance, Usability, Other; default Functional), refs (comma list), estimate 
   and Viewer, and `add_milestone`, editing and completing a milestone return 403 for them, per REQ-002
   `manage_milestones_runs`.
 - The AC3 read-only error's status and message are set when this REQ is refined. The cases proving
-  that it binds every role are in REQ-021.AC7, which ships `add_run` (REQ-002 intro "Read-only
-  states", owner decision Q12 A, 2026-12-08).
+  that it binds every role for `add_run` are in REQ-021.AC7. The completed-project proof for
+  milestone writes is AC5.
+- AC5 Read-only binds every role (REQ-002 intro "Read-only states"): in a completed project,
+  `add_milestone`, editing or completing a milestone by a Lead or Admin gets the EPIC-B intro
+  *Read-only* error, not 403 and not a success, and changes nothing; the same request by a Tester or
+  Viewer gets the REQ-002.AC2 **403** (role before state).
+- Depends on: REQ-010 (completed project, for AC5).
 
 ### REQ-021 Test runs
 - AC1 A Lead or Admin creates a run with name, optional milestone, optional assignee, and case selection:
@@ -835,10 +1381,13 @@ Statuses: Passed(1), Blocked(2), Untested(3), Retest(4), Failed(5).
   `add_results_for_cases` return 403 for Viewer, per REQ-002 `record_results`, whoever the test is
   assigned to (REQ-002 role rule).
 - AC7 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): on
-  a closed run (REQ-021.AC4), `add_result_for_case` and `add_results_for_cases` by a Tester, Lead or
-  Admin get the REQ-021.AC4 read-only error, not 403 and not a success, and record nothing; the same
+  a closed run of a project that is not completed (REQ-021.AC4), `add_result_for_case` and
+  `add_results_for_cases` by a Tester, Lead or Admin get the REQ-021.AC4 read-only error, not 403 and not a success, and record nothing; the same
   requests by a Viewer get the AC6 **403** (role before state).
-- Depends on: REQ-021 (runs, closing a run).
+- AC8 In a completed project, `add_result_for_case` and `add_results_for_cases` by a Tester, Lead or
+  Admin get the EPIC-B intro *Read-only* error, not the AC7 error, and record nothing (the project's
+  state is checked first); by a Viewer they get the AC6 **403**.
+- Depends on: REQ-021 (runs, closing a run), REQ-010 (completed project, for AC8).
 
 ### REQ-023 Run reporting
 - AC1 Run page shows counts and percentages per status and a progress bar.
@@ -848,9 +1397,10 @@ Statuses: Passed(1), Blocked(2), Untested(3), Retest(4), Failed(5).
 ## Epic D — API & automation
 
 ### REQ-030 REST API (TestRail-compatible subset)
-Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{project_id}`,
-`add_section/{project_id}`, `get_cases/{project_id}`, `get_case/{id}`, `add_case/{section_id}`,
-`update_case/{id}`, `delete_case/{id}`, `get_milestones/{project_id}`,
+Base path `/api/v2`. Endpoints: the Epic B routes listed in EPIC-B intro *Routes* (`get_projects`,
+`get_project`, `add_project`, `update_project`, `get_sections`, `get_section`, `add_section`,
+`update_section`, `move_section`, `delete_section`, `get_cases`, `get_case`, `get_history_for_case`, `add_case`, `update_case`,
+`delete_case`, `copy_cases_to_section`, `move_cases_to_section`), and `get_milestones/{project_id}`,
 `add_milestone/{project_id}`, `add_run/{project_id}`, `get_run/{id}`, `close_run/{id}`,
 `get_tests/{run_id}`, `add_result_for_case/{run_id}/{case_id}`,
 `add_results_for_cases/{run_id}`, `get_results_for_case/{run_id}/{case_id}`, `get_statuses`.
@@ -859,8 +1409,9 @@ Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{pr
 - AC3 `get_*` list endpoints support `limit` (≤250) and `offset`, return `{ offset, limit, size, _links, <items> }`.
 - AC4 Bulk result endpoint is atomic: any invalid entry rejects the whole request.
 - AC5 Permissions: each endpoint needs the REQ-002 action of its catalogue row (`get_*` and
-  `get_statuses`: `view`; `add_project`: `manage_projects_users`; `add_milestone`, `add_run`,
-  `close_run`: `manage_milestones_runs`; `add_section`, `add_case`, `update_case`, `delete_case`:
+  `get_statuses`: `view`; `add_project`, `update_project`: `manage_projects_users`; `add_milestone`, `add_run`,
+  `close_run`: `manage_milestones_runs`; `add_section`, `update_section`, `move_section`, `delete_section`, `add_case`,
+  `update_case`, `delete_case`, `copy_cases_to_section`, `move_cases_to_section`:
   `edit_cases_sections`; `add_result_for_case`, `add_results_for_cases`: `record_results`); a caller
   without it gets the REQ-002.AC2 403, before the AC1 and AC2 400 checks (REQ-002 intro "Order of
   checks").
@@ -872,10 +1423,12 @@ Base path `/api/v2`. Endpoints: `get_projects`, `add_project`, `get_sections/{pr
 - AC3 Permissions: `import_junit` returns 403 for Viewer, per REQ-002 `record_results`, and records
   nothing.
 - AC4 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A):
-  `import_junit` on a closed run (REQ-021.AC4) by a Tester, Lead or Admin gets the REQ-021.AC4
+  `import_junit` on a closed run of a project that is not completed (REQ-021.AC4) by a Tester, Lead or Admin gets the REQ-021.AC4
   read-only error, not 403 and not a success, and records nothing; by a Viewer it gets the AC3 **403**
   (role before state).
-- Depends on: REQ-021 (runs, closing a run).
+- AC5 `import_junit` in a completed project by a Tester, Lead or Admin gets the EPIC-B intro *Read-only*
+  error, not the AC4 error, and records nothing; by a Viewer it gets the AC3 **403**.
+- Depends on: REQ-021 (runs, closing a run), REQ-010 (completed project, for AC5).
 
 ## Non-functional
 - NFR-1 Pages load < 1 s with 5,000 cases (local SQLite).

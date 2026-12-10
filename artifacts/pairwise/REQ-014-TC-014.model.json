@@ -1,0 +1,23 @@
+{
+  "feature": "REQ-014 update_case Steps to Text switch, valid bodies: merged list size x expected pattern x content shape x step edits in body x other field in body (intro merge rule, AC3, AC5); High tier (owner decision Q4: irreversible loss of the step list)",
+  "refs": ["REQ-014", "REQ-014.AC3", "REQ-014.AC5"],
+  "strength": 3,
+  "parameters": {
+    "step_count": ["steps_0", "steps_1", "steps_many_3", "steps_100"],
+    "expected_pattern": ["all_null", "first_null", "last_null", "all_set"],
+    "content_shape": ["plain", "multi_line", "surrounding_spaces", "unicode", "html_like"],
+    "step_edits": ["none_sent", "edited_list_sent"],
+    "other_field": ["none", "title_changed"]
+  },
+  "constraints": [
+    { "if": { "step_count": "steps_0" }, "then": { "expected_pattern": "all_null", "content_shape": "plain" },
+      "why": "A list with 0 steps has no expected results and no content: the merge gives null for both fields (REQ-014 intro). Other classes are meaningless for 0 steps." },
+    { "if": { "step_count": "steps_1", "expected_pattern": "last_null" }, "then": "exclude",
+      "why": "With one step, first and last are the same step: last_null equals first_null (and all_null)." },
+    { "if": { "step_count": ["steps_0", "steps_1", "steps_many_3", "steps_100"] }, "then": "expect_switched_200",
+      "why": "Every row holds valid values only (TP §4.4.5); merged texts stay under 10,000 characters (content classes are short). 200 with template_id 1, merged fields per the intro rule, custom_steps_separated null." }
+  ],
+  "seeds": [
+    { "step_count": "steps_many_3", "expected_pattern": "first_null", "content_shape": "plain", "step_edits": "none_sent", "other_field": "none" }
+  ]
+}

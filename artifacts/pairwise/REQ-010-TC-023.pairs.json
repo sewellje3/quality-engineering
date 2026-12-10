@@ -1,0 +1,811 @@
+{
+  "feature": "REQ-010 update_project/{project_id}: role x project x body; order of checks role, project ID, body, completed state (AC3, AC4)",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "88a026cd9bfbac07",
+  "strength": "full",
+  "parameters": [
+    "role",
+    "project",
+    "body"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "role": "Admin",
+        "project": "open_no_runs",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "role": "Admin",
+        "project": "open_no_runs",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_body_400"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "role": "Admin",
+        "project": "open_no_runs",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_body_400"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "role": "Admin",
+        "project": "open_no_runs",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_body_400"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "role": "Admin",
+        "project": "open_no_runs",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_body_400"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "role": "Admin",
+        "project": "open_no_runs",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_body_400"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "role": "Admin",
+        "project": "completed",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "role": "Admin",
+        "project": "completed",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_body_400"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "role": "Admin",
+        "project": "completed",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_body_400"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "role": "Admin",
+        "project": "completed",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_body_400"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "role": "Admin",
+        "project": "completed",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_body_400"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "role": "Admin",
+        "project": "completed",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_body_400"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "role": "Admin",
+        "project": "unknown_id",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "role": "Admin",
+        "project": "unknown_id",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "role": "Admin",
+        "project": "unknown_id",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "role": "Admin",
+        "project": "unknown_id",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 17,
+      "values": {
+        "role": "Admin",
+        "project": "unknown_id",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 18,
+      "values": {
+        "role": "Admin",
+        "project": "unknown_id",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_invalid_id_400"
+      ]
+    },
+    {
+      "id": 19,
+      "values": {
+        "role": "Lead",
+        "project": "open_no_runs",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 20,
+      "values": {
+        "role": "Lead",
+        "project": "open_no_runs",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 21,
+      "values": {
+        "role": "Lead",
+        "project": "open_no_runs",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 22,
+      "values": {
+        "role": "Lead",
+        "project": "open_no_runs",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 23,
+      "values": {
+        "role": "Lead",
+        "project": "open_no_runs",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 24,
+      "values": {
+        "role": "Lead",
+        "project": "open_no_runs",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 25,
+      "values": {
+        "role": "Lead",
+        "project": "completed",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 26,
+      "values": {
+        "role": "Lead",
+        "project": "completed",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 27,
+      "values": {
+        "role": "Lead",
+        "project": "completed",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 28,
+      "values": {
+        "role": "Lead",
+        "project": "completed",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 29,
+      "values": {
+        "role": "Lead",
+        "project": "completed",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 30,
+      "values": {
+        "role": "Lead",
+        "project": "completed",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 31,
+      "values": {
+        "role": "Lead",
+        "project": "unknown_id",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 32,
+      "values": {
+        "role": "Lead",
+        "project": "unknown_id",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 33,
+      "values": {
+        "role": "Lead",
+        "project": "unknown_id",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 34,
+      "values": {
+        "role": "Lead",
+        "project": "unknown_id",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 35,
+      "values": {
+        "role": "Lead",
+        "project": "unknown_id",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 36,
+      "values": {
+        "role": "Lead",
+        "project": "unknown_id",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 37,
+      "values": {
+        "role": "Tester",
+        "project": "open_no_runs",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 38,
+      "values": {
+        "role": "Tester",
+        "project": "open_no_runs",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 39,
+      "values": {
+        "role": "Tester",
+        "project": "open_no_runs",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 40,
+      "values": {
+        "role": "Tester",
+        "project": "open_no_runs",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 41,
+      "values": {
+        "role": "Tester",
+        "project": "open_no_runs",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 42,
+      "values": {
+        "role": "Tester",
+        "project": "open_no_runs",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 43,
+      "values": {
+        "role": "Tester",
+        "project": "completed",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 44,
+      "values": {
+        "role": "Tester",
+        "project": "completed",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 45,
+      "values": {
+        "role": "Tester",
+        "project": "completed",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 46,
+      "values": {
+        "role": "Tester",
+        "project": "completed",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 47,
+      "values": {
+        "role": "Tester",
+        "project": "completed",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 48,
+      "values": {
+        "role": "Tester",
+        "project": "completed",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 49,
+      "values": {
+        "role": "Tester",
+        "project": "unknown_id",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 50,
+      "values": {
+        "role": "Tester",
+        "project": "unknown_id",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 51,
+      "values": {
+        "role": "Tester",
+        "project": "unknown_id",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 52,
+      "values": {
+        "role": "Tester",
+        "project": "unknown_id",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 53,
+      "values": {
+        "role": "Tester",
+        "project": "unknown_id",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 54,
+      "values": {
+        "role": "Tester",
+        "project": "unknown_id",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 55,
+      "values": {
+        "role": "Viewer",
+        "project": "open_no_runs",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 56,
+      "values": {
+        "role": "Viewer",
+        "project": "open_no_runs",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 57,
+      "values": {
+        "role": "Viewer",
+        "project": "open_no_runs",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 58,
+      "values": {
+        "role": "Viewer",
+        "project": "open_no_runs",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 59,
+      "values": {
+        "role": "Viewer",
+        "project": "open_no_runs",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 60,
+      "values": {
+        "role": "Viewer",
+        "project": "open_no_runs",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 61,
+      "values": {
+        "role": "Viewer",
+        "project": "completed",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 62,
+      "values": {
+        "role": "Viewer",
+        "project": "completed",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 63,
+      "values": {
+        "role": "Viewer",
+        "project": "completed",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 64,
+      "values": {
+        "role": "Viewer",
+        "project": "completed",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 65,
+      "values": {
+        "role": "Viewer",
+        "project": "completed",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 66,
+      "values": {
+        "role": "Viewer",
+        "project": "completed",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 67,
+      "values": {
+        "role": "Viewer",
+        "project": "unknown_id",
+        "body": "is_completed_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 68,
+      "values": {
+        "role": "Viewer",
+        "project": "unknown_id",
+        "body": "is_completed_false"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 69,
+      "values": {
+        "role": "Viewer",
+        "project": "unknown_id",
+        "body": "extra_field"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 70,
+      "values": {
+        "role": "Viewer",
+        "project": "unknown_id",
+        "body": "empty"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 71,
+      "values": {
+        "role": "Viewer",
+        "project": "unknown_id",
+        "body": "string_true"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 72,
+      "values": {
+        "role": "Viewer",
+        "project": "unknown_id",
+        "body": "number_one"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    }
+  ],
+  "coverage": {
+    "exhaustive": 72,
+    "valid_rows": 72,
+    "excluded_by_constraints": 0
+  },
+  "warnings": []
+}

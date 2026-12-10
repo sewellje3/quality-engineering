@@ -1,0 +1,18 @@
+{
+  "feature": "REQ-011 delete_section/{section_id}: role x subtree content x project state (AC2, AC4, AC5); data deletion and permissions, High tier",
+  "refs": ["REQ-011", "REQ-011.AC2", "REQ-011.AC4", "REQ-011.AC5"],
+  "strength": 3,
+  "parameters": {
+    "role": ["Admin", "Lead", "Tester", "Viewer"],
+    "subtree": ["empty_leaf", "empty_with_subsections", "cases_direct", "cases_only_in_descendants"],
+    "project": ["open", "completed"]
+  },
+  "constraints": [
+    { "if": { "role": "Viewer" }, "then": "expect_forbidden_403",
+      "why": "can(Viewer, edit_cases_sections) is false; role is checked first (REQ-011.AC4, AC5; REQ-002 order of checks), whatever the subtree or project state." },
+    { "if": { "role": ["Admin", "Lead", "Tester"], "project": "completed" }, "then": "expect_readonly_400",
+      "why": "AC5 and EPIC-B *Read-only*: 400 'This project is completed and is read-only.' and nothing is deleted." },
+    { "if": { "role": ["Admin", "Lead", "Tester"], "project": "open" }, "then": "expect_deleted_200",
+      "why": "AC2 and AC4 (owner decision Q9): 200 {} and the section, all its subsections and all their cases are gone, whatever the subtree holds." }
+  ]
+}

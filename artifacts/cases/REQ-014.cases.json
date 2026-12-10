@@ -1,0 +1,779 @@
+{
+  "req": "REQ-014",
+  "generated": "2026-12-10",
+  "cases": [
+    {
+      "key": "REQ-014-TC-001",
+      "title": "The merge turns the REQ example steps into numbered Steps and Expected Result lines",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC3"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The merge is one pure function in packages/core with no I/O; L3 (TC-013) proves it is wired into update_case.",
+      "scenario": {
+        "given": [
+          "the switch merge function from packages/core (input: a steps list; output: { custom_steps, custom_expected })"
+        ],
+        "when": "the function merges [{ content \"Open page\", expected null }, { content \"Log in\", expected \"Dashboard shows\" }]",
+        "then": [
+          "custom_steps is exactly \"1. Open page\\n2. Log in\"",
+          "custom_expected is exactly \"2. Dashboard shows\" (number 2 kept, 1 skipped)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-002",
+      "title": "The merge gives null for 0 steps and null Expected Result when no step has one, and keeps each step's own number",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC7"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "Null and numbering rules are inside one pure function with no I/O.",
+      "scenario": {
+        "given": [
+          "the switch merge function from packages/core (input: a steps list; output: { custom_steps, custom_expected })"
+        ],
+        "when": "the function merges each row: [] · 3 steps \"A\",\"B\",\"C\" all with expected null · 3 steps \"A\",\"B\",\"C\" where only step 3 has expected \"ok\"",
+        "then": [
+          "[] → custom_steps null and custom_expected null",
+          "all expected null → custom_steps \"1. A\\n2. B\\n3. C\", custom_expected null",
+          "only step 3 → custom_expected \"3. ok\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-003",
+      "title": "The merge copies content and expected as they are: spaces, inner line breaks, HTML-like text and unicode kept",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Copying without trimming or escaping is the pure function's rule; display as plain text is REQ-012 TC-027.",
+      "scenario": {
+        "given": [
+          "the switch merge function from packages/core (input: a steps list; output: { custom_steps, custom_expected })"
+        ],
+        "when": "the function merges [{ content \"  Open  \", expected \"a\\nb\" }, { content \"<b>x</b>\", expected \"Größe ✓\" }]",
+        "then": [
+          "custom_steps is exactly \"1.   Open  \\n2. <b>x</b>\"",
+          "custom_expected is exactly \"1. a\\nb\\n2. Größe ✓\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-004",
+      "title": "The merged-length check allows 10,000 characters in each field, refuses 10,001 with the field's message, Steps first, \"\\n\" counting as one",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC4"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The limit applied to the merged text is a pure check in packages/core; L3 TC-018 wires one row per message.",
+      "scenario": {
+        "given": [
+          "the switch merge-and-check function from packages/core"
+        ],
+        "when": "the function checks each row: 2 steps whose merged custom_steps is exactly 10,000 characters including one \"\\n\" · the same with one more content character (10,001) · merged custom_expected exactly 10,000 including one \"\\n\", custom_steps short · merged custom_expected 10,001, custom_steps short · both merged fields 10,001",
+        "then": [
+          "custom_steps 10,000 → valid",
+          "custom_steps 10,001 → \"Steps must be at most 10,000 characters.\"",
+          "custom_expected 10,000 → valid",
+          "custom_expected 10,001 → \"Expected Result must be at most 10,000 characters.\"",
+          "both over → \"Steps must be at most 10,000 characters.\" only"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-005",
+      "title": "On Edit of a Steps case, choosing Text opens the switch dialog with the number of steps in the form",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC1"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "What the editor renders for the select and the dialog is a component decision with the API mocked.",
+      "scenario": {
+        "given": [
+          "the Case editor component (API mocked); Edit of Steps case C2 in open project \"Demo\"; per row the form holds: the stored 3 steps · the stored 1 step · the stored 0 steps · the stored 2 steps plus one row added with step-add · the stored 2 steps with one row removed with step-remove"
+        ],
+        "when": "the user selects \"Text\" in case-template-input",
+        "then": [
+          "a dialog shows exactly \"Switch to Text? On save, the steps (<n>) are merged into Steps and Expected Result and the step list is removed.\" with <n> = 3, 1, 0, 3 and 1 in row order (the steps in the form now, not the stored count)",
+          "template-switch-confirm and template-switch-cancel are visible",
+          "no request is sent"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-006",
+      "title": "Confirm closes the dialog, keeps Text selected and shows the merge notice above the still editable step rows",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC1"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Dialog and notice state live in the editor component; no API is involved until Save.",
+      "scenario": {
+        "given": [
+          "the Case editor component (API mocked); Edit of Steps case C2 in open project \"Demo\" with 2 step-row",
+          "the switch dialog is open"
+        ],
+        "when": "the user clicks template-switch-confirm",
+        "then": [
+          "the dialog is closed and case-template-input shows \"Text\"",
+          "template-switch-notice shows \"The steps are merged when you save.\" above the step rows",
+          "the 2 step-row are still shown and case-step-content-input in them can be typed in",
+          "no request is sent"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-007",
+      "title": "Cancel in the switch dialog sends nothing and leaves Steps, the step rows and unsaved edits as they were",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC2"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Cancel is editor state only; the API mock proves no request.",
+      "scenario": {
+        "given": [
+          "the Case editor component (API mocked); Edit of Steps case C2 in open project \"Demo\" with 2 step-row; step 1 content edited to \"Edited\" and not saved",
+          "the switch dialog is open"
+        ],
+        "when": "the user clicks template-switch-cancel",
+        "then": [
+          "the dialog is closed and case-template-input shows \"Steps\"",
+          "the 2 step-row are shown, step 1 content is \"Edited\"",
+          "no template-switch-notice",
+          "no request is sent"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-008",
+      "title": "Choosing Steps again after Confirm removes the notice and drops the pending switch",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC1"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The pending switch is editor state; the mocked API shows what Save sends.",
+      "scenario": {
+        "given": [
+          "the Case editor component (API mocked); Edit of Steps case C2 in open project \"Demo\"; Text chosen and confirmed (notice shown); then Steps chosen again in case-template-input; title edited to \"New\""
+        ],
+        "when": "the user clicks case-save",
+        "then": [
+          "template-switch-notice was removed when Steps was chosen",
+          "one update_case request with body exactly { \"title\": \"New\" } (no template_id)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-009",
+      "title": "Save after Confirm sends one update_case with template_id 1 plus only the changed fields",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC3"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Building the request body is the editor's job; the server side is L3.",
+      "scenario": {
+        "given": [
+          "the Case editor component (API mocked); Edit of Steps case C2 in open project \"Demo\" with steps [(\"Open page\", null), (\"Log in\", \"Dashboard shows\")]; Text chosen and confirmed"
+        ],
+        "when": "the user clicks case-save, for each row: no other edit · step 1 content changed to \"Open home\" · step 1 content changed and title changed to \"New\"",
+        "then": [
+          "no other edit → one request, body exactly { \"template_id\": 1 }",
+          "step edit → { \"template_id\": 1, \"custom_steps_separated\": [ { content \"Open home\", expected null }, { content \"Log in\", expected \"Dashboard shows\" } ] } (the whole list)",
+          "step edit and title → the same plus \"title\": \"New\"",
+          "never custom_steps or custom_expected in the body"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-010",
+      "title": "case-cancel after Confirm stores nothing and returns to the case page",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Cancel is editor navigation with the API mocked.",
+      "scenario": {
+        "given": [
+          "the Case editor component (API mocked); Edit of Steps case C2 in open project \"Demo\"; Text chosen and confirmed"
+        ],
+        "when": "the user clicks case-cancel",
+        "then": [
+          "no request is sent",
+          "the router is at /cases/C2 (the case page)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-011",
+      "title": "A 400 on the switch save is shown inline, keeps the form and the pending switch, and stays on the page",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC4",
+        "REQ-014.AC7"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Mapping an error to its inline place is a component decision with the API mocked.",
+      "scenario": {
+        "given": [
+          "the Case editor component (API mocked); Edit of Steps case C2 in open project \"Demo\"; Text chosen and confirmed"
+        ],
+        "when": "case-save is clicked and the mocked update_case answers each row: 400 \"Steps must be at most 10,000 characters.\" · 400 \"Expected Result must be at most 10,000 characters.\" · 400 \"custom_steps_separated is not used by the Text template.\"",
+        "then": [
+          "the first two rows show the message in case-template-error; the third in case-steps-error",
+          "each row: the step rows keep their values, case-template-input shows \"Text\", template-switch-notice is still shown, the route is still /cases/C2/edit"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-012",
+      "title": "A switch history entry is shown with Template, Steps, Expected Result and Step list labels",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Formatting a change is the pure history formatter in packages/core (REQ-012 TC-011 covers the other fields).",
+      "scenario": {
+        "given": [
+          "the history formatter from packages/core"
+        ],
+        "when": "the formatter formats each change: template_id 2 → 1 · custom_steps null → \"1. Open page\" · custom_expected null → \"2. Dashboard shows\" · custom_steps_separated <2 steps> → null · custom_steps_separated <1 step> → null · custom_steps_separated [] → null",
+        "then": [
+          "\"Template: Steps → Text\"",
+          "\"Steps: (none) → 1. Open page\"",
+          "\"Expected Result: (none) → 2. Dashboard shows\"",
+          "\"Step list: 2 steps → (none)\"",
+          "\"Step list: 1 step → (none)\"",
+          "\"Step list: 0 steps → (none)\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-013",
+      "title": "update_case with template_id 1 switches a Steps case to Text with the merged fields",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC3",
+        "REQ-014.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The merge, the null-out of the list and storage run across the guard, service and storage; only the API shows the stored result.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\" with Steps case C2, steps [(\"Open page\", null), (\"Log in\", \"Dashboard shows\")]"
+        ],
+        "when": "POST /api/v2/update_case/{C2} with { \"template_id\": 1 }",
+        "then": [
+          "200 with template_id 1, custom_steps \"1. Open page\\n2. Log in\", custom_expected \"2. Dashboard shows\", custom_steps_separated null",
+          "get_case C2 returns the same values"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-014",
+      "title": "The switch stores the merge of the resulting list for each combination of list size, expected pattern, content, step edits and other field (3-way)",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC3",
+        "REQ-014.AC5"
+      ],
+      "technique": [
+        "Pairwise"
+      ],
+      "why_layer": "Applying step edits before the merge, partial update of other fields and the null-out interact inside update_case; only the wired API shows them together.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-014-TC-014.model.json",
+        "strength": 3,
+        "rows": "artifacts/pairwise/REQ-014-TC-014.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\"; for each row a fresh Steps case holding 2 stored steps (\"S1\", \"S2\", expected null), or the row's list when step_edits is none_sent",
+          "classes: steps_many_3 = 3 steps, steps_100 = 100 steps; content plain \"Step <n>\", multi_line \"a<n>\\nb\", surrounding_spaces \"  s<n>  \", unicode \"Größe <n> ✓\", html_like \"<b><n></b>\"; expected text \"E<n>\" where set; title_changed = \"Switched\""
+        ],
+        "when": "POST /api/v2/update_case/{case} with { \"template_id\": 1 } plus custom_steps_separated (the row's list) when step_edits is edited_list_sent, plus \"title\" when other_field is title_changed",
+        "then": [
+          "every row: 200; template_id 1; custom_steps_separated null",
+          "custom_steps and custom_expected equal the REQ-014 intro merge of the row's list, written as literal expected strings in the test's row table from the rule (never computed by the code under test, TP §4.5): \"<n>. <content>\" lines, expected lines only for steps with expected, null for 0 steps or no expected",
+          "title is \"Switched\" only on title_changed rows, else unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-015",
+      "title": "A switch with step edits and a title change adds one history entry, in Fields order, with the stored list as old",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The history entry is written by update_case in the same request; only the wired app shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\" with Steps case C2 titled \"T\", stored steps [(\"A\", null), (\"B\", \"ok\")] (1 create entry)"
+        ],
+        "when": "POST /api/v2/update_case/{C2} with { \"template_id\": 1, \"title\": \"T2\", \"custom_steps_separated\": [ { \"content\": \"X\", \"expected\": \"y\" } ] }",
+        "then": [
+          "get_history_for_case C2 has 2 entries; the newest has user_id of PER-003 and exactly these changes in order: title \"T\" → \"T2\"; template_id 2 → 1; custom_steps null → \"1. X\"; custom_expected null → \"1. y\"; custom_steps_separated [(\"A\", null), (\"B\", \"ok\")] → null"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-016",
+      "title": "A saved switch changes updated_on and sets the project's last_activity_on",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Timestamps are set by the service and storage together; only the API shows both.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\" with Steps case C2 (1 step), clock at T0 when created, clock moved to T1"
+        ],
+        "when": "POST /api/v2/update_case/{C2} with { \"template_id\": 1 }",
+        "then": [
+          "get_case C2 updated_on is T1 and created_on is T0",
+          "get_project \"Demo\" last_activity_on is T1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-017",
+      "title": "A Steps case with 0 stored steps switches to a Text case with null Steps and Expected Result",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC7",
+        "REQ-014.AC5"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The empty-list path runs through the stored case in update_case; only the API shows the stored nulls and the history.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\" with Steps case C3 with custom_steps_separated []"
+        ],
+        "when": "POST /api/v2/update_case/{C3} with { \"template_id\": 1 }",
+        "then": [
+          "200 with template_id 1, custom_steps null, custom_expected null, custom_steps_separated null",
+          "the new history entry has exactly: template_id 2 → 1; custom_steps_separated [] → null"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-018",
+      "title": "A switch whose merged text (from the stored or the sent list) is over 10,000 characters is refused with its field's message; 10,000 is accepted",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC3",
+        "REQ-014.AC4"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The check needs the stored steps and runs inside update_case; L1 TC-004 covers every boundary, this wires each message.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\"; per row a fresh Steps case. Rows: (a) stored 2 steps merging to custom_steps of 10,000 · (b) stored 2 steps merging to custom_steps of 10,001 · (c) stored steps merging to custom_expected of 10,000 · (d) stored steps merging to custom_expected of 10,001 · (e) stored 2 short steps (\"A\", \"B\"), sent list merging to custom_steps of 10,001 · (f) stored steps merging to custom_steps of 10,001, sent list [ { content \"Short\" } ]"
+        ],
+        "when": "POST /api/v2/update_case/{case} with { \"template_id\": 1 }, plus \"custom_steps_separated\": <sent list> in rows (e) and (f)",
+        "then": [
+          "(a) and (c) → 200, template_id 1",
+          "(b) and (e) → 400 { \"error\": \"Steps must be at most 10,000 characters.\" }",
+          "(d) → 400 { \"error\": \"Expected Result must be at most 10,000 characters.\" }",
+          "(f) → 200 with custom_steps \"1. Short\" (the length is of the merge of the sent list, not the stored one)",
+          "every 400 row: get_case is still template_id 2 with its stored steps (row e: \"A\", \"B\"), no history entry was added, updated_on unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-019",
+      "title": "Step edits and other fields sent with the switch are validated before the merge and a failure changes nothing",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC3"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Validation of the sent list before the merge is the order inside update_case; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\"; per row a fresh Steps case C2 with 2 steps"
+        ],
+        "when": "POST /api/v2/update_case/{C2} with each row: { \"template_id\": 1, \"custom_steps_separated\": <step 2 content \"   \"> } · { \"template_id\": 1, \"custom_steps_separated\": <101 steps> } · { \"template_id\": 1, \"title\": \"\" }",
+        "then": [
+          "blank → 400 { \"error\": \"Step 2 content is required.\" }",
+          "101 → 400 { \"error\": \"A case can have at most 100 steps.\" }",
+          "blank title → 400 { \"error\": \"Title is required.\" } (the switch is not refused as a template change)",
+          "every row: C2 is still a Steps case with its 2 steps; no history entry"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-020",
+      "title": "custom_steps or custom_expected sent with the switch are refused against the stored Steps template",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC3"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The check against the template at write time spans the guard and storage; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\"; per row a fresh Steps case C2 with 2 steps"
+        ],
+        "when": "POST /api/v2/update_case/{C2} with each row: { \"template_id\": 1, \"custom_steps\": \"x\" } · { \"template_id\": 1, \"custom_expected\": \"y\" }",
+        "then": [
+          "400 { \"error\": \"custom_steps is not used by the Steps template.\" }",
+          "400 { \"error\": \"custom_expected is not used by the Steps template.\" }",
+          "both: C2 unchanged, no history entry"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-021",
+      "title": "template_id values other than the Steps-to-Text switch are refused with \"Template can not be changed here.\", also on a switched case",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC5",
+        "REQ-014.AC6"
+      ],
+      "technique": [
+        "Equivalence",
+        "Decision table"
+      ],
+      "why_layer": "Only template_id 1 on a Steps case is exempt from the REQ-012.AC10 check, and a switch can not be undone; only the API shows the exemption is narrow.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\" with Steps case C2, Text case C1, and Steps case C4 switched to Text by update_case { \"template_id\": 1 }"
+        ],
+        "when": "POST /api/v2/update_case for each row: C2 { \"template_id\": 3 } · C1 { \"template_id\": 3 } · C4 { \"template_id\": 2 }",
+        "then": [
+          "every row: 400 { \"error\": \"Template can not be changed here.\" }",
+          "every row: the case is unchanged (C4 stays Text with its merged fields) and no history entry is added"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-022",
+      "title": "template_id equal to the case's own template is not a switch and changes nothing by itself",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC6"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The no-op rule and the history diff run in update_case; only the API shows the stored result.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\"; Steps case C2 with 2 steps and Text case C1"
+        ],
+        "when": "POST /api/v2/update_case for each row: C2 { \"template_id\": 2 } · C1 { \"template_id\": 1 } · C2 { \"template_id\": 2, \"title\": \"New\" }",
+        "then": [
+          "first two rows: 200, the case is unchanged (C2 keeps its 2 steps), no history entry added",
+          "third row: 200, one entry with exactly title old → \"New\"; C2 is still a Steps case with its 2 steps"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-023",
+      "title": "A stale step save or a second switch with step edits on a case already switched to Text is refused and changes nothing",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The write-time template check is only visible with a real stored state change between two requests.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\"; Steps case C2 switched to Text by PER-002 (update_case { \"template_id\": 1 }) after PER-003 loaded it"
+        ],
+        "when": "PER-003 sends POST /api/v2/update_case/{C2} with each row: { \"custom_steps_separated\": [ { \"content\": \"A\" } ] } · { \"template_id\": 1, \"custom_steps_separated\": [ { \"content\": \"A\" } ] }",
+        "then": [
+          "both rows: 400 { \"error\": \"custom_steps_separated is not used by the Text template.\" } (the write-time template check runs before the template_id 1 exemption can re-merge)",
+          "both rows: get_case C2 is still Text with custom_steps and custom_expected of PER-002's merge; no new history entry"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-024",
+      "title": "When another step save lands first, the switch merges the steps stored at write time",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: irreversible loss of the step list (owner decision Q4, REQ-014)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC7"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Last-write-wins between two requests is only observable with the wired app and a shared store.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\"; Steps case C2 with steps [(\"Old\", null)]",
+          "PER-002 has sent update_case/{C2} { \"custom_steps_separated\": [ { \"content\": \"New\", \"expected\": \"ok\" } ] } (200)"
+        ],
+        "when": "PER-003 sends POST /api/v2/update_case/{C2} with { \"template_id\": 1 }",
+        "then": [
+          "200 with custom_steps \"1. New\", custom_expected \"1. ok\", custom_steps_separated null",
+          "the switch entry's custom_steps_separated old is [(\"New\", \"ok\")]"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-014-TC-025",
+      "title": "The switch by each role in an open and a completed project, with a valid and an over-long merge, gets 403, read-only, length 400 or 200 (3-way, all 16)",
+      "section": "Repository/Test cases/Template switch",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "High: permissions, and irreversible loss of the step list (owner decision Q4)",
+      "refs": [
+        "REQ-014",
+        "REQ-014.AC8",
+        "REQ-014.AC4"
+      ],
+      "technique": [
+        "Pairwise",
+        "Permission matrix"
+      ],
+      "why_layer": "Role, state and body checks run in order across the guard, validation and storage; only the API shows the order (REQ-002 table: role rules at L3).",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-014-TC-025.model.json",
+        "strength": 3,
+        "rows": "artifacts/pairwise/REQ-014-TC-025.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "the row's persona (PER-001 Admin, PER-002 Lead, PER-003 Tester or PER-004 Viewer) signed in; a fresh Steps case in project \"Demo\", open or completed per row (completed via update_project is_completed true after the case is added); switch_merged_steps_over_10000 = 2 steps of 5,000 characters each"
+        ],
+        "when": "POST /api/v2/update_case/{case} with { \"template_id\": 1 }",
+        "then": [
+          "expect_403 rows: 403 { \"error\": \"You are not allowed to perform this action.\" } (REQ-002.AC2)",
+          "expect_readonly_400 rows: 400 { \"error\": \"This project is completed and is read-only.\" } (before the length check)",
+          "expect_steps_length_400 rows: 400 { \"error\": \"Steps must be at most 10,000 characters.\" }",
+          "expect_switched_200 rows: 200 with template_id 1",
+          "all non-200 rows: the case is still Steps with its steps and has no new history entry"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

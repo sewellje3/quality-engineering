@@ -1,0 +1,195 @@
+{
+  "feature": "REQ-015 copy and move: role x project state x operation; order role, then completed project (AC5, AC6, AC10); High tier (permissions). Unknown IDs are negative values outside the rows (TC-026, TC-031), TP §4.4.5.",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "9b7431ba24417062",
+  "strength": "full",
+  "parameters": [
+    "role",
+    "project",
+    "operation"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "role": "Admin_PER-001",
+        "project": "open",
+        "operation": "copy"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "role": "Admin_PER-001",
+        "project": "open",
+        "operation": "move"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "role": "Admin_PER-001",
+        "project": "completed",
+        "operation": "copy"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "role": "Admin_PER-001",
+        "project": "completed",
+        "operation": "move"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "role": "Lead_PER-002",
+        "project": "open",
+        "operation": "copy"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "role": "Lead_PER-002",
+        "project": "open",
+        "operation": "move"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "role": "Lead_PER-002",
+        "project": "completed",
+        "operation": "copy"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "role": "Lead_PER-002",
+        "project": "completed",
+        "operation": "move"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "role": "Tester_PER-003",
+        "project": "open",
+        "operation": "copy"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "role": "Tester_PER-003",
+        "project": "open",
+        "operation": "move"
+      },
+      "expect": [
+        "expect_ok_200"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "role": "Tester_PER-003",
+        "project": "completed",
+        "operation": "copy"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "role": "Tester_PER-003",
+        "project": "completed",
+        "operation": "move"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "role": "Viewer_PER-004",
+        "project": "open",
+        "operation": "copy"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "role": "Viewer_PER-004",
+        "project": "open",
+        "operation": "move"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "role": "Viewer_PER-004",
+        "project": "completed",
+        "operation": "copy"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "role": "Viewer_PER-004",
+        "project": "completed",
+        "operation": "move"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    }
+  ],
+  "coverage": {
+    "exhaustive": 16,
+    "valid_rows": 16,
+    "excluded_by_constraints": 0
+  },
+  "warnings": []
+}

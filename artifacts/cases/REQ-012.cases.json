@@ -1,0 +1,2156 @@
+{
+  "req": "REQ-012",
+  "generated": "2026-12-10",
+  "cases": [
+    {
+      "key": "REQ-012-TC-001",
+      "title": "Case title validation gives the AC5 message for each invalid class and accepts 1 to 250 characters after trimming",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC5"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "Trimming, length after trimming and the type check are one pure function in packages/core with no I/O, shared by the API and the Case editor (EPIC-B intro *Names*).",
+      "scenario": {
+        "given": [
+          "the case title validator from packages/core"
+        ],
+        "when": "the validator is called for each row: 'A' · 250 x 'a' · '  ' + 250 x 'a' + '  ' · '' · '   ' · missing · null · 42 · 251 x 'a' · ' ' + 251 x 'a'",
+        "then": [
+          "'A', 250 x 'a' and the padded 250 x 'a' are valid and the stored value is the trimmed string (1 and 250 characters)",
+          "'', '   ', missing, null and 42 give exactly \"Title is required.\"",
+          "251 x 'a' and ' ' + 251 x 'a' give exactly \"Title must be at most 250 characters.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-002",
+      "title": "Estimate parser accepts each valid form and normalises it",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The estimate grammar and its normalisation are one pure function in packages/core with no I/O, shared by the API and the Case editor.",
+      "scenario": {
+        "given": [
+          "the estimate parser and formatter from packages/core"
+        ],
+        "when": "the parser is called for each row: '30s' · '5m' · '1h 30m' · '1h 5m 10s' · '90m' · '90s' · '1h 60m' · '1m 90s' · '  5m  ' · '1000h' · '3600000s' · '' · null · absent",
+        "then": [
+          "'30s' → 30 s, shown '30s'; '5m' → 300, '5m'; '1h 30m' → 5400, '1h 30m'; '1h 5m 10s' → 3910, '1h 5m 10s'",
+          "'90m' → '1h 30m'; '90s' → '1m 30s'; '1h 60m' → '2h'; '1m 90s' → '2m 30s' (zero units omitted, one space between units)",
+          "'  5m  ' is trimmed and valid ('5m')",
+          "'1000h' and '3600000s' are valid (3,600,000 s) and both shown as '1000h'",
+          "'', null and absent mean no estimate (null)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-003",
+      "title": "Estimate parser rejects each invalid form and anything above 1000h",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary",
+        "Error guessing"
+      ],
+      "why_layer": "The estimate grammar is one pure function in packages/core with no I/O, shared by the API and the Case editor.",
+      "scenario": {
+        "given": [
+          "the estimate parser from packages/core"
+        ],
+        "when": "the parser is called for each row: '1h30m' · '0m' · '05m' · '1.5h' · '30' · '30m 1h' · '1h  30m' (two spaces) · '5m 5m' · '2d' · '-5m' · 'm' · 300 (number) · '1000h 1s' · '3600001s' · '1001h'",
+        "then": [
+          "'1h30m', '0m', '05m', '1.5h', '30', '30m 1h', '1h  30m', '5m 5m', '2d', '-5m', 'm' and 300 give exactly \"Estimate must look like 30s, 5m or 1h 30m\"",
+          "'1000h 1s', '3600001s' and '1001h' give exactly \"Estimate must be at most 1000h.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-004",
+      "title": "Refs are split on commas, trimmed, de-duplicated by exact match, joined with \", \" and limited to 250 characters",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "Refs normalisation is one pure function in packages/core with no I/O, shared by the API and the Case editor.",
+      "scenario": {
+        "given": [
+          "the refs normaliser from packages/core"
+        ],
+        "when": "the normaliser is called for each row: 'REQ-1' · ' REQ-1 , REQ-2 ' · 'REQ-1,,REQ-2, ,' · 'REQ-1, REQ-1, req-1' · ' , , ' · '' · null · a value that is exactly 250 characters after normalising · one that is 251",
+        "then": [
+          "'REQ-1' → 'REQ-1'; ' REQ-1 , REQ-2 ' → 'REQ-1, REQ-2'; 'REQ-1,,REQ-2, ,' → 'REQ-1, REQ-2'",
+          "'REQ-1, REQ-1, req-1' → 'REQ-1, req-1' (exact-match duplicates only)",
+          "' , , ', '' and null → null",
+          "250 characters after normalising is valid; 251 gives exactly \"Refs must be at most 250 characters.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-005",
+      "title": "Template, priority, type and automation status accept only their listed integers",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The list checks are one pure function in packages/core with no I/O, shared by the API and the Case editor.",
+      "scenario": {
+        "given": [
+          "the field validators from packages/core"
+        ],
+        "when": "each validator is called with every listed value and with 0, the list maximum + 1, '2' (string), 2.5 and null: template_id 1–2, priority_id 1–4, type_id 1–7, custom_automation_type 0–2",
+        "then": [
+          "every listed value is valid",
+          "template_id 0, 3, '2', 2.5, null → \"Template must be one of 1, 2.\"",
+          "priority_id 0, 5, '2', 2.5, null → \"Priority must be one of 1, 2, 3, 4.\"",
+          "type_id 0, 8, '2', 2.5, null → \"Type must be one of 1, 2, 3, 4, 5, 6, 7.\"",
+          "custom_automation_type -1, 3, '2', 2.5, null → \"Automation status must be one of 0, 1, 2.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-006",
+      "title": "Text fields allow up to 10,000 characters, are not trimmed, and store empty as null",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC1",
+        "REQ-012.AC2",
+        "REQ-012.AC5"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The length checks are one pure function in packages/core with no I/O, shared by the API and the Case editor.",
+      "scenario": {
+        "given": [
+          "the text field validators from packages/core"
+        ],
+        "when": "each of custom_preconds, custom_steps, custom_expected, step content (step 2) and step expected (step 2) is checked with: 10,000 characters · 10,001 characters · '  x  ' · ''",
+        "then": [
+          "10,000 characters is valid for every field",
+          "10,001 gives exactly \"Preconditions must be at most 10,000 characters.\", \"Steps must be at most 10,000 characters.\", \"Expected Result must be at most 10,000 characters.\", \"Step 2 content must be at most 10,000 characters.\", \"Step 2 expected result must be at most 10,000 characters.\"",
+          "'  x  ' is stored as '  x  ' (not trimmed)",
+          "'' is stored as null for custom_preconds, custom_steps, custom_expected and step expected"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-007",
+      "title": "The steps list allows 0 to 100 steps and names the first step with blank content",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC2"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "The steps check is one pure function in packages/core with no I/O, shared by the API and the Case editor.",
+      "scenario": {
+        "given": [
+          "the steps validator from packages/core"
+        ],
+        "when": "the validator is called for each row: [] · 1 step · 100 steps · 101 steps · steps 1–3 where step 2 content is '   ' and step 3 content is '' · 1 step with expected absent",
+        "then": [
+          "[], 1 and 100 steps are valid (owner decision Q8)",
+          "101 steps gives exactly \"A case can have at most 100 steps.\"",
+          "blank content in steps 2 and 3 gives exactly \"Step 2 content is required.\" (the first failing step, counted from 1)",
+          "a step with expected absent is valid and its expected is null"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-008",
+      "title": "A field of the other template is rejected with its template message",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC2"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The template-field check is one pure function in packages/core with no I/O, shared by the API and the Case editor.",
+      "scenario": {
+        "given": [
+          "the case body validator from packages/core"
+        ],
+        "when": "the validator checks each row: template 2 with custom_steps · template 2 with custom_expected · template 1 with custom_steps_separated · template 1 with custom_steps · template 2 with custom_steps_separated",
+        "then": [
+          "template 2 with custom_steps → \"custom_steps is not used by the Steps template.\"",
+          "template 2 with custom_expected → \"custom_expected is not used by the Steps template.\"",
+          "template 1 with custom_steps_separated → \"custom_steps_separated is not used by the Text template.\"",
+          "the last two rows are valid"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-009",
+      "title": "The body validator returns only the first failing check, in the AC5 order",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC5",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The order of checks inside the body is one pure function in packages/core with no I/O, shared by the API and the Case editor; L3 proves the wiring (TC-040, TC-058, TC-059).",
+      "scenario": {
+        "given": [
+          "the case body validator from packages/core; each row has exactly two errors, adjacent in the order extra field, template change, title, template, priority, type, estimate, refs, preconditions, automation, template fields; \"update\" rows validate against a stored Text case (template_id 1)"
+        ],
+        "when": "the validator checks each row: (update) extra field 'foo' + template_id 2 · (update) template_id 2 + blank title · (update) template_id 3 + blank title · (add) blank title + template_id 3 · (add) template_id 3 + priority_id 5 · (add) priority_id 5 + type_id 8 · (add) type_id 8 + estimate '1h30m' · (add) estimate '1h30m' + 251-character refs · (add) 251-character refs + 10,001-character preconditions · (add) 10,001-character preconditions + custom_automation_type 3 · (add, template 2) custom_automation_type 3 + blank step content",
+        "then": [
+          "each row returns exactly one error, in row order: \"Field foo is not accepted.\", \"Template can not be changed here.\", \"Template can not be changed here.\" (on update, template_id 3 differs from the case's own, and the template-change check comes before the list check), \"Title is required.\", \"Template must be one of 1, 2.\", \"Priority must be one of 1, 2, 3, 4.\", \"Type must be one of 1, 2, 3, 4, 5, 6, 7.\", \"Estimate must look like 30s, 5m or 1h 30m\", \"Refs must be at most 250 characters.\", \"Preconditions must be at most 10,000 characters.\", \"Automation status must be one of 0, 1, 2.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-010",
+      "title": "The history diff lists set fields on create, changed fields on update, and nothing for a save that changes nothing",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC7"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Computing the changes of one save is one pure function in packages/core with no I/O, shared by the API and the Case editor; storing and reading them is L3 (TC-051, TC-052).",
+      "scenario": {
+        "given": [
+          "the history diff function from packages/core"
+        ],
+        "when": "the diff is computed for each row: create with title 'T' only · create with title 'T' and custom_preconds '' · create with Steps template and 2 steps and estimate '90m' · update of priority 2 → 3 · update of steps (3 → 2 steps) and estimate '5m' → '1h 30m' · update that sends the same title and template_id",
+        "then": [
+          "create 'T' only: changes title, template_id 1, priority_id 2, type_id 1, custom_automation_type 0 (the defaults are included), each with old null, in the order of the Fields list",
+          "create with custom_preconds '': the same changes as title 'T' only, with no custom_preconds change (empty is stored as null, Decision Q12 A)",
+          "create with Steps: custom_steps_separated is one change with the whole list as new; estimate new is \"1h 30m\"",
+          "update of priority: one change { field: \"priority_id\", old: 2, new: 3 }",
+          "update of steps and estimate: two changes in Fields order, estimate { old: \"5m\", new: \"1h 30m\" }, steps { old: <3-step list>, new: <2-step list> }",
+          "the same title and template_id: no changes (no entry)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-011",
+      "title": "A history change is shown with field and value labels, \"(none)\" for null and \"<n> steps\" (\"1 step\", \"0 steps\") for the step list",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Formatting a change for the case page is one pure function in packages/core with no I/O, shared by the API and the Case editor.",
+      "scenario": {
+        "given": [
+          "the history formatter from packages/core; browser time zone UTC+2"
+        ],
+        "when": "the formatter formats each row: priority_id 2 → 3 · estimate \"5m\" → \"1h 30m\" · refs null → \"REQ-1\" · custom_automation_type 0 → 2 · template_id null → 2 · custom_steps_separated 3 → 2 steps · custom_steps_separated 1 step → 0 steps · created_on 1765274400",
+        "then": [
+          "\"Priority: Medium → High\"",
+          "\"Estimate: 5m → 1h 30m\"",
+          "\"Refs: (none) → REQ-1\"",
+          "\"Automation status: None → Automated\"",
+          "\"Template: (none) → Steps\"",
+          "\"Step list: 3 steps → 2 steps\" (label \"Step list\" for custom_steps_separated, REQ-014.AC5; \"Steps\" stays the label of custom_steps)",
+          "\"Step list: 1 step → 0 steps\"",
+          "the time is \"2025-12-09 12:00\" (YYYY-MM-DD HH:mm in UTC+2); no API name or integer ID appears in the text"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-012",
+      "title": "Case controls are rendered for Admin, Lead and Tester in an open project and for no role in a completed one",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC8",
+        "REQ-012.AC9"
+      ],
+      "technique": [
+        "Decision table",
+        "Permission matrix"
+      ],
+      "why_layer": "Rendering by role and project state is a component decision with the API mocked; the API side is proven at L3 (403 at L3, TC-057).",
+      "scenario": {
+        "given": [
+          "the repository page and the case page components (API mocked) with section S1 holding case C1",
+          "one row per role (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer) × project open / completed: 8 rows"
+        ],
+        "when": "the repository page with ?section_id=S1 and the case page /cases/C1 render for the row's role and project state",
+        "then": [
+          "Admin, Lead and Tester in the open project: case-add is in the DOM once on the repository page; case-edit and case-delete are on the case page",
+          "Viewer in the open project and every role in the completed project: no element with testid case-add, case-edit or case-delete is in the DOM (REQ-002.AC1: not rendered, not hidden or disabled)",
+          "in every row case-row, case-id, case-title and the case page fields are shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-013",
+      "title": "Viewer opening either Case editor URL gets the forbidden page and no data request, also for unknown IDs",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC8",
+        "REQ-012.AC14"
+      ],
+      "technique": [
+        "Decision table",
+        "Permission matrix"
+      ],
+      "why_layer": "REQ-002 *Restricted pages* decides from the role before any data request; a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in (role from GET /api/auth/me, mocked); API mocked and recording requests"
+        ],
+        "when": "the app opens each row: /projects/1/cases/new?section_id=1 · /projects/999999/cases/new?section_id=999999 · /cases/1/edit · /cases/999999/edit",
+        "then": [
+          "every row shows \"You do not have permission to view this page.\" in data-testid=\"forbidden\" with forbidden-home-link to /projects, and the URL is unchanged",
+          "no request other than GET /api/auth/me is sent (no get_project, get_section or get_case)",
+          "no element with testid case-title-input or case-save is in the DOM"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-014",
+      "title": "The Case editor shows \"Not found\" for an unknown or deleted ID and for a missing or foreign section_id",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC14"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Mapping the not-a-valid-ID 400 to the Not found page is a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; API mocked: project 1 with section 1, project 2 with section 2, case 1; IDs 999999 and deleted case 5 answer 400 \"Field :<name> is not a valid ID.\""
+        ],
+        "when": "the app opens each row: /projects/999999/cases/new?section_id=1 · /projects/1/cases/new?section_id=999999 · /projects/1/cases/new · /projects/1/cases/new?section_id=2 · /cases/999999/edit · /cases/5/edit",
+        "then": [
+          "every row shows \"Not found\" (data-testid=\"not-found\") with a link to /projects",
+          "no element with testid case-title-input or case-save is in the DOM"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-015",
+      "title": "In a completed project the Case editor URLs show only the read-only alert to Tester, Lead and Admin",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC9",
+        "REQ-012.AC14"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "What the editor renders for a completed project is a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "API mocked: completed project 1 with section 1 and case 1",
+          "one row per role PER-001, PER-002, PER-003 × route /projects/1/cases/new?section_id=1 and /cases/1/edit: 6 rows"
+        ],
+        "when": "the row's persona opens the row's route",
+        "then": [
+          "data-testid=\"readonly-alert\" shows exactly \"This project is completed and is read-only.\"",
+          "no element with testid case-title-input, case-save, step-add or any step control is in the DOM"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-016",
+      "title": "Step controls add, remove and reorder steps; Move up is absent on the first step, Move down on the last, and step-add at 100 steps",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC2"
+      ],
+      "technique": [
+        "State transition",
+        "Boundary"
+      ],
+      "why_layer": "Step list editing is a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the Case editor component on Add with template Steps (API mocked)"
+        ],
+        "when": "the user, for each row: clicks step-add 3 times and types A, B, C · clicks step-move-up on C · clicks step-move-down on A · clicks step-remove on B · loads a case with 99 steps and clicks step-add",
+        "then": [
+          "after 3 step-add clicks: 3 step-row, the first has no step-move-up, the last has no step-move-down",
+          "Move up on C gives A, C, B; Move down on A (from A, B, C) gives B, A, C; Remove B gives A, C",
+          "at 99 steps step-add is shown; after the click there are 100 step-row and no element with testid step-add",
+          "no drag handle is rendered (no drag-and-drop in v1)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-017",
+      "title": "On Add the editor starts with the defaults and the template choice switches the fields; on Edit a Steps case offers the switch to Text, a Text case shows its template as text, and the heading shows C<id>",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC1",
+        "REQ-012.AC2",
+        "REQ-012.AC4",
+        "REQ-012.AC14"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Form defaults and field sets are a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the Case editor component (API mocked); case 42 with template Steps and case 43 with template Text, both in an open project, for Edit"
+        ],
+        "when": "the editor renders for each row: Add · Add after choosing Steps in case-template-input · Edit of case 42 · Edit of case 43",
+        "then": [
+          "Add: case-template-input \"Text\", case-priority-input \"Medium\", case-type-input \"Functional\", case-automation-input \"None\"; case-steps-input and case-expected-input are shown, no step-add",
+          "Add with Steps: step-add is shown and case-steps-input and case-expected-input are not in the DOM",
+          "Edit of case 42 (Steps): the heading shows case-id \"C42\"; case-template-input is shown with \"Steps\" selected and offers \"Text\" (the REQ-014 switch; its dialog is REQ-014-TC-005)",
+          "Edit of case 43 (Text): the heading shows case-id \"C43\"; the template is shown as the text \"Text\" and no element with testid case-template-input is in the DOM"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-018",
+      "title": "Edit sends only the changed fields, and Save is disabled while the request is pending",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10",
+        "REQ-012.AC14"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The request body and pending state are a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the Case editor on /cases/42/edit (API mocked, update_case held pending) for case 42 with title \"Login\", priority Medium"
+        ],
+        "when": "the user changes case-priority-input to \"High\" and clicks case-save",
+        "then": [
+          "exactly one request is sent: update_case/42 with body { \"priority_id\": 3 }",
+          "case-save is disabled until the response arrives"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-019",
+      "title": "A 400 on save is shown inline at its field, the form keeps its values and stays on the page",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC2",
+        "REQ-012.AC5",
+        "REQ-012.AC14"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Showing a 400 message is a component decision with the API mocked; the API side is proven at L3; the messages themselves are L1 (TC-001–TC-009) and L3 (TC-038).",
+      "scenario": {
+        "given": [
+          "the Case editor on Add (API mocked) with the values typed in every field"
+        ],
+        "when": "case-save is clicked and the mocked add_case answers each row: \"Title is required.\" · \"Estimate must look like 30s, 5m or 1h 30m\" · \"Step 2 content is required.\" · \"A case can have at most 100 steps.\"",
+        "then": [
+          "\"Title is required.\" is in case-title-error; the estimate message in case-estimate-error; \"Step 2 content is required.\" in case-step-content-error inside the second step-row; the 100-steps message in case-steps-error",
+          "every typed value is still in its field and the URL is unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-020",
+      "title": "A save refused as read-only shows the read-only alert and keeps the form values",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC9",
+        "REQ-012.AC14"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The UI reaction to the read-only 400 is a component decision with the API mocked; the API side is proven at L3 (EPIC-B *Read-only*).",
+      "scenario": {
+        "given": [
+          "the Case editor on /cases/42/edit (API mocked) with the title changed to \"New\""
+        ],
+        "when": "case-save is clicked and update_case answers 400 { \"error\": \"This project is completed and is read-only.\" }",
+        "then": [
+          "role=\"alert\" data-testid=\"readonly-alert\" shows \"This project is completed and is read-only.\"",
+          "case-title-input still holds \"New\" and the URL is unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-021",
+      "title": "Cancel stores nothing and returns to the case list on Add and to the case page on Edit",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC14"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Navigation on Cancel is a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the Case editor with values typed (API mocked, recording requests); section 7 of project 1, case 42"
+        ],
+        "when": "case-cancel is clicked on each row: Add on /projects/1/cases/new?section_id=7 · Edit on /cases/42/edit",
+        "then": [
+          "Add: the app is on /projects/1?section_id=7; Edit: the app is on /cases/42",
+          "no add_case or update_case request was sent"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-022",
+      "title": "A successful save opens the case page of the saved case",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC14"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Navigation after a 200 is a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the Case editor on Add (API mocked: add_case answers 200 with case 43)"
+        ],
+        "when": "the user types title \"Login\" and clicks case-save",
+        "then": [
+          "the app is on /cases/43 and case-title shows \"Login\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-023",
+      "title": "The case list shows one row per case directly in the section with C<id>, an empty state and one Add case",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC4",
+        "REQ-012.AC11"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The list is a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page component (API mocked) for project 1 with sections S1 > S1a; S1 holds cases 3 and 5, S1a holds case 4; empty section S2; project 2 with no sections"
+        ],
+        "when": "the page renders for each row: PER-003 with ?section_id=S1 · PER-003 with ?section_id=S2 · PER-003 on project 2",
+        "then": [
+          "S1: two case-row, 'C3' then 'C5' (case-id), each case-title a link to /cases/<id>; case 4 of S1a is not listed; one case-add",
+          "S2: \"No cases in this section.\" in data-testid=\"cases-empty\" and one case-add",
+          "project 2: no case-row, no cases-empty and no case-add"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-024",
+      "title": "The selected section comes from ?section_id, is set by clicking a section name, defaults to the first section, and a foreign one shows Not found",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC11"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Selection from the URL is a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) for project 1 with sections A (first in tree order) and B; section 9 belongs to project 2; 999999 and deleted 8 answer 400"
+        ],
+        "when": "the page is opened for each row: /projects/1 · /projects/1 then click B's section-name · /projects/1?section_id=999999 · ?section_id=8 · ?section_id=9",
+        "then": [
+          "/projects/1 lists A's cases and get_cases is sent with section_id=A",
+          "clicking B sets the URL to /projects/1?section_id=B and lists B's cases",
+          "999999, 8 and 9 show \"Not found\" (data-testid=\"not-found\")"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-025",
+      "title": "The case list fetches get_cases in pages of 250 until _links.next is null, so case 251 is listed",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC11"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Paging through the API is a component decision with the API mocked; the API side is proven at L3; the server paging is L3 (TC-050).",
+      "scenario": {
+        "given": [
+          "the repository page (API mocked) for section S1 with 251 cases: the first get_cases page has 250 cases and _links.next set, the second 1 case and _links.next null"
+        ],
+        "when": "the page renders for ?section_id=S1",
+        "then": [
+          "251 case-row are shown, the last is case 251",
+          "exactly two get_cases requests are sent (offset 0 and 250)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-026",
+      "title": "The case page shows every field read-only with labels, \"-\" for empty values and the fields of its template",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC11"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Rendering a case is a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the case page component (API mocked): case 7 Text with priority 3, type 2, automation 1, refs \"REQ-1, REQ-2\", estimate \"1h 30m\", custom_preconds null, custom_steps \"Open\", custom_expected null; case 8 Steps with 2 steps, the second with expected null"
+        ],
+        "when": "the case page renders for each row: /cases/7 · /cases/8",
+        "then": [
+          "case 7: case-id \"C7\", case-template \"Text\", case-priority \"High\", case-type \"Regression\", case-automation \"Planned\", case-refs \"REQ-1, REQ-2\", case-estimate \"1h 30m\", case-preconditions \"-\", case-steps \"Open\", case-expected \"-\"",
+          "case 8: case-template \"Steps\", two case-step-row in order, the second case-step-expected \"-\"; no case-steps or case-expected",
+          "case-back links to /projects/<project>?section_id=<section>; no input element is rendered"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-027",
+      "title": "Text is shown as text, never as HTML, on the list, the case page and the history",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: security (stored XSS)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC11",
+        "REQ-012.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Escaping is a rendering decision of the components (owner decision Q6); a component decision with the API mocked; the API side is proven at L3. High by owner decision Q13 (2026-12-10), exception to bindings §4.",
+      "scenario": {
+        "given": [
+          "the components (API mocked) with case 9 titled '<img src=x onerror=alert(1)>', preconditions '<b>bold</b>', a step content '<script>alert(1)</script>' and a history change of refs to '<i>x</i>'"
+        ],
+        "when": "the case list, the case page /cases/9 and its history render",
+        "then": [
+          "case-title, case-preconditions, case-step-content and case-history-change show the literal strings, angle brackets included",
+          "no img, b, script or i element is created from case data and no alert runs"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-028",
+      "title": "The case page for an unknown or deleted case shows \"Not found\"",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC11",
+        "REQ-012.AC12"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Mapping the 400 to Not found is a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "API mocked: get_case for 999999 and for deleted case 5 answers 400 \"Field :case_id is not a valid ID.\""
+        ],
+        "when": "the case page opens /cases/999999 and /cases/5",
+        "then": [
+          "both show \"Not found\" (data-testid=\"not-found\") with a link to /projects; no case-page fields are rendered"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-029",
+      "title": "Delete asks \"Delete case C<id> <title>? Its history is deleted too.\" and Cancel sends no request",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC12"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The confirmation is a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the case page /cases/42 for case \"Login\" (API mocked, recording requests)"
+        ],
+        "when": "the user clicks case-delete, then case-delete-cancel",
+        "then": [
+          "after case-delete the dialog shows exactly \"Delete case C42 Login? Its history is deleted too.\" with case-delete-confirm and case-delete-cancel",
+          "after Cancel the dialog is closed, the case page is unchanged and no delete_case request was sent"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-030",
+      "title": "Confirm sends delete_case and returns to the case's section list",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC12"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The request and navigation are a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the case page /cases/42 of section 7 in project 1 (API mocked: delete_case answers 200 {})"
+        ],
+        "when": "the user clicks case-delete, then case-delete-confirm",
+        "then": [
+          "exactly one delete_case/42 request is sent",
+          "the app is on /projects/1?section_id=7"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-031",
+      "title": "A delete that gets the not-a-valid-ID 400 closes the dialog and shows the message in an alert",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC12"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The UI reaction to a case deleted meanwhile is a component decision with the API mocked; the API side is proven at L3.",
+      "scenario": {
+        "given": [
+          "the case page /cases/42 (API mocked: delete_case answers 400 { \"error\": \"Field :case_id is not a valid ID.\" })"
+        ],
+        "when": "the user clicks case-delete, then case-delete-confirm",
+        "then": [
+          "the dialog is closed",
+          "role=\"alert\" data-testid=\"case-delete-alert\" shows \"Field :case_id is not a valid ID.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-032",
+      "title": "The case page shows one history row per entry, newest first, with user, time and one row per change",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Rendering the history list is a component decision with the API mocked; the API side is proven at L3; the formatter is TC-011.",
+      "scenario": {
+        "given": [
+          "the case page (API mocked): get_history_for_case answers 2 entries, newest first: by 'Tess Tester' with 2 changes, then the create by 'Lee Lead' with 5 changes"
+        ],
+        "when": "the case page renders",
+        "then": [
+          "two case-history-row in the API order; the first has case-history-user \"Tess Tester\" and two case-history-change, the second \"Lee Lead\" and five",
+          "each case-history-time matches YYYY-MM-DD HH:mm"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-033",
+      "title": "The case JSON has the AC10 shape for both templates, with the other template's fields null and estimate as a string",
+      "section": "Repository/Test cases",
+      "persona": "PER-006",
+      "layer": "L2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10",
+        "REQ-012.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The response shape is an API JSON contract (bindings §1, L2); value rules are L3.",
+      "scenario": {
+        "given": [
+          "the case serializer with a stored Text case (estimate 5400 s) and a stored Steps case (2 steps, no estimate)"
+        ],
+        "when": "both cases are serialized",
+        "then": [
+          "each has exactly the keys id, section_id, project_id, title, template_id, priority_id, type_id, refs, estimate, custom_preconds, custom_automation_type, custom_steps, custom_expected, custom_steps_separated, created_on, updated_on",
+          "id, section_id, project_id, the *_id fields, custom_automation_type, created_on and updated_on are integers",
+          "Text: estimate \"1h 30m\" (string) and custom_steps_separated null; Steps: estimate null, custom_steps and custom_expected null, custom_steps_separated an array of { content, expected }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-034",
+      "title": "A deleted case ID is never reused, also when it was the newest",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC4",
+        "REQ-012.AC12"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "ID reuse is a property of the SQLite table definition (AUTOINCREMENT); Drizzle on SQLite is L2.",
+      "scenario": {
+        "given": [
+          "the cases table on SQLite with cases 1, 2, 3"
+        ],
+        "when": "case 3 (the newest) is deleted and a new case is inserted",
+        "then": [
+          "the new case gets id 4, not 3"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-035",
+      "title": "delete_case removes the case and its history in one transaction",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC12",
+        "REQ-012.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Atomicity of the two deletes is a database property; a fault can be injected only at the repository layer.",
+      "scenario": {
+        "given": [
+          "case 42 with 3 history entries; a fault injected after the history rows are deleted and before the case row is"
+        ],
+        "when": "the case repository deletes case 42",
+        "then": [
+          "the delete fails and case 42 and its 3 history entries are all still there"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-036",
+      "title": "add_case with only a title stores the defaults and returns the case",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10",
+        "REQ-012.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule runs across the guard, validation and storage of the wired app; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\" with section S1"
+        ],
+        "when": "POST /api/v2/add_case/{S1} with { \"title\": \"  Login  \" }",
+        "then": [
+          "200 with title \"Login\", section_id S1, project_id Demo, template_id 1, priority_id 2, type_id 1, custom_automation_type 0, refs, estimate, custom_preconds, custom_steps, custom_expected and custom_steps_separated null",
+          "updated_on equals created_on; get_case returns the same case"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-037",
+      "title": "add_case stores and returns each valid combination of template, priority, type, automation, estimate, refs and content (2-way)",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC1",
+        "REQ-012.AC2",
+        "REQ-012.AC5",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Pairwise"
+      ],
+      "why_layer": "Each row proves that the stored and returned values survive the wired validation, normalisation and storage; L1 proves the rules one by one.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-012-TC-037.model.json",
+        "strength": 2,
+        "rows": "artifacts/pairwise/REQ-012-TC-037.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\" with section S1; a fresh database per row",
+          "classes: estimate single_unit \"5m\", multi_unit \"1h 5m 10s\", lower_unit_overflow \"90m\", max_1000h \"1000h\"; refs one_entry \"REQ-1\", many_with_blank_and_duplicate \"REQ-1, ,REQ-2,REQ-1\"; content text_empty (fields absent), text_filled (both 10-character strings), steps_0 [], steps_1 1 step, steps_100 100 steps"
+        ],
+        "when": "add_case/{S1} is sent with the row's values and title 'T'",
+        "then": [
+          "expect_created_200: 200; get_case returns the sent IDs, estimate normalised (\"5m\", \"1h 5m 10s\", \"1h 30m\", \"1000h\", or null), refs \"REQ-1\" or \"REQ-1, REQ-2\" or null, and the template fields as sent with the other template's fields null"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-038",
+      "title": "add_case rejects each invalid value with its AC5 message and stores nothing",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC2",
+        "REQ-012.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "Each row proves one message is wired into add_case with the 400 shape; the classes themselves are L1 (TC-001–TC-008).",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\" with section S1 holding 1 case; a fresh database per row",
+          "each row has a valid body with one invalid value: title \"  \" · title 251 x 'a' · template_id 3 · priority_id 0 · type_id 8 · custom_automation_type 3 · estimate \"1h30m\" · estimate \"1000h 1s\" · refs of 251 characters · custom_preconds of 10,001 characters · template 2 with step 1 content \"\" · template 2 with 101 steps · template 2 with custom_steps \"x\" · refs 42 · custom_preconds 42 · template 2 with custom_steps_separated \"x\" · template 2 with custom_steps_separated [\"a\"]"
+        ],
+        "when": "add_case/{S1} is sent with the row's body",
+        "then": [
+          "400 { \"error\": <the row's message> }: \"Title is required.\", \"Title must be at most 250 characters.\", \"Template must be one of 1, 2.\", \"Priority must be one of 1, 2, 3, 4.\", \"Type must be one of 1, 2, 3, 4, 5, 6, 7.\", \"Automation status must be one of 0, 1, 2.\", \"Estimate must look like 30s, 5m or 1h 30m\", \"Estimate must be at most 1000h.\", \"Refs must be at most 250 characters.\", \"Preconditions must be at most 10,000 characters.\", \"Step 1 content is required.\", \"A case can have at most 100 steps.\", \"custom_steps is not used by the Steps template.\", then for the type rows \"Refs must be text.\", \"Preconditions must be text.\", \"Steps must be a list.\", \"Step 1 must be an object with text content and expected result.\"",
+          "get_cases for Demo still has size 1 and no history entry was added"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-039",
+      "title": "add_case to an unknown or deleted section returns the not-a-valid-ID error",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule runs across the guard, validation and storage of the wired app; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\"; section S9 deleted"
+        ],
+        "when": "add_case/{999999} and add_case/{S9} are sent with { \"title\": \"T\" }",
+        "then": [
+          "both 400 { \"error\": \"Field :section_id is not a valid ID.\" }; no case is stored"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-040",
+      "title": "A body field that is not accepted is refused before any other check, naming the first one in body order",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10",
+        "REQ-012.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "Decision table"
+      ],
+      "why_layer": "The rule runs across the guard, validation and storage of the wired app; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\" with section S1 and Text case C1"
+        ],
+        "when": "each row is sent: add_case/{S1} { \"title\": \"\", \"section_id\": 5 } · update_case/{C1} { \"project_id\": 1 } · update_case/{C1} { \"id\": 9, \"foo\": 1 } · update_case/{C1} { \"foo\": 1, \"template_id\": 2 }",
+        "then": [
+          "400 \"Field section_id is not accepted.\", \"Field project_id is not accepted.\", \"Field id is not accepted.\", \"Field foo is not accepted.\" (title and template checks come later)",
+          "C1 is unchanged and no case was added"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-041",
+      "title": "[Retired 2026-12-10: REQ-014 ships the switch] update_case switching a Steps case to Text is refused with \"Template can not be changed here.\"",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Retired 2026-12-10 (owner decision REQ-014 Q3, approved): REQ-012.AC10 now exempts template_id 1 on a Steps case (the REQ-014 switch); the switch is covered by REQ-014-TC-013 and the template-change-before-title wiring moved to REQ-012-TC-042.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\" with Steps case C2 holding 2 steps"
+        ],
+        "when": "POST /api/v2/update_case/{C2} with { \"template_id\": 1, \"title\": \"\" }",
+        "then": [
+          "400 { \"error\": \"Template can not be changed here.\" } (before the title check)",
+          "get_case C2 is unchanged and no history entry was added"
+        ]
+      },
+      "automation": "planned",
+      "status": "retired",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-042",
+      "title": "update_case switching a Text case to Steps is refused with \"Template can not be changed here.\", before the title check",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Equivalence",
+        "Decision table"
+      ],
+      "why_layer": "Text to Steps stays out of scope after REQ-014 (REQ-012.AC10, REQ-014.AC6), so this case stays and also carries the template-change-before-title wiring of retired TC-041; only the wired app shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; open project \"Demo\" with Text case C1"
+        ],
+        "when": "POST /api/v2/update_case/{C1} with { \"template_id\": 2, \"title\": \"\" }",
+        "then": [
+          "400 { \"error\": \"Template can not be changed here.\" } (not \"Title is required.\": the template-change check comes before title)",
+          "C1 is unchanged and no history entry was added"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-043",
+      "title": "update_case changes only the sent fields",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule runs across the guard, validation and storage of the wired app; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; Text case C1 with title \"Login\", priority_id 2, refs \"REQ-1\", estimate \"5m\", created at clock 1000; clock 2000"
+        ],
+        "when": "POST /api/v2/update_case/{C1} with { \"priority_id\": 4 }",
+        "then": [
+          "200 with priority_id 4, and title \"Login\", refs \"REQ-1\", estimate \"5m\" unchanged",
+          "updated_on is 2000 and created_on still 1000"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-044",
+      "title": "An update_case that changes nothing returns 200, adds no history entry and leaves updated_on unchanged",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC7",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The rule runs across the guard, validation and storage of the wired app; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; Text case C1 with title \"Login\" and 1 history entry, created at clock 1000; clock 2000"
+        ],
+        "when": "POST /api/v2/update_case/{C1} with { \"title\": \"Login\", \"template_id\": 1 }",
+        "then": [
+          "200 with the case; updated_on is still 1000",
+          "get_history_for_case C1 still has size 1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-045",
+      "title": "update_case on a Steps case checks the template fields against the stored template",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC2",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The rule runs across the guard, validation and storage of the wired app; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; Steps case C2"
+        ],
+        "when": "POST /api/v2/update_case/{C2} with { \"custom_expected\": \"ok\" } (no template_id)",
+        "then": [
+          "400 { \"error\": \"custom_expected is not used by the Steps template.\" }; C2 is unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-046",
+      "title": "update_case replaces the whole steps list",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC2",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule runs across the guard, validation and storage of the wired app; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; Steps case C2 with steps A, B, C"
+        ],
+        "when": "POST /api/v2/update_case/{C2} with { \"custom_steps_separated\": [ { \"content\": \"C\" }, { \"content\": \"A\", \"expected\": \"ok\" } ] }",
+        "then": [
+          "200; get_case C2 has exactly 2 steps: { content \"C\", expected null }, { content \"A\", expected \"ok\" }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-047",
+      "title": "The estimate string from get_case is a valid update_case input, so a read-then-write keeps it",
+      "section": "Repository/Test cases",
+      "persona": "PER-006",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10",
+        "REQ-012.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The round trip crosses serializer and validator; only the wired app shows it.",
+      "scenario": {
+        "given": [
+          "PER-006 Integration client with a Tester key; case C1 created with estimate \"90m\""
+        ],
+        "when": "update_case/{C1} is sent with the estimate value read from get_case/{C1} (\"1h 30m\")",
+        "then": [
+          "200; estimate is still \"1h 30m\" and no history entry was added"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-048",
+      "title": "update_case on an unknown or deleted case returns the not-a-valid-ID error",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10",
+        "REQ-012.AC12"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule runs across the guard, validation and storage of the wired app; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; case C5 deleted"
+        ],
+        "when": "update_case/{999999} and update_case/{C5} are sent with { \"title\": \"T\" }",
+        "then": [
+          "both 400 { \"error\": \"Field :case_id is not a valid ID.\" }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-049",
+      "title": "get_cases returns the envelope ordered by section tree order then id, and section_id filters to the direct cases",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10",
+        "REQ-012.AC8"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Ordering across sections and cases is a query in the wired app; get_cases needs only view.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; project \"Demo\" with sections B (display_order 2) and A (1) > A1; cases created in the order B:1, A1:2, A:3, A:4; project \"Other\" with section X"
+        ],
+        "when": "GET get_cases/{Demo}, get_cases/{Demo}&section_id=A, get_cases/{Demo}&section_id=X and get_cases/{Demo}&section_id=999999 are sent",
+        "then": [
+          "get_cases/{Demo}: 200 { offset 0, limit, size 4, _links, cases } with ids 3, 4, 2, 1 (A, A1, B)",
+          "section_id=A: only 3 and 4 (not A1's case 2)",
+          "section_id=X and 999999: 400 { \"error\": \"Field :section_id is not a valid ID.\" }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-050",
+      "title": "get_cases pages at 250: case 251 is on the second page",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10",
+        "REQ-012.AC11"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Paging is the REQ-030.AC3 query of the wired app.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; section S1 with 251 cases (seed builder)"
+        ],
+        "when": "get_cases/{Demo}&section_id=S1&limit=250 is sent, then the _links.next URL",
+        "then": [
+          "the first response has 250 cases and _links.next set; the second has 1 case (the 251st) and _links.next null"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-051",
+      "title": "add_case adds one history entry with every non-null field, the defaults included",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Writing the entry with the case and reading it back crosses handler, storage and the history route.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester (user id 3) signed in; section S1; clock 2000"
+        ],
+        "when": "add_case/{S1} is sent with { \"title\": \"Login\", \"estimate\": \"90m\" }",
+        "then": [
+          "get_history_for_case returns size 1; the entry has user_id 3, created_on 2000 and changes in Fields order: title, template_id 1, priority_id 2, type_id 1, estimate \"1h 30m\", custom_automation_type 0, each with old null"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-052",
+      "title": "Each changing update_case adds one entry with only the changed fields, newest first",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC7"
+      ],
+      "technique": [
+        "Equivalence",
+        "State transition"
+      ],
+      "why_layer": "The entry order and content come from the wired handler, storage and history route.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; Steps case C2 with 3 steps and estimate \"5m\" (1 entry); clock fixed, so both updates have the same created_on"
+        ],
+        "when": "update_case/{C2} { \"priority_id\": 3 } is sent, then { \"custom_steps_separated\": <2 steps>, \"estimate\": \"90m\" }",
+        "then": [
+          "get_history_for_case returns 3 entries ordered by created_on then id descending: the second update first",
+          "the second update has exactly two changes: estimate { old \"5m\", new \"1h 30m\" } then custom_steps_separated { old <3 steps>, new <2 steps> }; the first has priority_id { old 2, new 3 }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-053",
+      "title": "Refused requests add no history entry",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC7",
+        "REQ-012.AC9"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The rule runs across the guard, validation and storage of the wired app; only the API shows it.",
+      "scenario": {
+        "given": [
+          "case C1 in open project \"Demo\" and case C7 in completed project \"Done\", each with 1 history entry"
+        ],
+        "when": "each row is sent: PER-003 update_case/{C1} { \"title\": \"\" } (400) · PER-004 update_case/{C1} { \"title\": \"X\" } (403) · PER-003 update_case/{C7} { \"title\": \"X\" } (read-only 400)",
+        "then": [
+          "each request is refused as stated and get_history_for_case for C1 and C7 still has size 1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-054",
+      "title": "get_history_for_case is readable by Viewer and returns the not-a-valid-ID error for an unknown case",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC7",
+        "REQ-012.AC8"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Route registration with view and the envelope exist only in the wired app.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; case C1 with 2 entries"
+        ],
+        "when": "get_history_for_case/{C1} and get_history_for_case/{999999} are sent",
+        "then": [
+          "C1: 200 { offset 0, limit, size 2, _links, history }",
+          "999999: 400 { \"error\": \"Field :case_id is not a valid ID.\" }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-055",
+      "title": "Concurrent saves: the last write wins field by field and each save has its own history entry",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10",
+        "REQ-012.AC7"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Two sessions writing the same case meet only in the wired app and its database.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester and PER-002 Lead both read case C1 (title \"Login\", priority_id 2, type_id 1, 1 history entry); a fresh database per row"
+        ],
+        "when": "each row is sent: (stale, one after the other) Tester update_case { \"title\": \"Sign in\", \"priority_id\": 3 } then Lead update_case { \"priority_id\": 4, \"type_id\": 2 } · (simultaneous, Promise.all) Tester update_case { \"title\": \"Sign in\" } and Lead update_case { \"type_id\": 2 }",
+        "then": [
+          "stale row: get_case C1 has title \"Sign in\", priority_id 4 (the later write), type_id 2",
+          "simultaneous row: both requests return 200 and get_case C1 has title \"Sign in\" and type_id 2 (neither write is lost)",
+          "in both rows get_history_for_case has 2 new entries, one per save, each with only its own changes"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-056",
+      "title": "delete_case returns 200 {}; afterwards the case, its history and a second delete give the not-a-valid-ID error and case_count drops by 1",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: data deletion (bindings §4)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC12",
+        "REQ-012.AC7",
+        "REQ-010.AC2"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The after-state across cases, history and the project count is only visible in the wired app.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; project \"Demo\" with case_count 2; case C1 with 2 history entries"
+        ],
+        "when": "POST /api/v2/delete_case/{C1}",
+        "then": [
+          "200 {}",
+          "get_case/{C1}, get_history_for_case/{C1} and a second delete_case/{C1} each return 400 { \"error\": \"Field :case_id is not a valid ID.\" }",
+          "get_project Demo has case_count 1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-057",
+      "title": "Case writes follow the order role, IDs, completed project (role × route × project × target ID, 3-way)",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: permissions and data deletion (bindings §4)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC8",
+        "REQ-012.AC9",
+        "REQ-012.AC12"
+      ],
+      "technique": [
+        "Pairwise",
+        "Permission matrix"
+      ],
+      "why_layer": "The order of checks across the guard, ID lookup and state check exists only in the wired app. Model note: project has no effect when target_id is unknown (999999 belongs to no project); IDs-before-state is structural (the state needs the ID), so the completed + unknown rows stay only for the 3-way coverage of role × route × project.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-012-TC-057.model.json",
+        "strength": 3,
+        "rows": "artifacts/pairwise/REQ-012-TC-057.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "the row's persona signed in (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer); a fresh database per row",
+          "project row: an open or completed project 'Demo' with section S1 and case C1",
+          "route and target_id row, valid body: add_case/{S1 | 999999} { \"title\": \"T\" } · update_case/{C1 | 999999} { \"title\": \"T2\" } · delete_case/{C1 | 999999}"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "expect_forbidden_403: 403 { \"error\": \"You are not allowed to perform this action.\" }, also for 999999; nothing changed",
+          "expect_invalid_id_400: 400 \"Field :section_id is not a valid ID.\" for add_case, \"Field :case_id is not a valid ID.\" for the others",
+          "expect_readonly_400: 400 { \"error\": \"This project is completed and is read-only.\" }; get_cases unchanged",
+          "expect_ok_200: 200 with the case (AC10); expect_deleted_200: 200 {} and get_case C1 returns the not-a-valid-ID 400"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-058",
+      "title": "In a completed project a body error is returned before the read-only error",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC9",
+        "REQ-012.AC5",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The rule runs across the guard, validation and storage of the wired app; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; completed project \"Done\" with section S1 and case C1"
+        ],
+        "when": "each row is sent: add_case/{S1} { \"title\": \"\" } · update_case/{C1} { \"foo\": 1 } · update_case/{C1} { \"estimate\": \"1h30m\" }",
+        "then": [
+          "400 \"Title is required.\", \"Field foo is not accepted.\", \"Estimate must look like 30s, 5m or 1h 30m\" (not the read-only error); nothing changed"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-059",
+      "title": "Role is checked before the body, and IDs before the body",
+      "section": "Repository/Test cases",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC8",
+        "REQ-012.AC9"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The rule runs across the guard, validation and storage of the wired app; only the API shows it.",
+      "scenario": {
+        "given": [
+          "open project \"Demo\" with section S1 and case C1"
+        ],
+        "when": "each row is sent: PER-004 add_case/{999999} { \"title\": \"\", \"foo\": 1 } · PER-004 update_case/{C1} not valid JSON · PER-003 update_case/{999999} { \"title\": \"\" } · PER-003 add_case/{999999} { \"foo\": 1 }",
+        "then": [
+          "the Viewer rows get 403 { \"error\": \"You are not allowed to perform this action.\" }",
+          "the Tester rows get 400 \"Field :case_id is not a valid ID.\" and \"Field :section_id is not a valid ID.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-060",
+      "title": "Markup in text fields is stored and returned verbatim",
+      "section": "Repository/Test cases",
+      "persona": "PER-006",
+      "layer": "L3",
+      "risk": "High: security (stored XSS)",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC10",
+        "REQ-012.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Proves storage neither strips nor encodes the text (owner decision Q6), so escaping stays a rendering concern (TC-027). High by owner decision Q13 (2026-12-10), exception to bindings §4.",
+      "scenario": {
+        "given": [
+          "PER-006 Integration client with a Tester key; section S1"
+        ],
+        "when": "add_case/{S1} is sent with title '<script>alert(1)</script>' and custom_preconds '<b>x</b> & y'",
+        "then": [
+          "200; get_case returns title '<script>alert(1)</script>' and custom_preconds '<b>x</b> & y' exactly"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-061",
+      "title": "Tester authors a Steps case with three reordered steps (journey J2)",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L4",
+      "journey": "J2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC2",
+        "REQ-012.AC4",
+        "REQ-012.AC7",
+        "REQ-012.AC11",
+        "REQ-012.AC14"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "J2 is a critical journey (bindings §2); L1 and L3 cover the rules, this proves the UI path end to end.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in",
+          "open project \"Demo\" with section \"Login\" and no cases"
+        ],
+        "when": "the Tester creates case \"Sign in works\" with the Steps template and steps \"Open page\", \"Enter credentials\", \"Submit\", moving \"Submit\" above \"Enter credentials\"",
+        "then": [
+          "the case page shows C<id>, template \"Steps\" and the steps in the order Open page, Submit, Enter credentials",
+          "the history shows one case-history-row whose case-history-user is PER-003's display name"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open /projects and click the project link of \"Demo\"",
+          "expected": "The repository page shows section \"Login\" and \"No cases in this section.\"",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects"
+            },
+            {
+              "op": "click",
+              "target": {
+                "testid": "project-link"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "cases-empty"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click Add case",
+          "expected": "The Case editor opens with Template \"Text\"",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "case-add"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "case-title-input"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter title \"Sign in works\" and choose template Steps",
+          "expected": "step-add is shown; case-steps-input and case-expected-input are not in the DOM",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "case-title-input"
+              },
+              "value": "Sign in works"
+            },
+            {
+              "op": "select",
+              "target": {
+                "testid": "case-template-input"
+              },
+              "value": "Steps"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "step-add"
+              }
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "case-steps-input"
+              }
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "case-expected-input"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click Add step three times",
+          "expected": "Three empty step rows are shown"
+        },
+        {
+          "action": "Enter \"Open page\", \"Enter credentials\" and \"Submit\" as the contents of steps 1, 2 and 3",
+          "expected": "The steps read Open page, Enter credentials, Submit"
+        },
+        {
+          "action": "Click Move up on the third step (\"Submit\")",
+          "expected": "The steps are Open page, Submit, Enter credentials"
+        },
+        {
+          "action": "Click Save",
+          "expected": "The case page (case-page) opens with case-id \"C<id>\", case-template \"Steps\", three case-step-row in the order Open page, Submit, Enter credentials, and one case-history-row whose case-history-user is PER-003's display name",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "case-save"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "case-page"
+              }
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "case-template"
+              },
+              "value": "Steps"
+            }
+          ]
+        },
+        {
+          "action": "Click the back link to the section list",
+          "expected": "The list shows one case row \"Sign in works\" with its C<id>",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "case-back"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "case-row"
+              }
+            }
+          ]
+        }
+      ],
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-062",
+      "title": "An update whose values equal the stored ones after normalisation adds no history entry",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC7",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Comparing the sent values with the stored ones happens in the wired handler; L1 TC-010 has only a plain scalar.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; a fresh database per row; at clock 1000 Steps case C2 with estimate \"1h 30m\", refs \"REQ-1, REQ-2\", steps [{content \"A\", expected null}] and 1 history entry; clock 2000"
+        ],
+        "when": "update_case/{C2} is sent with the row's body: { \"estimate\": \"90m\" } · { \"refs\": \" REQ-1 ,REQ-2,REQ-1\" } · { \"custom_steps_separated\": [ { \"content\": \"A\" } ] }",
+        "then": [
+          "200; get_history_for_case C2 still has size 1",
+          "updated_on is still 1000"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-063",
+      "title": "update_case with null or empty clears a field and records the change",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC5",
+        "REQ-012.AC7",
+        "REQ-012.AC10"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Telling a null field from an absent one happens in the wired update handler; only the API shows it.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; a fresh database per row; Text case C1 with estimate \"5m\", refs \"REQ-1\" and custom_steps \"Open\""
+        ],
+        "when": "update_case/{C1} is sent with the row's body: { \"estimate\": null } · { \"estimate\": \"\" } · { \"refs\": \" , \" } · { \"custom_steps\": \"\" }",
+        "then": [
+          "200 and get_case has that field null; the other fields are unchanged",
+          "the newest history entry has exactly one change for that field with new null (estimate: { old \"5m\", new null }; refs: { old \"REQ-1\", new null }; custom_steps: { old \"Open\", new null })"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-012-TC-064",
+      "title": "Type checks give the AC5 \"must be text\" and steps-list messages, in the AC5 order",
+      "section": "Repository/Test cases",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-012",
+        "REQ-012.AC5",
+        "REQ-012.AC2"
+      ],
+      "technique": [
+        "Equivalence",
+        "Decision table"
+      ],
+      "why_layer": "The type checks and their order inside the template fields are one pure function in packages/core with no I/O, shared by the API and the Case editor.",
+      "scenario": {
+        "given": [
+          "the case body validator from packages/core; every row is otherwise valid"
+        ],
+        "when": "the validator checks each row: refs 42 · refs null · custom_preconds 42 · custom_preconds null · (template 1) custom_steps ['x'] · (template 1) custom_expected {} · (template 1) custom_steps null and custom_expected null · (template 2) custom_steps_separated 'x' · (template 2) custom_steps_separated null · (template 2) [ 'a' ] · (template 2) [ { content 'A' }, { content 5 } ] · (template 2) [ { content 'A', expected 7 } ] · (template 2) [ { content 'A', expected null } ] · (template 2) [ { expected 'x' } ] · (template 2) custom_steps 5 · (template 1) custom_steps 5 and custom_expected 5 · (template 2) 101 entries where entry 50 is 'x' · (template 2) 101 entries where step 1 content is ''",
+        "then": [
+          "refs 42 → \"Refs must be text.\"; custom_preconds 42 → \"Preconditions must be text.\"; custom_steps ['x'] → \"Steps must be text.\"; custom_expected {} → \"Expected Result must be text.\"",
+          "refs null, custom_preconds null, custom_steps and custom_expected null, and a step with expected null are valid",
+          "custom_steps_separated 'x' and null → \"Steps must be a list.\"",
+          "[ 'a' ] → \"Step 1 must be an object with text content and expected result.\"; [ {content 'A'}, {content 5} ] → \"Step 2 must be an object with text content and expected result.\"; expected 7 → \"Step 1 must be an object with text content and expected result.\"",
+          "[ { expected 'x' } ] (content missing) → \"Step 1 content is required.\"",
+          "order: (template 2) custom_steps 5 → \"custom_steps is not used by the Steps template.\" (other template first); (template 1) custom_steps 5 and custom_expected 5 → \"Steps must be text.\" (custom_steps before custom_expected); 101 entries with entry 50 'x' → \"Step 50 must be an object with text content and expected result.\" (object check before the count); 101 entries with step 1 blank → \"A case can have at most 100 steps.\" (count before blank content)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-030",
+      "title": "Adding or updating a case sets last activity (also an update that changes nothing); deleting or a refused update does not",
+      "section": "Repository/Projects",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC6",
+        "REQ-012",
+        "REQ-012.AC13"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The update is a side effect of the case write handlers; only the wired app shows it. Copy and move are proven in REQ-015; runs and results in REQ-021 and REQ-022.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; a fresh database per row; clock under test control",
+          "at clock 1000: project 'Demo' with section S1 and case C1 (title 'Login'), so last_activity_on is 1000",
+          "at clock 1000: completed project 'Done' with case C9 (last_activity_on 1000); PER-004 Viewer also exists"
+        ],
+        "when": "at clock 2000 the row's request is sent, then get_project for the row's project: add_case/{S1} { title: 'C2' } · update_case/{C1} { title: 'New' } · update_case/{C1} { title: 'Login' } (changes nothing) · delete_case/{C1} · update_case/{C1} { title: '' } (400) · PER-004 update_case/{C1} { title: 'X' } (403) · update_case/{C9} { title: 'X' } (read-only 400)",
+        "then": [
+          "Demo last_activity_on is 2000 after the add, the changing update and the no-change update",
+          "Demo last_activity_on is still 1000 after the delete, the 400 and the 403; Done last_activity_on is still 1000 after the read-only refusal"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

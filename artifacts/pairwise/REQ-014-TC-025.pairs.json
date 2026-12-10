@@ -1,0 +1,195 @@
+{
+  "feature": "REQ-014 switch permission and state: role x project state x switch body (AC8, AC4 check order); High tier (permissions, and irreversible data loss per owner decision Q4)",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "a176d7b71dddff6d",
+  "strength": "full",
+  "parameters": [
+    "role",
+    "project",
+    "body"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "role": "Admin_PER-001",
+        "project": "open",
+        "body": "switch_valid"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "role": "Admin_PER-001",
+        "project": "open",
+        "body": "switch_merged_steps_over_10000"
+      },
+      "expect": [
+        "expect_steps_length_400"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "role": "Admin_PER-001",
+        "project": "completed",
+        "body": "switch_valid"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "role": "Admin_PER-001",
+        "project": "completed",
+        "body": "switch_merged_steps_over_10000"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "role": "Lead_PER-002",
+        "project": "open",
+        "body": "switch_valid"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "role": "Lead_PER-002",
+        "project": "open",
+        "body": "switch_merged_steps_over_10000"
+      },
+      "expect": [
+        "expect_steps_length_400"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "role": "Lead_PER-002",
+        "project": "completed",
+        "body": "switch_valid"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "role": "Lead_PER-002",
+        "project": "completed",
+        "body": "switch_merged_steps_over_10000"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "role": "Tester_PER-003",
+        "project": "open",
+        "body": "switch_valid"
+      },
+      "expect": [
+        "expect_switched_200"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "role": "Tester_PER-003",
+        "project": "open",
+        "body": "switch_merged_steps_over_10000"
+      },
+      "expect": [
+        "expect_steps_length_400"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "role": "Tester_PER-003",
+        "project": "completed",
+        "body": "switch_valid"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "role": "Tester_PER-003",
+        "project": "completed",
+        "body": "switch_merged_steps_over_10000"
+      },
+      "expect": [
+        "expect_readonly_400"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "role": "Viewer_PER-004",
+        "project": "open",
+        "body": "switch_valid"
+      },
+      "expect": [
+        "expect_403"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "role": "Viewer_PER-004",
+        "project": "open",
+        "body": "switch_merged_steps_over_10000"
+      },
+      "expect": [
+        "expect_403"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "role": "Viewer_PER-004",
+        "project": "completed",
+        "body": "switch_valid"
+      },
+      "expect": [
+        "expect_403"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "role": "Viewer_PER-004",
+        "project": "completed",
+        "body": "switch_merged_steps_over_10000"
+      },
+      "expect": [
+        "expect_403"
+      ]
+    }
+  ],
+  "coverage": {
+    "exhaustive": 16,
+    "valid_rows": 16,
+    "excluded_by_constraints": 0
+  },
+  "warnings": []
+}
