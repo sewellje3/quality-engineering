@@ -1,4 +1,4 @@
-# Billing release gate (Databricks + Go)
+# Billing release gate (Databricks + Go and Python)
 
 A Go program that checks whether a law firm's billing tables in Databricks are safe to release. It sits on top of a Delta testing exercise: a bronze -> silver -> gold pipeline with four deliberate bugs. All data is made up.
 
@@ -24,6 +24,11 @@ The gate also fails if an invoice ID in bronze never reached silver. Exit code 0
 | `gate/check.go` | Compares expected and actual totals, in cents |
 | `gate/check_test.go` | Six table-driven test cases; no Databricks needed |
 | `gate/cmd/gate/main.go` | Queries Databricks and sets the exit code |
+| `gate_py/reconcile.py` | The same comparison in Python, in cents |
+| `gate_py/test_reconcile.py` | The same six cases with `pytest.mark.parametrize` |
+| `gate_py/run_gate.py` | The same Databricks checks and exit codes in Python |
+
+The Python gate is a line-for-line twin of the Go one. Go suits a standalone binary; Python can also run inside Databricks notebooks and jobs.
 
 ## Run it
 
@@ -33,7 +38,14 @@ Tests only, from `gate/`:
 go test -v .
 ```
 
-Against Databricks:
+Python tests, from `gate_py/`:
+
+```powershell
+pip install -r requirements.txt
+pytest -v
+```
+
+Against Databricks (Go version):
 
 1. Import both SQL files as notebooks. Run the setup, pipeline and second delivery cells in `01_exercise`. Setup drops and recreates the `delta_testing_practice` schema.
 2. Set `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN` as environment variables.
