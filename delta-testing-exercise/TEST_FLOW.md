@@ -13,18 +13,24 @@ There are two kinds of check in this project. They answer different questions, a
 
 ## How the pieces connect
 
-```mermaid
-flowchart TD
-    subgraph unit["Unit tests: no Databricks"]
-        T["check_test.go / test_reconcile.py<br/>fake totals typed into the test"] --> R["Reconcile / reconcile()<br/>compares expected and actual"]
-        R --> A["Assert: returned messages equal the expected messages"]
-    end
-    subgraph gate["The gate: real Databricks tables"]
-        G["main.go / run_gate.py"] --> Q["SQL: gold totals, duplicates, lost invoices"]
-        Q --> R2["Reconcile / reconcile()<br/>the same function"]
-        R2 --> X["Print FAIL lines, exit 0, 1 or 2"]
-    end
-    R -. "same code under test" .- R2
+```text
+  UNIT TESTS (no Databricks)                  THE GATE (real Databricks tables)
+  check_test.go / test_reconcile.py           main.go / run_gate.py
+  fake totals typed into the test             SQL: gold totals, duplicate
+                                              invoices, lost invoices
+           |                                           |
+           +--------------------+----------------------+
+                                |
+                                v
+                  Reconcile / reconcile()
+                  compares expected and actual totals
+                  (the one function both share)
+                                |
+           +--------------------+----------------------+
+           |                                           |
+           v                                           v
+  The test asserts the returned              The gate prints a FAIL line per
+  messages equal the wanted ones             problem and exits with 0, 1 or 2
 ```
 
 The comparison function is the only code both share. The unit tests prove it behaves correctly. The gate uses it on real data.
