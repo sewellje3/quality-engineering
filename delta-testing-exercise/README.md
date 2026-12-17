@@ -27,6 +27,7 @@ The gate also fails if an invoice ID in bronze never reached silver. Exit code 0
 | `gate_py/reconcile.py` | The same comparison in Python, in cents |
 | `gate_py/test_reconcile.py` | The same six cases with `pytest.mark.parametrize` |
 | `gate_py/run_gate.py` | The same Databricks checks and exit codes in Python |
+| `TEST_FLOW.md` | How the test files flow, and what they do and do not check |
 
 The Python gate is a line-for-line twin of the Go one. Go suits a standalone binary; Python can also run inside Databricks notebooks and jobs.
 
