@@ -1389,8 +1389,8 @@
           "'Demo' has case_count 3 and 'Other' has case_count 1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-010-TC-029 case_count counts the cases of all sections of a project, deleted ones excluded",
+      "status": "automated",
       "tcm_id": null
     }
   ]
