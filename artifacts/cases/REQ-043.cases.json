@@ -1,0 +1,1618 @@
+{
+  "req": "REQ-043",
+  "generated": "2026-12-21",
+  "cases": [
+    {
+      "key": "REQ-043-TC-001",
+      "title": "The scan reports each AC1 colour literal in a .css file with its file and line",
+      "section": "Look and feel/Colour scan",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "scan(path, text) is a pure function of a string (EPIC-E intro *Source scan*); no file, DOM or network is needed.",
+      "scenario": {
+        "given": [
+          "the scan function from apps/web/src/theme/scan.ts",
+          "path 'apps/web/src/x.css'"
+        ],
+        "when": "scan is called for each row, the input on line 2 of the text: 'a { color: #1F5E9E; }' · 'a { color: #fff; }' · 'a { color: #FFF; }' · 'a { color: NAVY; }' · 'a { border: 1px solid #ccc; }' · 'a { color: red !important; }' · 'a { color: var(--color-text, #1B3A57); }' · '.a { color: red }'",
+        "then": [
+          "each row gives at least one report",
+          "the report names 'apps/web/src/x.css' and line 2"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-002",
+      "title": "The scan reports each AC1 colour literal in .ts and .tsx files: style objects, css and style template literals, and JSX colour attributes",
+      "section": "Look and feel/Colour scan",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Pure function of a string; the .ts and .tsx rules (style objects, css/style template literals, JSX colour attributes) need no render.",
+      "scenario": {
+        "given": [
+          "the scan function"
+        ],
+        "when": "scan is called for each row, the input on line 2 of the text: X.tsx '<p style={{ color: \"teal\" }} />' · X.tsx '<p style={{ background: \"rgb(0 0 0)\" }} />' · X.tsx '<path fill=\"#fff\" />' · X.tsx '<path stroke=\"red\" />' · X.tsx '<text color=\"red\" />' · X.tsx '<stop stopColor=\"#fff\" />' · X.tsx '<feFlood floodColor=\"navy\" />' · X.ts 'const s = { style: { color: \"red\" } };' · X.ts 'const c = css`color: #fff;`;' · X.ts 'const t = style`background: hsl(0 0% 0%);`;'",
+        "then": [
+          "each row gives at least one report",
+          "the report names the row's path ('apps/web/src/X.tsx' or 'apps/web/src/X.ts') and line 2"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-003",
+      "title": "The scan does not report the AC1 non-colour inputs",
+      "section": "Look and feel/Colour scan",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC1"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "Pure function of a string; false positives are a parsing rule, not an integration.",
+      "scenario": {
+        "given": [
+          "the scan function"
+        ],
+        "when": "scan is called for each row: x.css 'a { color: var(--color-text); }' · x.css 'a { background: transparent; }' · x.css 'a:hover { color: var(--color-accent); }' · x.css '/* #fff */' · x.css 'a::after { content: \"red\"; }' · x.css 'a { background: url(#fed); }' · x.css '.tan { margin: 0; }' · x.css 'a { color: #12345; }' · x.css 'a { color: currentColor; }' · x.css 'a { color: inherit; }' · X.tsx '<a href=\"#add\">Navy</a>' · X.tsx '<p data-testid=\"gold\" />'",
+        "then": [
+          "no row gives a report"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-004",
+      "title": "The scan reports hex of 3, 4, 6 and 8 digits and every listed colour function, but not 5, 7 or 9 digits",
+      "section": "Look and feel/Colour scan",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC1"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "Pure function of a string; the hex-length boundaries and the function list come from the *Source scan* definition.",
+      "scenario": {
+        "given": [
+          "the scan function",
+          "path 'apps/web/src/x.css'"
+        ],
+        "when": "scan is called with 'a { color: <value>; }' for each value: #abc · #abcd · #aabbcc · #aabbccdd · #abcde · #aabbccd · #aabbccdde · rgb(0,0,0) · rgba(0,0,0,1) · hsl(0 0% 0%) · hsla(0,0%,0%,1) · hwb(0 0% 0%) · lab(0% 0 0) · lch(0% 0 0) · oklab(0 0 0) · oklch(0 0 0) · color(srgb 0 0 0) · color-mix(in srgb, var(--color-accent), var(--color-surface))",
+        "then": [
+          "#abc, #abcd, #aabbcc, #aabbccdd and each of the 11 functions give at least one report, naming the file and line 1",
+          "#abcde, #aabbccd and #aabbccdde give no report"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-005",
+      "title": "The scan reports nothing for a colour in the token file",
+      "section": "Look and feel/Colour scan",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The token-file exclusion is decided by the path argument of the pure function.",
+      "scenario": {
+        "given": [
+          "the scan function"
+        ],
+        "when": "scan is called with path 'apps/web/src/theme/tokens.css' and text ':root { --color-accent: #1F5E9E; }'",
+        "then": [
+          "no report"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-006",
+      "title": "No file under apps/web/src holds a colour literal",
+      "section": "Look and feel/Colour scan",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "It reads the real source tree from disk through the REQ-042 file walker, so it is L2 (bindings §1: L1 has no file I/O).",
+      "scenario": {
+        "given": [
+          "the source tree apps/web/src after the retrofit",
+          "a fixture file outside apps/web/src holding 'a { color: red; }' (guard row)"
+        ],
+        "when": "the REQ-042 file walker feeds every scanned file, and then the fixture, to scan",
+        "then": [
+          "the walker yields at least one .css, one .ts and one .tsx file, including apps/web/src/theme/components.css",
+          "no file under apps/web/src gives a report",
+          "the fixture gives a report naming its file and line 1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-007",
+      "title": "The pair check fails a block whose text colour and background are not a text pair",
+      "section": "Look and feel/Contrast pairs",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The pair check is a pure function of the stylesheet or source text and CONTRAST_PAIRS.",
+      "scenario": {
+        "given": [
+          "the pair check",
+          "CONTRAST_PAIRS from REQ-040.AC3"
+        ],
+        "when": "the pair check runs for each row: x.css 'a { color: var(--color-text-secondary); background: var(--color-danger-bg); }' · x.css 'a { color: var(--color-text-secondary); background-color: var(--color-danger-bg); }' · X.tsx 'style={{ color: \"var(--color-text-secondary)\", background: \"var(--color-danger-bg)\" }}' · x.css 'a { color: var(--color-border); background: var(--color-surface); }' (a non-text pair)",
+        "then": [
+          "each row fails, naming the file and line"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-008",
+      "title": "The pair check passes a text pair and skips keywords, fallbacks, multi-layer and one-sided blocks",
+      "section": "Look and feel/Contrast pairs",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Pure function of text; the skip rules come straight from AC3.",
+      "scenario": {
+        "given": [
+          "the pair check",
+          "CONTRAST_PAIRS from REQ-040.AC3"
+        ],
+        "when": "the pair check runs for each row: 'a { color: var(--color-text); background: var(--color-band-bg); }' · 'a { color: var(--color-on-accent); background: var(--color-accent); }' · 'a { color: inherit; background: var(--color-danger-bg); }' · 'a { color: var(--color-text-secondary, red); background: var(--color-danger-bg); }' · 'a { color: var(--color-text-secondary); background: var(--color-danger-bg) url(x.png); }' · 'a { color: var(--color-text-secondary); }'",
+        "then": [
+          "no row fails"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-009",
+      "title": "Each role class rule declares exactly the AC4 tokens",
+      "section": "Look and feel/Role classes",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "jsdom does not resolve var() (intro *Verification*), so the L1 part reads the text of components.css; the computed colours are TC-021 to TC-030.",
+      "scenario": {
+        "given": [
+          "the text of apps/web/src/theme/components.css"
+        ],
+        "when": "the rule for each role class is read: .btn-primary · .btn · .btn:disabled · .btn-primary:disabled · .link · .input · .alert · .field-error · .status-message",
+        "then": [
+          ".btn-primary: color var(--color-on-accent), background var(--color-accent)",
+          ".btn: color var(--color-text), background var(--color-surface), 1px border var(--color-border)",
+          ".btn:disabled and .btn-primary:disabled: color var(--color-disabled-text), background var(--color-disabled-bg)",
+          ".link: color var(--color-accent)",
+          ".input: color var(--color-text), background var(--color-surface), 1px border var(--color-border)",
+          ".alert: color var(--color-danger-text), background var(--color-danger-bg)",
+          ".field-error: color var(--color-danger-text), background var(--color-surface)",
+          ".status-message: color var(--color-text), background var(--color-surface)",
+          "no rule declares any other colour property or token"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-010",
+      "title": "Sign in elements carry their role classes",
+      "section": "Look and feel/Role classes",
+      "persona": "PER-005",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Class names are DOM attributes; a component render with a stubbed API shows them without a browser.",
+      "scenario": {
+        "given": [
+          "SignInPage rendered for PER-005 with a stubbed login"
+        ],
+        "when": "the page is rendered in each state and the classes are read: idle · submitted empty · submitted with a wrong password (stub answers 401)",
+        "then": [
+          "every button has btn or btn-primary, and only signin-submit has btn-primary",
+          "signin-email-error and signin-password-error have field-error (submitted empty)",
+          "every other role=\"alert\" has alert (signin-alert after the 401)",
+          "every input has input"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-011",
+      "title": "A Sign in button disabled while the request is in flight keeps btn-primary and the disabled attribute",
+      "section": "Look and feel/Role classes",
+      "persona": "PER-005",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC5",
+        "REQ-043.AC6"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The disabled state and the class are DOM facts of one component with a stubbed, pending request; the colour is checked in TC-024.",
+      "scenario": {
+        "given": [
+          "SignInPage rendered with a login stub that never answers"
+        ],
+        "when": "a valid email and password are submitted",
+        "then": [
+          "signin-submit has the disabled attribute and the class btn-primary"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-012",
+      "title": "Projects dashboard elements carry their role classes",
+      "section": "Look and feel/Role classes",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "State transition"
+      ],
+      "why_layer": "Component render with stubbed queries; classes are DOM attributes.",
+      "scenario": {
+        "given": [
+          "ProjectsDashboard rendered for PER-001 with a stubbed API, one open project"
+        ],
+        "when": "the page is rendered in each row's state and the classes are read: projects pending · loaded · loaded, Add project form saved with an empty name and an over-long announcement · loaded, Complete confirmed and the stub answers 500 · projects query fails",
+        "then": [
+          "in every row: every button has btn or btn-primary, and only project-add and project-save have btn-primary",
+          "in every row: project-name-error and project-announcement-error have field-error, and every other role=\"alert\" has alert (project-complete-alert, 'Could not load the projects.')",
+          "in every row: every role=\"status\" has status-message ('Loading…' when pending)",
+          "in every row: every a inside app-content has link (project-link when loaded)",
+          "in every row: every input, textarea and select has input"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-013",
+      "title": "Repository elements carry their role classes, Add section and the Add case link as primary",
+      "section": "Look and feel/Role classes",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "State transition"
+      ],
+      "why_layer": "Component render with stubbed queries; classes are DOM attributes.",
+      "scenario": {
+        "given": [
+          "RepositoryPage rendered for PER-002 with a stubbed API: an open project with sections 'A' and 'B', one case in 'A', 'A' selected"
+        ],
+        "when": "the page is rendered in each row's state and the classes are read: pending · loaded · loaded, Add section form submitted with an empty name · loaded, Space pressed on the focused section-row 'A' (keyboard move) · sections query fails · cases query fails · loaded, Delete on 'A' confirmed and the stub answers 500",
+        "then": [
+          "in every row: every button has btn or btn-primary, and only section-add and section-save have btn-primary; the link case-add has btn-primary and not link",
+          "in every row: section-name-error has field-error, and every other role=\"alert\" has alert ('Could not load the sections.', 'Could not load the cases.', section-delete-alert)",
+          "in every row: every role=\"status\" has status-message ('Loading…', section-drop-position 'Moving A' in the keyboard-move row)",
+          "in every row: every a inside app-content except case-add has link (case-title links, breadcrumb links)",
+          "in every row: every input has input"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-014",
+      "title": "Case editor elements carry their role classes, Cancel as a link",
+      "section": "Look and feel/Role classes",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Component render with stubbed queries; classes are DOM attributes.",
+      "scenario": {
+        "given": [
+          "CaseEditor rendered for PER-002 on Edit case of a Steps case with two steps in an open project, stubbed API"
+        ],
+        "when": "the editor is rendered loaded and then saved with the first step's content blank, and the classes are read",
+        "then": [
+          "every button has btn or btn-primary, and only case-save has btn-primary",
+          "case-step-content-error has field-error, and every other role=\"alert\" has alert",
+          "every a inside app-content has link (case-cancel included)",
+          "every input, textarea and select has input"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-015",
+      "title": "The editor gate alerts carry alert: read-only and load failure",
+      "section": "Look and feel/Role classes",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Component render with stubbed queries; classes are DOM attributes.",
+      "scenario": {
+        "given": [
+          "CaseEditor rendered for PER-002, once for a case in a completed project and once with the project query failing"
+        ],
+        "when": "the role=\"alert\" element is read in each render",
+        "then": [
+          "readonly-alert has alert",
+          "the 'Could not load the page.' alert has alert"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-016",
+      "title": "Case page elements carry their role classes, Delete plain",
+      "section": "Look and feel/Role classes",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "State transition"
+      ],
+      "why_layer": "Component render with stubbed queries; classes are DOM attributes.",
+      "scenario": {
+        "given": [
+          "CasePage rendered for PER-002 with a stubbed API, a case in an open project"
+        ],
+        "when": "the page is rendered in each row's state and the classes are read: pending · loaded, Delete clicked so the dialog shows · loaded, Delete confirmed and the stub answers 500 · case query fails · history query fails",
+        "then": [
+          "in every row: every button has btn and none has btn-primary (case-delete, case-delete-confirm, case-delete-cancel)",
+          "in every row: every role=\"alert\" has alert (delete error, 'Could not load the case.', 'Could not load the history.')",
+          "in every row: every role=\"status\" has status-message ('Loading…' when pending)",
+          "in every row: every a inside app-content has link (case-back, case-edit, breadcrumb links)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-017",
+      "title": "Shell, Users, forbidden and Not found elements carry their role classes",
+      "section": "Look and feel/Role classes",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Component renders with stubbed queries; classes are DOM attributes.",
+      "scenario": {
+        "given": [
+          "a stubbed API"
+        ],
+        "when": "each row is rendered and the classes are read: PER-001 shell with a failed app load · PER-001 shell with a failed sign-out · PER-001 UsersPage pending · PER-001 UsersPage with a failed load · PER-004 ForbiddenPage · PER-001 NotFound",
+        "then": [
+          "in every row: every button has btn or btn-primary, and only app-load-retry has btn-primary (sign-out has btn)",
+          "in every row: every role=\"alert\" has alert (app-load-error, sign-out-error, the Users load alert)",
+          "in every row: every role=\"status\" has status-message",
+          "in every row: every a inside app-content has link (forbidden-home-link, 'Back to projects')"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-018",
+      "title": "The shared save alert carries alert for 403, read-only and other errors",
+      "section": "Look and feel/Role classes",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "SaveAlert (saves.tsx) is one component used by every save; testing it once covers forbidden-alert, readonly-alert on a save and project-complete-alert (TP §2.6).",
+      "scenario": {
+        "given": [
+          "SaveAlert rendered with each error: a 403, a 400 with the EPIC-B read-only message, a 500"
+        ],
+        "when": "the rendered alert is read",
+        "then": [
+          "forbidden-alert, readonly-alert and the generic alert each have alert"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-019",
+      "title": "Every Completed badge is the success badge with the label Completed",
+      "section": "Look and feel/Badge",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Component render with stubbed queries; the badge component, its status prop and its text are DOM facts.",
+      "scenario": {
+        "given": [
+          "a completed project, stubbed",
+          "PER-003"
+        ],
+        "when": "each page is rendered: ProjectsDashboard · RepositoryPage · CasePage",
+        "then": [
+          "each page shows one project-completed-badge rendered by the REQ-040.AC6 badge with status 'success'",
+          "its text is exactly 'Completed'"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-020",
+      "title": "An open project shows no Completed badge on any of the three pages",
+      "section": "Look and feel/Badge",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The negative of TC-019, at the same render level.",
+      "scenario": {
+        "given": [
+          "an open project, stubbed",
+          "PER-003"
+        ],
+        "when": "each page is rendered: ProjectsDashboard · RepositoryPage · CasePage",
+        "then": [
+          "no project-completed-badge is present"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-021",
+      "title": "The Sign in button is white on accent blue in the browser",
+      "section": "Look and feel/Browser checks",
+      "persona": "PER-005",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed colours need a real browser; jsdom does not resolve var() (intro *Verification*; bindings Deviations, Epic E browser-run, no journey).",
+      "scenario": {
+        "given": [
+          "PER-005, not signed in",
+          "Chrome at 1440 px"
+        ],
+        "when": "the Sign in page is opened",
+        "then": [
+          "signin-submit has computed color rgb(255, 255, 255) and background-color rgb(31, 94, 158)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open /signin",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=signin-submit]: color and background-color",
+          "expected": "color rgb(255, 255, 255); background-color rgb(31, 94, 158)"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-022",
+      "title": "An inline field error is danger red on the surface in the browser",
+      "section": "Look and feel/Browser checks",
+      "persona": "PER-005",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed colours need a real browser (intro *Verification*; Epic E browser-run deviation).",
+      "scenario": {
+        "given": [
+          "PER-005 on /signin",
+          "Chrome at 1440 px"
+        ],
+        "when": "Sign in is clicked with both fields empty",
+        "then": [
+          "signin-email-error shows 'Email is required' with computed color rgb(155, 28, 28) and background-color rgb(255, 255, 255)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open /signin",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ]
+        },
+        {
+          "action": "Click 'Sign in' with both fields empty",
+          "expected": "'Email is required' is shown under Email",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "signin-email-error"
+              },
+              "value": "Email is required"
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=signin-email-error]: color and background-color",
+          "expected": "color rgb(155, 28, 28); background-color rgb(255, 255, 255)"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-023",
+      "title": "The Sign in alert uses the danger pair in the browser",
+      "section": "Look and feel/Browser checks",
+      "persona": "PER-005",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed colours need a real browser (intro *Verification*; Epic E browser-run deviation).",
+      "scenario": {
+        "given": [
+          "PER-005 on /signin",
+          "the seeded account of PER-001",
+          "Chrome at 1440 px"
+        ],
+        "when": "Sign in is submitted with PER-001's email and a wrong password",
+        "then": [
+          "signin-alert shows 'Invalid email or password' with computed color rgb(155, 28, 28) and background-color rgb(253, 236, 236)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open /signin",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's email in Email and 'wrong-password' in Password, click 'Sign in'",
+          "expected": "The alert 'Invalid email or password' is shown above the form",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            },
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "wrong-password"
+            },
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "signin-alert"
+              },
+              "value": "Invalid email or password"
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=signin-alert]: color and background-color",
+          "expected": "color rgb(155, 28, 28); background-color rgb(253, 236, 236)"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-024",
+      "title": "A disabled Sign in button uses the disabled pair while the request is in flight",
+      "section": "Look and feel/Browser checks",
+      "persona": "PER-005",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC6"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Computed colours need a real browser (intro *Verification*; Epic E browser-run deviation); the disabled state and class are already covered at L1 by TC-011.",
+      "scenario": {
+        "given": [
+          "PER-005 on /signin",
+          "the page's fetch for /api/auth/login made to never answer",
+          "Chrome at 1440 px"
+        ],
+        "when": "Sign in is submitted with PER-001's email and password",
+        "then": [
+          "within 15 s, signin-submit has the disabled attribute, computed color rgb(79, 109, 138) and background-color rgb(227, 238, 249)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open /signin",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ]
+        },
+        {
+          "action": "In the page, run: const f = window.fetch; window.fetch = (u, o) => String(u).includes('/api/auth/login') ? new Promise(() => {}) : f(u, o);",
+          "expected": "No visible change"
+        },
+        {
+          "action": "Enter PER-001's email and password and click 'Sign in'",
+          "expected": "The Sign in button becomes disabled",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            },
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            },
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Within 15 seconds, read the disabled attribute and getComputedStyle (color, background-color) of [data-testid=signin-submit]",
+          "expected": "disabled is present; color rgb(79, 109, 138); background-color rgb(227, 238, 249)"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-025",
+      "title": "Add project is white on accent blue in the browser",
+      "section": "Look and feel/Browser checks",
+      "persona": "PER-001",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed colours need a real browser (intro *Verification*; Epic E browser-run deviation).",
+      "scenario": {
+        "given": [
+          "PER-001 signed in",
+          "Chrome at 1440 px"
+        ],
+        "when": "/projects is opened",
+        "then": [
+          "project-add has computed color rgb(255, 255, 255) and background-color rgb(31, 94, 158)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's email and password and click \"Sign in\"",
+          "expected": "The app shell is shown",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            },
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            },
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open /projects",
+          "expected": "The Projects dashboard shows 'Add project'",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "project-add"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=project-add]: color and background-color",
+          "expected": "color rgb(255, 255, 255); background-color rgb(31, 94, 158)"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-026",
+      "title": "A project link in the content is accent blue in the browser",
+      "section": "Look and feel/Browser checks",
+      "persona": "PER-001",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed colours need a real browser (intro *Verification*; Epic E browser-run deviation).",
+      "scenario": {
+        "given": [
+          "PER-001 signed in",
+          "project 'REQ-043 colours' created through the API",
+          "Chrome at 1440 px"
+        ],
+        "when": "/projects is opened",
+        "then": [
+          "the first project-link has computed color rgb(31, 94, 158)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Setup through the API as PER-001 (bindings §9 harness): POST /api/v2/add_project {\"name\":\"REQ-043 colours\"} → {{project_id}}",
+          "expected": "200 and the id is captured"
+        },
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's email and password and click \"Sign in\"",
+          "expected": "The app shell is shown",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            },
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            },
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open /projects",
+          "expected": "At least one project link is listed",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "project-link"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of the first [data-testid=project-link]: color",
+          "expected": "color rgb(31, 94, 158)"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-027",
+      "title": "The Delete button on the case page stays plain in the browser",
+      "section": "Look and feel/Browser checks",
+      "persona": "PER-002",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed colours need a real browser (intro *Verification*; Epic E browser-run deviation).",
+      "scenario": {
+        "given": [
+          "PER-002 signed in",
+          "project 'REQ-043 colours' with section 'A' and case 'Colour case' {{case_id}}, created through the API",
+          "Chrome at 1440 px"
+        ],
+        "when": "the case page /cases/{{case_id}} is opened",
+        "then": [
+          "case-delete has computed color rgb(27, 58, 87), background-color rgb(255, 255, 255) and border colour rgb(79, 109, 138)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Setup through the API as PER-001 (bindings §9 harness): POST /api/v2/add_project {\"name\":\"REQ-043 colours\"} → {{project_id}}; POST /api/v2/add_section/{{project_id}} {\"name\":\"A\"} → {{section_id}}; POST /api/v2/add_section/{{project_id}} {\"name\":\"B\"}; POST /api/v2/add_case/{{section_id}} {\"title\":\"Colour case\"} → {{case_id}}",
+          "expected": "Each call returns 200 and the ids are captured"
+        },
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Lead's email and password and click \"Sign in\"",
+          "expected": "The app shell is shown",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-002.email}}"
+            },
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-002.password}}"
+            },
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open /cases/{{case_id}}",
+          "expected": "The case page shows 'Delete'",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/cases/{{case_id}}"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "case-delete"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=case-delete]: color, background-color, border-top-color",
+          "expected": "color rgb(27, 58, 87); background-color rgb(255, 255, 255); border-top-color rgb(79, 109, 138)"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-028",
+      "title": "The section keyboard-move status message is plain text colour in the browser",
+      "section": "Look and feel/Browser checks",
+      "persona": "PER-002",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed colours need a real browser (intro *Verification*; Epic E browser-run deviation).",
+      "scenario": {
+        "given": [
+          "PER-002 signed in",
+          "project 'REQ-043 colours' with sections 'A' and 'B', created through the API",
+          "Chrome at 1440 px"
+        ],
+        "when": "Space is pressed on the focused section row 'A' (keyboard move)",
+        "then": [
+          "section-drop-position shows 'Moving A' with computed color rgb(27, 58, 87)",
+          "after Escape the message is gone"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Setup through the API as PER-001 (bindings §9 harness): POST /api/v2/add_project {\"name\":\"REQ-043 colours\"} → {{project_id}}; POST /api/v2/add_section/{{project_id}} {\"name\":\"A\"} → {{section_id}}; POST /api/v2/add_section/{{project_id}} {\"name\":\"B\"}; POST /api/v2/add_case/{{section_id}} {\"title\":\"Colour case\"} → {{case_id}}",
+          "expected": "Each call returns 200 and the ids are captured"
+        },
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Lead's email and password and click \"Sign in\"",
+          "expected": "The app shell is shown",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-002.email}}"
+            },
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-002.password}}"
+            },
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open /projects/{{project_id}}",
+          "expected": "The Repository lists sections 'A' and 'B'",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects/{{project_id}}"
+            }
+          ],
+          "check": [
+            {
+              "op": "count",
+              "target": {
+                "testid": "section-row"
+              },
+              "value": 2
+            }
+          ]
+        },
+        {
+          "action": "Focus the first section-row ('A') (Tab to it, or run document.querySelector('[data-testid=section-row]').focus()) and press Space",
+          "expected": "section-drop-position shows 'Moving A'",
+          "do": [
+            {
+              "op": "press",
+              "target": {
+                "testid": "section-row"
+              },
+              "value": "Space"
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "section-drop-position"
+              },
+              "value": "Moving A"
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=section-drop-position]: color",
+          "expected": "color rgb(27, 58, 87)"
+        },
+        {
+          "action": "Press Escape",
+          "expected": "section-drop-position is gone",
+          "do": [
+            {
+              "op": "press",
+              "value": "Escape"
+            }
+          ],
+          "check": [
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "section-drop-position"
+              }
+            }
+          ]
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-029",
+      "title": "The Completed badge on the Repository is success green in the browser",
+      "section": "Look and feel/Browser checks",
+      "persona": "PER-003",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC7"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed colours need a real browser (intro *Verification*; Epic E browser-run deviation); badge structure is TC-019.",
+      "scenario": {
+        "given": [
+          "PER-003 signed in",
+          "project 'REQ-043 colours' created and then completed by PER-001 through the API",
+          "Chrome at 1440 px"
+        ],
+        "when": "the Repository /projects/{{project_id}} is opened",
+        "then": [
+          "project-completed-badge reads 'Completed' with computed color rgb(30, 107, 58) and background-color rgb(230, 244, 234)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Setup through the API as PER-001 (bindings §9 harness): POST /api/v2/add_project {\"name\":\"REQ-043 colours\"} → {{project_id}}; POST /api/v2/add_section/{{project_id}} {\"name\":\"A\"} → {{section_id}}; POST /api/v2/add_section/{{project_id}} {\"name\":\"B\"}; POST /api/v2/add_case/{{section_id}} {\"title\":\"Colour case\"} → {{case_id}}; then POST /api/v2/update_project/{{project_id}} {\"is_completed\":true}",
+          "expected": "Each call returns 200 and the ids are captured"
+        },
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Tester's email and password and click \"Sign in\"",
+          "expected": "The app shell is shown",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-003.email}}"
+            },
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-003.password}}"
+            },
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open /projects/{{project_id}}",
+          "expected": "The badge 'Completed' is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects/{{project_id}}"
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "project-completed-badge"
+              },
+              "value": "Completed"
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=project-completed-badge]: color and background-color",
+          "expected": "color rgb(30, 107, 58); background-color rgb(230, 244, 234)"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-030",
+      "title": "The read-only alert on Edit case of a completed project uses the danger pair in the browser",
+      "section": "Look and feel/Browser checks",
+      "persona": "PER-002",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC7"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed colours need a real browser (intro *Verification*; Epic E browser-run deviation); the class is TC-015.",
+      "scenario": {
+        "given": [
+          "PER-002 signed in",
+          "case 'Colour case' {{case_id}} in project 'REQ-043 colours', completed by PER-001 through the API",
+          "Chrome at 1440 px"
+        ],
+        "when": "/cases/{{case_id}}/edit is opened",
+        "then": [
+          "readonly-alert is shown with computed color rgb(155, 28, 28) and background-color rgb(253, 236, 236)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Setup through the API as PER-001 (bindings §9 harness): POST /api/v2/add_project {\"name\":\"REQ-043 colours\"} → {{project_id}}; POST /api/v2/add_section/{{project_id}} {\"name\":\"A\"} → {{section_id}}; POST /api/v2/add_section/{{project_id}} {\"name\":\"B\"}; POST /api/v2/add_case/{{section_id}} {\"title\":\"Colour case\"} → {{case_id}}; then POST /api/v2/update_project/{{project_id}} {\"is_completed\":true}",
+          "expected": "Each call returns 200 and the ids are captured"
+        },
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Lead's email and password and click \"Sign in\"",
+          "expected": "The app shell is shown",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-002.email}}"
+            },
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-002.password}}"
+            },
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open /cases/{{case_id}}/edit",
+          "expected": "The read-only alert is shown and no form",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/cases/{{case_id}}/edit"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "readonly-alert"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=readonly-alert]: color and background-color",
+          "expected": "color rgb(155, 28, 28); background-color rgb(253, 236, 236)"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-043-TC-031",
+      "title": "No block in the source tree sets text on a background outside the text pairs",
+      "section": "Look and feel/Contrast pairs",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-043",
+        "REQ-043.AC3"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "It reads the real source tree from disk through the REQ-042 file walker, so it is L2 (bindings §1); TC-007 and TC-008 test the rule itself at L1.",
+      "scenario": {
+        "given": [
+          "the source tree apps/web/src after the retrofit",
+          "CONTRAST_PAIRS from REQ-040.AC3"
+        ],
+        "when": "the REQ-042 file walker feeds every scanned file to the pair check",
+        "then": [
+          "no block or style object fails",
+          "the run checked at least the .alert and .btn-primary blocks of apps/web/src/theme/components.css"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

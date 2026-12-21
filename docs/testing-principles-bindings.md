@@ -36,6 +36,8 @@ An agent may add an L4 case only for a journey on this list. A new journey needs
 The library is [../personas/tcm-personas.md](../personas/tcm-personas.md) (PER-001 to PER-006).
 It is adapted from the TP §5.2 starter set, because in this app behaviour changes with the REQ-002
 role. Cases reference personas by ID. Only a human approves a new persona.
+Build-time checks with no user (source scans, stylesheet-text checks) carry PER-003 as a nominal persona;
+the field has no meaning for them (owner decision 2026-12-21, Epic E).
 
 ## 4. Risk tiers (TP §4.3, open decision 1) — *Accepted 2026-12-02*
 - **High → 3-way:** permissions and security (REQ-001 sign-in, REQ-004 lockout, REQ-005 sessions, REQ-006 sign-out, REQ-002 roles,
@@ -115,3 +117,4 @@ updates the digest in the same commit.
 | TP §6.1 ID `TC-<area>-<nnn>` | `REQ-xxx-TC-nnn` | Each case traces to one REQ, and `ready-check` maps keys to ACs. Accepted by the owner 2026-12-02. |
 | TP §6.1 Markdown case | JSON with the same fields (§6) | Machine-readable for TCM sync, the Playwright generator and the browser agent. Markdown can be rendered from the JSON. |
 | TP §3 "exploratory is human" | Agent Chrome runs are added beside it | They are scripted checks of written cases, not exploration (§1). |
+| TP §3.1 / bindings §2 L4 only for journeys J1 to J5 | Epic E (look and feel, REQ-040 to REQ-043) may have browser-run cases outside J1 to J5: written cases with steps (`layer` "L4", no journey, `automation` "browser-run") that the agent runs in Chrome for computed colours, focus ring, widths and title wrapping; not automated in CI. WebKit layout is not verified in v1 (accepted risk). | jsdom has no layout, a new journey or a change to J1/J2 would need a re-sign-off, and the owner chose agent runs. Accepted by the owner 2026-12-21; limited to Epic E visual checks. |

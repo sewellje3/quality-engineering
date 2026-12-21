@@ -1,0 +1,157 @@
+<!-- REQ-043 from requirements/tcm-requirements.md -->
+### REQ-043 Colour scan and retrofit of existing pages
+The product owner wants no colour written outside the token file, and the pages that exist to use the
+theme. Delivers the colour scan (*Source scan*), the role classes that give each kind of element its
+tokens, and the retrofit of existing pages to them; it runs after REQ-041 so that it recolours the
+final shell. The app has no stylesheet today, so the work is AC4 to AC7. No spacing, type or radius
+scan (owner decision 2026-12-21). Layers per *Verification*. The role classes are in
+`apps/web/src/theme/components.css` (assumed path).
+- AC1 The scan (`scan(path, text)`, L1, a pure function) reports a colour literal with file and line.
+  Positive inputs, each reported: `color: #1F5E9E;`, `color: #fff;`, `color: #FFF;`, `color: NAVY;`,
+  `border: 1px solid #ccc;`, `color: red !important;`, `color: var(--color-text, #1B3A57);` and
+  `.a { color: red }` in a `.css` file; `style={{ color: "teal" }}`, `style={{ background: "rgb(0 0 0)" }}`
+  and `<path fill="#fff" />` in a `.tsx` file. Negative inputs, each passes: `color: var(--color-text);`,
+  `background: transparent;`, `a:hover { color: var(--color-accent); }`, `/* #fff */`,
+  `content: "red";`, `href="#add"`, `url(#fed)`, the JSX text "Navy", the class `.tan`,
+  `data-testid="gold"`, a 5-digit `#12345`, and any colour in the token file.
+- AC2 Walking `apps/web/src` with the file walker of REQ-042 and the scan of AC1 (L2: it reads files) reports nothing: no existing
+  page or component file holds a colour literal.
+- AC3 A second scan test fails when one `.css` declaration block or one `style` object has both
+  `color` and `background` or `background-color` as a single `var(--color-*)` and the two are not a
+  `text` pair of `CONTRAST_PAIRS` (REQ-040.AC3; a `non-text` pair does not count). Any other value (a
+  keyword such as `inherit`, a fallback, a multi-layer background) skips the check, and a block that
+  sets only one of the two is not checked (accepted limit, EPIC-E Q7). Positive:
+  `color: var(--color-text-secondary); background: var(--color-danger-bg);`. Negative:
+  `color: var(--color-text); background: var(--color-band-bg);`,
+  `color: inherit; background: var(--color-danger-bg);`.
+- AC4 Element-to-token map (owner decision 2026-12-21: Delete buttons and success messages stay
+  plain). The role classes declare exactly these tokens; an L1 stylesheet-text test checks each rule:
+
+  | Role class | Elements | Tokens |
+  |---|---|---|
+  | `btn-primary` | the buttons `signin-submit`, `project-add`, `section-add`, `project-save`, `section-save`, `case-save`, `app-load-retry`, and the link `case-add` styled as a button (owner decision 2026-12-21: every "Add" action is primary) | text `--color-on-accent` on background `--color-accent` |
+  | `btn` | every other button, Delete and Cancel buttons included (`section-add-child` is plain) | text `--color-text` on `--color-surface`, 1px border `--color-border` |
+  | `btn:disabled`, `btn-primary:disabled` | a disabled button | text `--color-disabled-text` on `--color-disabled-bg` |
+  | `link` | every link in `app-content` except `case-add`, link-style Cancel (`case-cancel`) included | text `--color-accent` |
+  | `input` | input, textarea, select | text `--color-text` on `--color-surface`, 1px border `--color-border` |
+  | `alert` | every `role="alert"` element that is not an inline field message (for example `signin-alert`, `app-load-error`, `forbidden-alert`, `readonly-alert`, `project-complete-alert`) | text `--color-danger-text` on `--color-danger-bg` |
+  | `field-error` | exactly these inline field messages: `signin-email-error`, `signin-password-error`, `project-name-error`, `project-announcement-error`, `section-name-error`, `case-step-content-error` | text `--color-danger-text` on `--color-surface` |
+  | `status-message` | every `role="status"` message | text `--color-text` on `--color-surface` |
+
+  `forbidden-alert` is the 403 alert on a save (REQ-002), not the forbidden page.
+- AC5 L1 render tests of each page and component find the role class on the elements of the AC4 map:
+  the seven `btn-primary` buttons and the `case-add` link by `data-testid`, every other `button` with
+  `btn`, the six field messages with `field-error`, every other `role="alert"` with `alert`, every `role="status"` with `status-message`, every `input`,
+  `textarea` and `select` with `input`.
+- AC6 Browser-run part (Claude in Chrome): the computed colours are: `signin-submit`
+  `color` `rgb(255, 255, 255)` on `rgb(31, 94, 158)`; `project-add` on `/projects` the same, as PER-001;
+  `case-delete` on the case page, as PER-002, `color` `rgb(27, 58, 87)` on
+  `rgb(255, 255, 255)` with border `rgb(79, 109, 138)`; `project-link` on `/projects` `rgb(31, 94, 158)`;
+  `signin-alert` `rgb(155, 28, 28)` on `rgb(253, 236, 236)`; `signin-email-error` `rgb(155, 28, 28)`;
+  `section-drop-position` (a `role="status"` message, shown while a section is dragged) `rgb(27, 58, 87)`; the disabled "Sign in" button while a request is in
+  flight (REQ-001) `rgb(79, 109, 138)` on `rgb(227, 238, 249)` with the `disabled` attribute.
+- AC7 Every "Completed" badge is the REQ-040.AC6 badge with `status="success"`, label "Completed" and
+  `data-testid="project-completed-badge"`, on the Projects dashboard, the Repository and the case page
+  (L1 render test of each, with a completed project, any persona). Browser-run part: on the
+  Repository of a completed project its computed `color` is `rgb(30, 107, 58)` on `rgb(230, 244, 234)`,
+  and `readonly-alert`, shown when Edit case of a case in a completed project opens (no save is
+  needed), is `rgb(155, 28, 28)` on `rgb(253, 236, 236)`.
+- Depends on: REQ-040, REQ-041 (shell), REQ-042 (title band and the scan's file walker) · Out of scope:
+  a scan for spacing, type size or radius, colours held in variables or constants, new pages (they
+  follow the scan and the role classes).
+
+<!-- EPIC-E from requirements/tcm-requirements.md -->
+## Epic E — Look and feel
+
+Rules shared by REQ-040 to REQ-043; the stories cite them by name (owner decisions 2026-12-21, soft
+blue theme and layout "option B", in `artifacts/refinement/EPIC-E/epic.md`). Values marked "assumed"
+are listed in its Assumptions and not yet confirmed.
+- *Theme*: a soft blue theme. Every colour value is a token in the token file (REQ-040.AC1), and
+  nothing else in `apps/web/src` writes a colour that the scan can see (REQ-043.AC1). Spacing, type
+  sizes and radii use the scale tokens of REQ-040.AC2; they are used, not scanned. Fixed layout sizes
+  that a story names (nav width, column width, outline and border widths, font weights) are written
+  where the story says, are not tokens and are not scanned.
+- *Verification* (owner decision 2026-12-21): a look-and-feel AC is checked in two parts, and the AC
+  names each. The *L1 part* is a Vitest test (jsdom) on DOM, attributes, class names and the text of
+  the stylesheets (for example "the rule for `.btn-primary` declares `var(--color-on-accent)`"); jsdom
+  has no layout and does not resolve `var()`, so an L1 test never asserts a computed colour or a width.
+  The *browser-run part* is a written case with steps (`do` and `check`) that the agent
+  (`qa-browser-execution`) runs in Claude in Chrome: computed colours, the focus ring, scroll widths at
+  the *Supported widths*, title wrapping. It is not automated in `ci`, adds no Playwright spec, and
+  changes no signed-off J1 or J2 case. The browser-run part runs in Chrome only. WebKit (NFR-4) layout
+  is not verified in v1: the owner accepts that risk (decision 2026-12-21), and the L1 tests do not
+  depend on the browser. A browser-run case here is not one of the journeys J1 to J5: its case record
+  has `layer` "L4", the `persona` named in the AC, no journey and `automation` "browser-run". It is
+  an approved deviation, allowed for Epic E visual checks only (owner decision 2026-12-21;
+  `docs/testing-principles-bindings.md` Deviations).
+- *Page pattern*: every page, current and future, has the same parts in the same place and style
+  (REQ-042): exactly one visible `h1` page title in the title band, a breadcrumb above it on every
+  page with a project context, and a browser tab title equal to the page title. A page that is added
+  later follows the pattern as part of its own REQ (REQ-042.AC6).
+- *App shell*: a signed-in user's pages are shown inside the app shell: the side nav on the left and
+  the content area on the right, the title band at the top of the content area (REQ-041).
+- *Screen states*: the shell and the title of each state of the app (the REQ-041 and REQ-042 ACs
+  cite this table; "known user" is REQ-009 *Known user*):
+
+  | State | Shell and side nav | Title band `h1` and tab title |
+  |---|---|---|
+  | First `GET /api/auth/me` pending, no known user, on any route but Sign in (REQ-009.AC1) | no | "Loading" |
+  | On Sign in: its own `GET /api/auth/me` pending (REQ-009.AC10), or no live session | no | "Sign in" |
+  | Known user, a page of REQ-042.AC2 | yes | that page's title |
+  | Known user, forbidden page (REQ-002.AC3) | yes | "Not allowed" (assumed) |
+  | Known user, "Not found" (EPIC-B intro) | yes | "Page not found" (assumed) |
+  | Known user, a page's own data failed to load (REQ-042.AC9: "Could not load the sections.", "Could not load the case.") | yes | "Something went wrong" |
+  | Load error, known user (REQ-009.AC9 raised by an AC8 re-check) | yes, "Projects" and (Admin) "Users" only | "Something went wrong" |
+  | Load error, no known user (REQ-009.AC9 at app load) | no | "Something went wrong" |
+
+  A row other than "a page of REQ-042.AC2" overrides *Project context*, also on a project route (for
+  example the forbidden page on `/projects/1/cases/new`, "Page not found" on `/projects/999`, a load
+  error on a case page; owner decision 2026-12-21): the side nav shows only "Projects" and, for an
+  Admin, "Users", no item is active, and there is no breadcrumb. The sign-in page and the states
+  without a shell show the title band with no side nav and a centred content column (REQ-041.AC7).
+- *Project context*: a page has a project context when its route has `:project_id` or when it shows a
+  case (`/cases/:case_id` and `/cases/:case_id/edit`; the project is the case's project, known once the
+  case has loaded). On such a page the side nav shows the project items "Cases", "Runs" and
+  "Milestones", "Cases" is the active item, and the breadcrumb starts "Projects / <project name>".
+  A page with no project context shows only "Projects" and, for an Admin, "Users".
+- *Header wording* (owner decision 2026-12-21): in REQ-001, REQ-002, REQ-006 and REQ-009 the words
+  "the header" and "header link" mean the app shell: the display name, "Sign out" and the nav links
+  are in the side nav (REQ-041.AC2, AC8). The same reading covers the step text of the signed-off cases
+  (for example "Click 'Sign out' in the header"). Those REQs and cases are not edited and not signed
+  off again; their `data-testid`s stay, except `nav-home` (REQ-041.AC2).
+- *Source scan*: a scan reads `apps/web/src/**/*.{css,ts,tsx}` except `*.test.*` files, the token file
+  and the scanner itself (`apps/web/src/theme/scan.ts`, path assumed). It is a pure function
+  `scan(path, text)` of the file text, so L1 tests it with strings. REQ-042 creates and tests the file walker and the heading rule
+  (REQ-042.AC7); REQ-043 adds the colour rules to the same file and reuses the walker (REQ-043.AC2). In `.css` files it checks declaration values: a declaration ends at
+  `;` or `}`, comments and strings are skipped, selectors such as `a:hover` are not declarations, and
+  the text inside `url(...)` is skipped. In `.ts` and `.tsx` files it checks the values of properties
+  in a `style={{ }}` or `style: { }` object and in `css` and `style` template literals, and the JSX
+  attributes `fill`, `stroke`, `color`, `stopColor` and `floodColor`. A *colour literal* is a whole
+  CSS value token that is a hex colour (`#` followed by 3, 4, 6 or 8 hex digits), a colour function
+  (`rgb(`, `rgba(`, `hsl(`, `hsla(`, `hwb(`, `lab(`, `lch(`, `oklab(`, `oklch(`, `color(`,
+  `color-mix(`), or one of the CSS named colours (the list in the scanner, case-insensitive), also
+  inside the fallback of `var(--x, <fallback>)`. Allowed values: `var(--x)`, `transparent`,
+  `currentColor`, `inherit`. Not counted: `href="#add"`, `url(#fed)`, JSX text such as "Navy", class
+  names such as `.tan`, `data-testid` values such as `gold`. Not detected: a colour held in a variable
+  or constant.
+- *Contrast*: WCAG 2.1 AA (NFR-2): text and its background 4.5:1 at least (3:1 for text of 24 px or
+  more, or 18.66 px or more in bold); the focus indicator and the border of an input against the
+  background next to it 3:1 at least. A purely decorative line (the title band's hairline) is exempt.
+  Every text and background pair is listed once, in REQ-040.AC3, and a component sets text on a
+  background only as a pair of that list (REQ-043.AC3 checks the single-block case).
+- *Status is never colour alone*: a status (a badge, a result status, "Completed") always shows its
+  text label; its colour only supports it. There are three status colour pairs (success, warning,
+  danger, REQ-040.AC1); REQ-022 later maps its result statuses to them. A badge without a text label
+  does not exist (REQ-040.AC6). Delete buttons and `role="status"` success messages stay plain (owner
+  decision 2026-12-21); every `role="alert"` error uses the danger pair (REQ-043.AC4).
+- *Supported widths* (owner decision 2026-12-21): the layout is verified at viewport widths of 1024 px
+  and 1440 px, in Google Chrome, and has no horizontal page scroll at either. WebKit (NFR-4) layout
+  is not verified in v1 (accepted risk, see *Verification*). Narrower viewports are not supported in v1. The stories cite this rule.
+- *`data-testid`s* (NFR-3): `app-shell`, `side-nav`, `side-nav-user`, `skip-to-content`,
+  `nav-projects`, `nav-cases`, `nav-runs`, `nav-milestones`, `nav-admin-users` (REQ-002.AC1),
+  `app-content`, `app-content-plain`, `title-band`, `breadcrumb`, `breadcrumb-item` (one per item),
+  `page-title`. Existing page roots and controls keep their `data-testid`s, except `nav-home` (the
+  app-name link in `Layout.tsx`), which is removed (owner decision 2026-12-21; no case or test uses it).
+- Not in v1 for any story: a dark theme (owner decision 2026-12-21), a user-selectable theme, a
+  collapsing or mobile navigation, a logo or branding, animations.
+

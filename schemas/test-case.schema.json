@@ -47,7 +47,9 @@
       "additionalProperties": false,
       "allOf": [
         { "if": { "properties": { "layer": { "const": "L4" } }, "required": ["layer"] },
-          "then": { "required": ["journey", "steps"] } }
+          "then": { "required": ["steps"],
+            "if": { "not": { "properties": { "automation": { "const": "browser-run" } }, "required": ["automation"] } },
+            "then": { "required": ["journey"] } } }
       ]
     },
 

@@ -1,0 +1,1150 @@
+{
+  "req": "REQ-040",
+  "generated": "2026-12-21",
+  "cases": [
+    {
+      "key": "REQ-040-TC-001",
+      "title": "Token file defines every colour token of AC1 with its exact value",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The token file is static text; parsing it is one unit with no browser or network.",
+      "scenario": {
+        "given": [
+          "the token file apps/web/src/theme/tokens.css",
+          "the 17 colour tokens of REQ-040.AC1 with their values as a parameterised table"
+        ],
+        "when": "the token parser reads the file and looks up each listed token",
+        "then": [
+          "each token exists on :root with its listed value, compared case-insensitively in the 6-digit form (for example --color-accent = #1F5E9E, --color-danger-bg = #FDECEC)",
+          "the file defines no other --color-* token"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-002",
+      "title": "Token check fails for a missing, wrong, 3-digit, extra, duplicated or non-:root colour token",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC1"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The check is a pure function of the token text, so fixture strings prove it fails without editing the real file.",
+      "scenario": {
+        "given": [
+          "the AC1 token check run on a fixture copy of the token file with exactly one defect per row: (a) --color-accent removed, (b) --color-text = #1B3A58, (c) --color-surface = #FFF, (d) an added --color-extra: #123456, (e) --color-accent defined twice on :root, the second #1F5E9F, (f) --color-accent defined only inside .other { } and not on :root"
+        ],
+        "when": "the token check runs on each fixture",
+        "then": [
+          "each fixture fails and the message names the token: (a) --color-accent missing, (b) --color-text wrong value, (c) --color-surface wrong value (#FFF is not #FFFFFF), (d) --color-extra not allowed, (e) --color-accent wrong value (the last declaration wins, as in the browser), (f) --color-accent missing"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-003",
+      "title": "Token check accepts a lower-case hex value",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Case-insensitive comparison is a rule of the pure token check; no browser is involved.",
+      "scenario": {
+        "given": [
+          "a fixture copy of the token file where --color-accent is written #1f5e9e"
+        ],
+        "when": "the token check runs on the fixture",
+        "then": [
+          "the check passes"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-004",
+      "title": "Token file defines the spacing, type and radius scale tokens of AC2 in px",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC2"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Static token text read by one parser; no layout is needed to check declared values.",
+      "scenario": {
+        "given": [
+          "the token file",
+          "the AC2 values as a parameterised table"
+        ],
+        "when": "the token parser reads the scale tokens",
+        "then": [
+          "--space-1 to --space-7 are 4px, 8px, 12px, 16px, 24px, 32px, 48px",
+          "--font-size-small 14px, --font-size-body 16px, --font-size-title 28px, --font-weight-title 600",
+          "--font-family is system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+          "--radius-sm 4px, --radius-md 8px, --radius-pill 999px"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-005",
+      "title": "Font-download check flags @font-face, font URLs and font links",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC2"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The check is a function of file text, so fixture strings prove it can fail.",
+      "scenario": {
+        "given": [
+          "the font-download check run on fixture texts: (a) @font-face { font-family: X; src: url(/f.woff2); } in a .css file, (b) @import url(https://fonts.googleapis.com/css2?family=Inter); in a .css file, (c) <link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter\"> in index.html, (d) <style>@import url(https://fonts.googleapis.com/css2?family=Inter);</style> in index.html, (e) font-family: var(--font-family); in a .css file"
+        ],
+        "when": "the check runs on each fixture",
+        "then": [
+          "(a) to (d) are flagged with file and line",
+          "(e) is not flagged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-006",
+      "title": "No font file is downloaded anywhere in apps/web/src",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "AC2 names an L1 test over the Source scan file set; it reads text only, needs no browser, and excludes test fixtures and the checker so it cannot flag itself.",
+      "scenario": {
+        "given": [
+          "the Source scan file set: apps/web/src/**/*.{css,ts,tsx} except *.test.* files, the token file and the scanner/checker file itself"
+        ],
+        "when": "the font-download check runs on every file",
+        "then": [
+          "no @font-face and no font URL is found"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-007",
+      "title": "Contrast ratio function returns the WCAG 2.1 reference ratios",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "A pure maths function; reference values give it an oracle independent of the implementation (TP §4.5).",
+      "scenario": {
+        "given": [
+          "the contrast ratio function in apps/web/src/theme"
+        ],
+        "when": "it computes #000000 on #FFFFFF, #767676 on #FFFFFF and #777777 on #FFFFFF",
+        "then": [
+          "the results, rounded to 2 decimals, are 21.00, 4.54 and 4.48"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-008",
+      "title": "Contrast check applies the 4.5 minimum to a text pair on the unrounded ratio",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC3"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The minimum is a rule of the pure check; fixture pairs reach both sides of the boundary.",
+      "scenario": {
+        "given": [
+          "the contrast check run on fixture pairs tagged text: (a) #767676 on #FFFFFF (4.54), (b) #777777 on #FFFFFF (4.48)"
+        ],
+        "when": "the check runs on each fixture",
+        "then": [
+          "(a) passes",
+          "(b) fails and names the pair and its ratio"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-009",
+      "title": "Contrast check applies the 3.0 minimum to a non-text pair on the unrounded ratio",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC3"
+      ],
+      "technique": [
+        "Boundary",
+        "Error guessing"
+      ],
+      "why_layer": "Same pure check; #959595 (2.995, which rounds to 3.00) proves the comparison is unrounded.",
+      "scenario": {
+        "given": [
+          "the contrast check run on fixture pairs tagged non-text: (a) #777777 on #FFFFFF (4.48), (b) #949494 on #FFFFFF (3.03), (c) #959595 on #FFFFFF (2.995)"
+        ],
+        "when": "the check runs on each fixture",
+        "then": [
+          "(a) and (b) pass",
+          "(c) fails although its 2-decimal ratio reads 3.00"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-010",
+      "title": "Contrast check fails for a pair that names a token not in the token file",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC3"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Guards the NaN silent pass in the pure check; fixture input is enough.",
+      "scenario": {
+        "given": [
+          "the real token file",
+          "a fixture pair list with one entry --color-txet on --color-surface tagged text"
+        ],
+        "when": "the contrast check runs",
+        "then": [
+          "the check fails and names --color-txet as undefined"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-011",
+      "title": "Contrast check fails for a colour token that is in no pair and not exempt",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC3"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The orphan rule is part of the pure check; fixture input is enough.",
+      "scenario": {
+        "given": [
+          "a fixture token file with the AC1 tokens plus --color-orphan: #123456",
+          "the real CONTRAST_PAIRS, which do not name --color-orphan"
+        ],
+        "when": "the contrast check runs",
+        "then": [
+          "the check fails and names --color-orphan as in no pair"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-012",
+      "title": "Contrast check does not require a pair for the exempt --color-band-border",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The exempt list is part of the pure check; fixture input is enough.",
+      "scenario": {
+        "given": [
+          "the real token file",
+          "the real CONTRAST_PAIRS, which name no pair with --color-band-border"
+        ],
+        "when": "the contrast check runs",
+        "then": [
+          "no orphan error is raised for --color-band-border"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-013",
+      "title": "Shipped CONTRAST_PAIRS hold every AC3 pair with its tag and ratio, and all meet their minimum",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Ratios are computed from token text; a real browser adds nothing to a luminance calculation.",
+      "scenario": {
+        "given": [
+          "the real token file and CONTRAST_PAIRS",
+          "the 22 AC3 pairs as a parameterised table (token, background, tag, expected ratio)"
+        ],
+        "when": "the contrast check runs on the real files",
+        "then": [
+          "CONTRAST_PAIRS contains each table row with the same tag",
+          "each ratio rounded to 2 decimals equals the table: text 11.74, 9.98, 10.98, 5.40, 5.06, 4.60, 6.66, 5.67, 6.23, 6.66 (on-accent), 8.15 (danger on surface), 5.74, 6.78, 7.14, 4.60 (disabled); non-text 5.40, 5.06, 4.60 (border), 6.66, 5.67, 6.23, 5.83 (focus ring on surface, nav-bg, band-bg, danger-bg)",
+          "the check passes"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-014",
+      "title": "Base styles declare the body colour, background, font family and size from tokens",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC4"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "AC4 L1 part: stylesheet text, since jsdom does not resolve var() (intro Verification).",
+      "scenario": {
+        "given": [
+          "apps/web/src/theme/base.css"
+        ],
+        "when": "the stylesheet-text test reads the body rule",
+        "then": [
+          "it declares color: var(--color-text), background: var(--color-surface) (or background-color), font-family: var(--font-family) and font-size: var(--font-size-body)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-015",
+      "title": "Page body renders in the theme text colour on /projects (browser-run)",
+      "persona": "PER-003",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC4"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed colour needs a real browser; approved Epic E browser-run deviation (bindings Deviations), Chrome only, WebKit risk accepted.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in",
+          "Google Chrome"
+        ],
+        "when": "the Tester opens /projects",
+        "then": [
+          "getComputedStyle(document.body).color is rgb(27, 58, 87)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Tester's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-003.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter the Tester's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-003.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "projects-dashboard"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle(document.body).color in the page",
+          "expected": "The value is rgb(27, 58, 87)"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-016",
+      "title": "Base styles declare the focus-visible ring from the accent token",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "AC5 L1 part: stylesheet text; jsdom has no :focus-visible heuristics (intro Verification).",
+      "scenario": {
+        "given": [
+          "apps/web/src/theme/base.css"
+        ],
+        "when": "the stylesheet-text test reads the :focus-visible rule",
+        "then": [
+          "a rule whose selector is :focus-visible alone, or lists a, button, input, textarea and select each with :focus-visible, declares outline: 2px solid var(--color-accent) and outline-offset: 2px"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-017",
+      "title": "Outline check flags outline: none and outline: 0 without a :not(:focus-visible) selector",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The outline check is a function of file text; fixture strings prove it fails.",
+      "scenario": {
+        "given": [
+          "the outline check run on fixtures, one per row: (a) button { outline: none; } in a .css file, (b) a:focus { outline: 0; } in a .css file, (c) style={{ outline: \"none\" }} in a .tsx file, (d) style={{ outline: 0 }} (a number) in a .tsx file, (e) button{outline:none} (no spaces) in a .css file"
+        ],
+        "when": "the check runs on each fixture",
+        "then": [
+          "each fixture is flagged with file and line"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-018",
+      "title": "Outline check allows outline: none in a rule whose selector has :not(:focus-visible)",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The one allowed exception of the pure check; fixture input is enough.",
+      "scenario": {
+        "given": [
+          "a .css fixture button:focus:not(:focus-visible) { outline: none; }"
+        ],
+        "when": "the outline check runs on the fixture",
+        "then": [
+          "nothing is flagged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-019",
+      "title": "No source file removes the focus outline",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "AC5 L1 part over the source text; no browser is needed.",
+      "scenario": {
+        "given": [
+          "the source files apps/web/src/**/*.{css,ts,tsx} except *.test.* files (Source scan file set)"
+        ],
+        "when": "the outline check runs on every file",
+        "then": [
+          "no outline: none or outline: 0 is found outside a :not(:focus-visible) rule"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-020",
+      "title": "A link focused by Tab shows the accent focus ring (browser-run)",
+      "persona": "PER-003",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": ":focus-visible and computed outline need a real browser; approved Epic E browser-run deviation, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester with a live account",
+          "project \"Theme Demo\" created through the API by PER-001 (seed builder), so /projects lists at least one project",
+          "Google Chrome"
+        ],
+        "when": "the Tester presses Tab on /projects until a link (an a element) has focus",
+        "then": [
+          "the focused link's computed outline is 2px solid rgb(31, 94, 158) with outline-offset 2px"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Tester's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-003.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter the Tester's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-003.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "projects-dashboard"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Press Tab once",
+          "expected": "An element has keyboard focus",
+          "do": [
+            {
+              "op": "press",
+              "value": "Tab"
+            }
+          ]
+        },
+        {
+          "action": "If document.activeElement.tagName is not A, press Tab again; repeat at most 10 presses in total",
+          "expected": "document.activeElement.tagName is A within 10 presses; if not, record the run as blocked (not passed)",
+          "do": [
+            {
+              "op": "press",
+              "value": "Tab"
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle(document.activeElement) outline-style, outline-width, outline-color and outline-offset",
+          "expected": "solid, 2px, rgb(31, 94, 158), 2px"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-021",
+      "title": "The Sign in button focused by Tab shows the accent focus ring (browser-run)",
+      "persona": "PER-005",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": ":focus-visible needs a real browser; approved Epic E browser-run deviation, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-005 signed-out visitor on /signin",
+          "Google Chrome"
+        ],
+        "when": "the visitor clicks in \"Email\" and presses Tab twice, so focus moves through \"Password\" to \"Sign in\"",
+        "then": [
+          "signin-submit has focus",
+          "its computed outline is 2px solid rgb(31, 94, 158) with outline-offset 2px"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click in \"Email\"",
+          "expected": "\"Email\" has focus",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Press Tab",
+          "expected": "\"Password\" has focus",
+          "do": [
+            {
+              "op": "press",
+              "value": "Tab"
+            }
+          ]
+        },
+        {
+          "action": "Press Tab",
+          "expected": "\"Sign in\" (signin-submit) has focus",
+          "do": [
+            {
+              "op": "press",
+              "value": "Tab"
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of signin-submit: outline-style, outline-width, outline-color, outline-offset",
+          "expected": "solid, 2px, rgb(31, 94, 158), 2px"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-022",
+      "title": "A button clicked with the mouse shows no focus ring (browser-run)",
+      "persona": "PER-005",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The mouse-versus-keyboard heuristic exists only in a real browser; approved Epic E browser-run deviation, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-005 signed-out visitor on /signin with \"Email\" and \"Password\" empty",
+          "Google Chrome"
+        ],
+        "when": "the visitor clicks \"Sign in\" with the mouse",
+        "then": [
+          "signin-submit keeps focus, does not match :focus-visible, and its computed outline-style is none"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown with empty fields",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\" with the mouse",
+          "expected": "The field messages for the empty fields are shown",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Read document.activeElement",
+          "expected": "document.activeElement is signin-submit (data-testid). If it is not, record the run as blocked (not passed): REQ-001 does not fix where focus goes after an empty submit"
+        },
+        {
+          "action": "Read signin-submit.matches(':focus-visible') and getComputedStyle(signin-submit).outlineStyle",
+          "expected": ":focus-visible is false and outline-style is none"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-023",
+      "title": "The Email input clicked with the mouse shows the focus ring (browser-run)",
+      "persona": "PER-005",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Text inputs match :focus-visible on mouse focus only in a real browser; approved Epic E browser-run deviation, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-005 signed-out visitor on /signin",
+          "Google Chrome"
+        ],
+        "when": "the visitor clicks in \"Email\" with the mouse",
+        "then": [
+          "signin-email's computed outline is 2px solid rgb(31, 94, 158) with outline-offset 2px"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click in \"Email\"",
+          "expected": "\"Email\" has focus",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of signin-email: outline-style, outline-width, outline-color, outline-offset",
+          "expected": "solid, 2px, rgb(31, 94, 158), 2px"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-024",
+      "title": "Badge shows its label and data-testid for each status",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "A React component with no network renders in jsdom (bindings §1 L1).",
+      "scenario": {
+        "given": [
+          "the Badge component",
+          "rows: status success label \"Completed\", status warning label \"Blocked\", status danger label \"Failed\", each with data-testid \"badge-under-test\""
+        ],
+        "when": "each row is rendered",
+        "then": [
+          "the element with data-testid \"badge-under-test\" exists and its text is the row's label"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-025",
+      "title": "Badge with an empty or white-space-only label renders nothing",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC6"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "Component render in jsdom with no network.",
+      "scenario": {
+        "given": [
+          "the Badge component with status success and data-testid \"badge-under-test\"",
+          "label rows: \"\", \"   \", \"\\t\\n\""
+        ],
+        "when": "each row is rendered",
+        "then": [
+          "no element with data-testid \"badge-under-test\" is in the DOM",
+          "the render output is empty"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-026",
+      "title": "Type check rejects a badge with no label",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC6"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "A compile-time rule; tsc on one file is the lowest place to see it.",
+      "scenario": {
+        "given": [
+          "a type-test file with <Badge status=\"success\" data-testid=\"x\" /> preceded by // @ts-expect-error"
+        ],
+        "when": "tsc runs on the web app (ci typecheck)",
+        "then": [
+          "tsc reports no error (the expected error occurs; an unused @ts-expect-error would fail)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-027",
+      "title": "Type check rejects a badge with an unknown status",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC6"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "A compile-time rule; tsc on one file is the lowest place to see it.",
+      "scenario": {
+        "given": [
+          "a type-test file with <Badge status=\"info\" label=\"Note\" data-testid=\"x\" /> preceded by // @ts-expect-error"
+        ],
+        "when": "tsc runs on the web app (ci typecheck)",
+        "then": [
+          "tsc reports no error (the expected error occurs; an unused @ts-expect-error would fail)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-040-TC-028",
+      "title": "Badge root carries exactly the class of its status",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "A React component with no network renders in jsdom; the class is the observable link from status to colour (jsdom does not resolve var()).",
+      "scenario": {
+        "given": [
+          "the Badge component",
+          "rows: status success, warning, danger, each with label \"X\" and data-testid \"badge-under-test\""
+        ],
+        "when": "each row is rendered",
+        "then": [
+          "the root element (data-testid \"badge-under-test\") has the class badge-<status> of its row",
+          "it has no other badge-success, badge-warning or badge-danger class"
+        ]
+      }
+    },
+    {
+      "key": "REQ-040-TC-029",
+      "title": "Badge stylesheet maps each status class to its colour pair tokens",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Stylesheet text read by one test; jsdom cannot compute the colours (intro Verification).",
+      "scenario": {
+        "given": [
+          "apps/web/src/theme/components.css",
+          "rows: success, warning, danger"
+        ],
+        "when": "the stylesheet-text test reads the .badge-<status> rule of each row",
+        "then": [
+          "the rule declares color: var(--color-<status>-text)",
+          "the rule declares background (or background-color): var(--color-<status>-bg)"
+        ]
+      }
+    },
+    {
+      "key": "REQ-040-TC-030",
+      "title": "apps/web/index.html loads no font",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "refs": [
+        "REQ-040",
+        "REQ-040.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "AC2 names an L1 text check of index.html; no browser is needed.",
+      "scenario": {
+        "given": [
+          "apps/web/index.html"
+        ],
+        "when": "the font-download check runs on the file",
+        "then": [
+          "no font <link> and no @import of a font is found"
+        ]
+      }
+    }
+  ]
+}
