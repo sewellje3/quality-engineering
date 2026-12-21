@@ -1,7 +1,7 @@
 ---
 req: REQ-011
 title: Sections
-status: ready
+status: in-dev
 round: 3
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-09T21:17:33.279Z
