@@ -1,7 +1,7 @@
 ---
 req: REQ-012
 title: Test cases
-status: ready
+status: in-dev
 round: 2
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-10T13:35:10.014Z

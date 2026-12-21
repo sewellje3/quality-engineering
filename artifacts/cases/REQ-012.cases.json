@@ -29,8 +29,8 @@
           "251 x 'a' and ' ' + 251 x 'a' give exactly \"Title must be at most 250 characters.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-001 accepts %s and stores the trimmed value",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -62,8 +62,8 @@
           "'', null and absent mean no estimate (null)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-002 parses %j as %i s, shown %j",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -93,8 +93,8 @@
           "'1000h 1s', '3600001s' and '1001h' give exactly \"Estimate must be at most 1000h.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-003 rejects %j with the format message",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -125,8 +125,8 @@
           "250 characters after normalising is valid; 251 gives exactly \"Refs must be at most 250 characters.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-004 normalises %j to %j",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -158,8 +158,8 @@
           "custom_automation_type -1, 3, '2', 2.5, null → \"Automation status must be one of 0, 1, 2.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-005 %s accepts every listed value",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -191,8 +191,8 @@
           "'' is stored as null for custom_preconds, custom_steps, custom_expected and step expected"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-006 %s allows 10,000 characters",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -223,8 +223,8 @@
           "a step with expected absent is valid and its expected is null"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-007 accepts %i steps",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -254,8 +254,8 @@
           "the last two rows are valid"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-008 template %i with %j is refused",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -283,8 +283,8 @@
           "each row returns exactly one error, in row order: \"Field foo is not accepted.\", \"Template can not be changed here.\", \"Template can not be changed here.\" (on update, template_id 3 differs from the case's own, and the template-change check comes before the list check), \"Title is required.\", \"Template must be one of 1, 2.\", \"Priority must be one of 1, 2, 3, 4.\", \"Type must be one of 1, 2, 3, 4, 5, 6, 7.\", \"Estimate must look like 30s, 5m or 1h 30m\", \"Refs must be at most 250 characters.\", \"Preconditions must be at most 10,000 characters.\", \"Automation status must be one of 0, 1, 2.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-009 %s returns the first only (%s)",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -316,8 +316,8 @@
           "the same title and template_id: no changes (no entry)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-010 lists the set fields on create, defaults included, in Fields order",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -351,8 +351,8 @@
           "the time is \"2025-12-09 12:00\" (YYYY-MM-DD HH:mm in UTC+2); no API name or integer ID appears in the text"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-011 shows %j as %j",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -384,8 +384,8 @@
           "in every row case-row, case-id, case-title and the case page fields are shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CasePage.test.tsx::REQ-012-TC-012 case page: %s, project completed: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -416,8 +416,8 @@
           "no element with testid case-title-input or case-save is in the DOM"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseEditor.test.tsx::REQ-012-TC-013 shows Viewer the forbidden page and sends no data request: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -445,8 +445,8 @@
           "no element with testid case-title-input or case-save is in the DOM"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseEditor.test.tsx::REQ-012-TC-014 shows \"Not found\" for %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -476,8 +476,8 @@
           "no element with testid case-title-input, case-save, step-add or any step control is in the DOM"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseEditor.test.tsx::REQ-012-TC-015 in a completed project %s on %s sees only the read-only alert",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -508,8 +508,8 @@
           "no drag handle is rendered (no drag-and-drop in v1)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseEditor.test.tsx::REQ-012-TC-016 adds steps, and hides Move up on the first and Move down on the last",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -542,8 +542,8 @@
           "Edit of case 43 (Text): the heading shows case-id \"C43\"; the template is shown as the text \"Text\" and no element with testid case-template-input is in the DOM"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseEditor.test.tsx::REQ-012-TC-017 starts Add with the defaults and the Text fields",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -572,8 +572,8 @@
           "case-save is disabled until the response arrives"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseEditor.test.tsx::REQ-012-TC-018 sends only the changed fields and disables Save while pending",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -603,8 +603,8 @@
           "every typed value is still in its field and the URL is unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseEditor.test.tsx::REQ-012-TC-019 shows \"%s\" at %s and keeps the values",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -633,8 +633,8 @@
           "case-title-input still holds \"New\" and the URL is unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseEditor.test.tsx::REQ-012-TC-020 shows the read-only alert and keeps the form values",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -662,8 +662,8 @@
           "no add_case or update_case request was sent"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseEditor.test.tsx::REQ-012-TC-021 Cancel on %s stores nothing and returns",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -690,8 +690,8 @@
           "the app is on /cases/43 and case-title shows \"Login\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseEditor.test.tsx::REQ-012-TC-022 a successful save opens the case page of the saved case",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -722,8 +722,8 @@
           "project 2: no case-row, no cases-empty and no case-add"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryCases.test.tsx::REQ-012-TC-023 lists the cases of the selected section with C<id> and one Add case",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -752,8 +752,8 @@
           "999999, 8 and 9 show \"Not found\" (data-testid=\"not-found\")"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryCases.test.tsx::REQ-012-TC-024 defaults to the first section in tree order",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -781,8 +781,8 @@
           "exactly two get_cases requests are sent (offset 0 and 250)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryCases.test.tsx::REQ-012-TC-025 fetches get_cases in pages of 250 until _links.next is null",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -811,8 +811,8 @@
           "case-back links to /projects/<project>?section_id=<section>; no input element is rendered"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CasePage.test.tsx::REQ-012-TC-026 shows a Text case read-only with labels and \"-\" for empty values",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -841,8 +841,8 @@
           "no img, b, script or i element is created from case data and no alert runs"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CasePage.test.tsx::REQ-012-TC-027 shows text as text, never as HTML",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -870,8 +870,8 @@
           "both show \"Not found\" (data-testid=\"not-found\") with a link to /projects; no case-page fields are rendered"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CasePage.test.tsx::REQ-012-TC-028 shows \"Not found\" with a link to /projects for an unknown or deleted case",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -899,8 +899,8 @@
           "after Cancel the dialog is closed, the case page is unchanged and no delete_case request was sent"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CasePage.test.tsx::REQ-012-TC-029 asks \"Delete case C42 Login? Its history is deleted too.\" and Cancel sends no request",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -928,8 +928,8 @@
           "the app is on /projects/1?section_id=7"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CasePage.test.tsx::REQ-012-TC-030 Confirm sends delete_case and returns to the case’s section list",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -957,8 +957,8 @@
           "role=\"alert\" data-testid=\"case-delete-alert\" shows \"Field :case_id is not a valid ID.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CasePage.test.tsx::REQ-012-TC-031 closes the dialog and shows the message in an alert when the case is already gone",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -986,8 +986,8 @@
           "each case-history-time matches YYYY-MM-DD HH:mm"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CasePage.test.tsx::REQ-012-TC-032 shows one row per entry, newest first, with user, time and one row per change",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1017,8 +1017,8 @@
           "Text: estimate \"1h 30m\" (string) and custom_steps_separated null; Steps: estimate null, custom_steps and custom_expected null, custom_steps_separated an array of { content, expected }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-033 gives the AC10 shape for a Text and a Steps case",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1046,8 +1046,8 @@
           "the new case gets id 4, not 3"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-034 never reuses the ID of a deleted case, also the newest",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1075,8 +1075,8 @@
           "the delete fails and case 42 and its 3 history entries are all still there"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-035 deletes a case and its history in one transaction",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1105,8 +1105,8 @@
           "updated_on equals created_on; get_case returns the same case"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-036 with only a title stores the defaults and returns the case",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1142,8 +1142,8 @@
           "expect_created_200: 200; get_case returns the sent IDs, estimate normalised (\"5m\", \"1h 5m 10s\", \"1h 30m\", \"1000h\", or null), refs \"REQ-1\" or \"REQ-1, REQ-2\" or null, and the template fields as sent with the other template's fields null"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-037 row %i: template %i, priority %i, type %i, automation %i, %s, %s, %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1174,8 +1174,8 @@
           "get_cases for Demo still has size 1 and no history entry was added"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-038 rejects %s and stores nothing",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1202,8 +1202,8 @@
           "both 400 { \"error\": \"Field :section_id is not a valid ID.\" }; no case is stored"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-039 to an unknown or deleted section gives the not-a-valid-ID error",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1233,8 +1233,8 @@
           "C1 is unchanged and no case was added"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-040 %s %j is refused before any other check",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1292,8 +1292,8 @@
           "C1 is unchanged and no history entry was added"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-042 update_case switching Text to Steps is refused before the title check",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1321,8 +1321,8 @@
           "updated_on is 2000 and created_on still 1000"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-043 changes only the sent fields",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1352,8 +1352,8 @@
           "get_history_for_case C1 still has size 1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-044 that changes nothing returns 200, adds no history and keeps updated_on",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1381,8 +1381,8 @@
           "400 { \"error\": \"custom_expected is not used by the Steps template.\" }; C2 is unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-045 update_case on a Steps case checks the fields against the stored template",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1410,8 +1410,8 @@
           "200; get_case C2 has exactly 2 steps: { content \"C\", expected null }, { content \"A\", expected \"ok\" }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-046 replaces the whole steps list",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1439,8 +1439,8 @@
           "200; estimate is still \"1h 30m\" and no history entry was added"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-047 takes the estimate string of get_case back, so a read then write keeps it",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1468,8 +1468,8 @@
           "both 400 { \"error\": \"Field :case_id is not a valid ID.\" }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-048 on an unknown or deleted case gives the not-a-valid-ID error",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1499,8 +1499,8 @@
           "section_id=X and 999999: 400 { \"error\": \"Field :section_id is not a valid ID.\" }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-049 lists by section tree order then id, and filters to the direct cases",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1528,8 +1528,8 @@
           "the first response has 250 cases and _links.next set; the second has 1 case (the 251st) and _links.next null"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-050 pages at 250: case 251 is on the second page",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1556,8 +1556,8 @@
           "get_history_for_case returns size 1; the entry has user_id 3, created_on 2000 and changes in Fields order: title, template_id 1, priority_id 2, type_id 1, estimate \"1h 30m\", custom_automation_type 0, each with old null"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-051 add_case adds one entry with every non-null field, defaults included",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1586,8 +1586,8 @@
           "the second update has exactly two changes: estimate { old \"5m\", new \"1h 30m\" } then custom_steps_separated { old <3 steps>, new <2 steps> }; the first has priority_id { old 2, new 3 }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-052 each changing update adds one entry with only the changed fields, newest first",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1615,8 +1615,8 @@
           "each request is refused as stated and get_history_for_case for C1 and C7 still has size 1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-053 %s adds no history entry",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1645,8 +1645,8 @@
           "999999: 400 { \"error\": \"Field :case_id is not a valid ID.\" }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-054 get_history_for_case is readable by Viewer and refuses an unknown case",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1676,8 +1676,8 @@
           "in both rows get_history_for_case has 2 new entries, one per save, each with only its own changes"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-055 stale saves: the later write wins field by field, each with its own entry",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1708,8 +1708,8 @@
           "get_project Demo has case_count 1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-056 returns 200 {}; afterwards the case, its history and a second delete are not valid IDs and case_count drops by 1",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1749,8 +1749,8 @@
           "expect_ok_200: 200 with the case (AC10); expect_deleted_200: 200 {} and get_case C1 returns the not-a-valid-ID 400"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-057 %s %s, %s project, %s ID gives %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1779,8 +1779,8 @@
           "400 \"Title is required.\", \"Field foo is not accepted.\", \"Estimate must look like 30s, 5m or 1h 30m\" (not the read-only error); nothing changed"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-058 in a completed project %s %j gives the body error first",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1809,8 +1809,8 @@
           "the Tester rows get 400 \"Field :case_id is not a valid ID.\" and \"Field :section_id is not a valid ID.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-059 %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1838,8 +1838,8 @@
           "200; get_case returns title '<script>alert(1)</script>' and custom_preconds '<b>x</b> & y' exactly"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-060 stores and returns markup in text fields verbatim",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -2049,8 +2049,8 @@
           "updated_on is still 1000"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-062 %s equal to the stored value adds no history entry",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -2080,8 +2080,8 @@
           "the newest history entry has exactly one change for that field with new null (estimate: { old \"5m\", new null }; refs: { old \"REQ-1\", new null }; custom_steps: { old \"Open\", new null })"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-012-TC-063 %s clears the field and records the change",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -2115,8 +2115,8 @@
           "order: (template 2) custom_steps 5 → \"custom_steps is not used by the Steps template.\" (other template first); (template 1) custom_steps 5 and custom_expected 5 → \"Steps must be text.\" (custom_steps before custom_expected); 101 entries with entry 50 'x' → \"Step 50 must be an object with text content and expected result.\" (object check before the count); 101 entries with step 1 blank → \"A case can have at most 100 steps.\" (count before blank content)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-012-TC-064 %s is refused",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -2148,8 +2148,8 @@
           "Demo last_activity_on is still 1000 after the delete, the 400 and the 403; Done last_activity_on is still 1000 after the read-only refusal"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/cases.int.test.ts::REQ-010-TC-030 %s leaves last activity at %i",
+      "status": "automated",
       "tcm_id": null
     }
   ]
