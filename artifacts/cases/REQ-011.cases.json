@@ -29,8 +29,8 @@
           "251 x 'a' and ' ' + 251 x 'a' give exactly \"Name must be at most 250 characters.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/sections.test.ts::REQ-011-TC-001 %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -60,8 +60,8 @@
           "the 50-section chain comes out in chain order with depths 0 to 49 and no error (no recursion or depth limit)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/sections.test.ts::REQ-011-TC-002 orders depth first with siblings by display_order",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -91,8 +91,8 @@
           "parent_id = null with after_id = B, parent_id = B with after_id = null, and both absent (current parent, first place) are valid"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/sections.test.ts::REQ-011-TC-003 rejects %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -124,8 +124,8 @@
           "move 'S2' gives S1, S3, S4 = 1, 2, 3 and T1, T2, S2 = 1, 2, 3"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/sections.test.ts::REQ-011-TC-004 %s renumbers 1..n without gaps",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -156,8 +156,8 @@
           "for 'Lockout' it reads exactly \"Delete section Lockout? This deletes 0 subsections and 1 cases.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-005 asks for confirmation of %s with the subtree counts",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -187,8 +187,8 @@
           "the 'Login' row is still shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-006 Cancel closes the confirmation and sends no request",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -217,8 +217,8 @@
           "the 'Login' and 'Errors' rows are gone and 'Admin' is shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-007 Confirm sends delete_section and removes the row and its subtree",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -250,8 +250,8 @@
           "in every row section-row and section-name are shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-008 %s, project completed: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -281,8 +281,8 @@
           "'A1' (an only child) has neither"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-009 renders Move up not on the first sibling and Move down not on the last",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -312,8 +312,8 @@
           "'B' down sends move_section/{B} { parent_id: null, after_id: C }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-010 %s on %s sends move_section",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -343,8 +343,8 @@
           "over 'A' and 'A1' no drop target is offered and no request is sent"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-011 dropping A on %s sends move_section",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -374,8 +374,8 @@
           "no pointer event was used"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-012 the keyboard drops C on %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -404,8 +404,8 @@
           "the order is still 'A', 'B', 'C'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-013 Escape cancels the keyboard move without a request",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -433,8 +433,8 @@
           "the second sends { name: 'A2', parent_id: A }; the form closes and 'A2' is shown after 'A1' with data-depth=\"1\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-014 Add section sends no parent and shows the new row last",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -463,8 +463,8 @@
           "a second click sends no second add_section request"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-015 disables Save while the request is pending",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -494,8 +494,8 @@
           "no new section-row is shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-016 shows a name error inline and keeps the form with its value",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -523,8 +523,8 @@
           "no add_section request is sent"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-017 Cancel closes the form and sends no request",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -554,8 +554,8 @@
           "after the 200 the row's section-name shows 'Sign in'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-018 opens the form with the name and saves update_section with the name only",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -584,8 +584,8 @@
           "each row is indented more than a row of lower depth"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-019 shows one row per section in tree order, with its name and depth",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -614,8 +614,8 @@
           "no section-row and no section-add is in the DOM"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-020 shows \"No sections yet.\" to a Viewer, without an Add section control",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -643,8 +643,8 @@
           "the app shows the repository page for project 7"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-021 links the project name on the projects list to its repository page",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -672,8 +672,8 @@
           "no section-row and no sections-empty is rendered"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-022 shows \"Not found\" with a link to /projects for an unknown project",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -702,8 +702,8 @@
           "the form stays open with 'Login' and the URL is unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/RepositoryPage.test.tsx::REQ-011-TC-023 shows the read-only alert, keeps the form values and stays on the page",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -731,8 +731,8 @@
           "'Login' > 'Login' and the other project's 'Login' are stored"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-024 refuses a second sibling: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -761,8 +761,8 @@
           "all 3 sections and 9 cases are still stored, with their display_order unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-025 leaves every section and case in place when the delete fails part way",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -793,8 +793,8 @@
           "get_section for each returned id returns the same object"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-026 returns the new section at the top level, last among its siblings",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -826,8 +826,8 @@
           "after each 400 get_sections shows no new section"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-027 rejects %s and stores nothing",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -856,8 +856,8 @@
           "nothing is stored in 'Demo' or 'Other'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-028 rejects %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -886,8 +886,8 @@
           "'A' has exactly one child, 'login'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-029 answers the clash when a sibling appears between the check and the write",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -919,8 +919,8 @@
           "the 3 cases are no longer stored"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-030 deletes the subtree and its cases and then answers not a valid ID",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -948,8 +948,8 @@
           "get_projects shows 'Demo' case_count 1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-031 drops case_count by the cases of the deleted subtree",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -980,8 +980,8 @@
           "after each row get_project shows 'Demo' last_activity_on unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-032 %s leaves last_activity_on unchanged",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1021,8 +1021,8 @@
           "expect_deleted_200: 200 {}; get_section for S and each subsection returns 400 \"Field :section_id is not a valid ID.\"; case_count drops by the subtree's cases only (0 or 2); 'Keep' and its case remain"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-033 %s, %s, %s project: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1061,8 +1061,8 @@
           "expect_ok_200: 200 with the section as AC6"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-034 %s, %s, %s project, %s ID: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1092,8 +1092,8 @@
           "none returns the read-only error, and nothing changes"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-035 in a completed project %s is a body error, not read-only",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1126,8 +1126,8 @@
           "after each 400 get_section shows the section unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-036 renames %s and keeps the section in place",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1163,8 +1163,8 @@
           "get_sections returns the AC6 tree order after each row"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-037 moves %s with its subtree and renumbers",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1197,8 +1197,8 @@
           "after each 400 get_sections is unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-038 rejects %s and changes nothing",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1227,8 +1227,8 @@
           "each entry has exactly id, project_id, parent_id, name, depth, display_order"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-039 %s gets the paginated envelope in tree order",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1256,8 +1256,8 @@
           "get_sections: 400 { \"error\": \"Field :project_id is not a valid ID.\" }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-040 answers not a valid ID for an ID that was never assigned",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1286,8 +1286,8 @@
           "the delete returns 200 {} and case_count becomes 0"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-041 lists every depth, each page within 1 s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1321,8 +1321,8 @@
           "nothing is changed in any row"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-042 %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1356,8 +1356,8 @@
           "get_sections lists only 'A' and 'New'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/sections.int.test.ts::REQ-011-TC-043 never reuses a deleted ID and refuses every write on it",
+      "status": "automated",
       "tcm_id": null
     },
     {
