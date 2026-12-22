@@ -820,7 +820,7 @@
         "when": "the agent opens /projects and reads computed styles",
         "then": [
           "page-title: color rgb(27, 58, 87), font-size 28px, font-weight 600",
-          "title-band: background-color rgb(243, 248, 253), border-bottom-width 1px"
+          "title-band: background-color rgb(243, 248, 253), border-bottom-width 1px (computed value snapped to device pixels, see the step)"
         ]
       },
       "steps": [
@@ -849,7 +849,7 @@
         },
         {
           "action": "Read getComputedStyle of title-band",
-          "expected": "background-color rgb(243, 248, 253) and border-bottom-width 1px"
+          "expected": "background-color rgb(243, 248, 253) and border-bottom-width floor(devicePixelRatio) / devicePixelRatio px (1px at ratio 1, 0.571429px at 1.75)"
         }
       ],
       "automation": "browser-run",

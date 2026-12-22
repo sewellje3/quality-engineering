@@ -1,12 +1,12 @@
 ---
 req: REQ-040
 title: Design tokens and theme
-status: ready
+status: in-dev
 round: 3
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-21T23:55:14.608Z
+signoff_at: 2026-12-22T20:00:12.675Z
 req_hash: 73b5aef9e3e12f46
-cases_hash: be2af9f8dfe10330
+cases_hash: 7d277682bbfe3dfc
 ---
 
 ## Source
@@ -26,6 +26,7 @@ Chat 2026-12-21, owner option B (Jeff Sewell). Epic record `artifacts/refinement
 - [x] EPIC-E Q7 declined (no axe check in J1 for v1), see EPIC-E/epic.md Decisions.
 
 ## Decisions
+- 2026-12-22 Jeff Sewell (chat): approved amending the pixel expectations of REQ-040-TC-020, 021 and 023 (outline width and offset) to the value Chrome snaps to whole device pixels; specified values unchanged.
 - 2026-12-21 Jeff Sewell: confirmed all Assumptions (token and base file paths, scale values, extra colour tokens, focus ring) at sign-off.
 - Owner decisions 2026-12-21 in EPIC-E/epic.md (palette, layout, widths, dark mode out, split, status pairs, header wording, project-scoped nav, colours-only scan, nav order, load error in the shell).
 - 2026-12-21 Jeff Sewell: visual checks (computed colours, focus ring, no sideways scroll at 1024 and 1440, title wrapping) = agent browser-run cases in Claude in Chrome plus L1 tests on the CSS and source text; no new automated browser tests, no change to signed-off J1 or J2 cases; WebKit by hand. Browser-run cases are L4-style with steps, not journeys J1 to J5: a bindings §7 item for human approval at sign-off.
