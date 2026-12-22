@@ -1,7 +1,7 @@
 ---
 req: REQ-005
 title: Sessions
-status: ready
+status: done
 round: 3
 issue: 
 signoff_by: Jeff Sewell
