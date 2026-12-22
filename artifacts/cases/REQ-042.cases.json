@@ -127,7 +127,7 @@
         "when": "/projects/1 is rendered, then the get_project promise is resolved",
         "then": [
           "before it resolves: page-title is \"Loading\", the second breadcrumb-item is \"Loading\" and is not a link, document.title is \"Loading\"",
-          "after it resolves, in the same render: page-title is \"Demo\", the second breadcrumb-item is a link \"Demo\" to /projects/1, document.title is \"Demo\"",
+          "after it resolves, in the same render: page-title is \"Demo\", the second breadcrumb-item is \"Demo\", not a link, with aria-current=\"page\", document.title is \"Demo\"",
           "no render shows the title \"Demo\" with the breadcrumb item \"Loading\" or the other way round"
         ]
       },

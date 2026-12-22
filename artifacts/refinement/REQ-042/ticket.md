@@ -4,9 +4,9 @@ title: Page title pattern
 status: in-dev
 round: 3
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-22T20:00:13.304Z
+signoff_at: 2026-12-22T20:37:39.142Z
 req_hash: 1fa79566abcae769
-cases_hash: e8c3b01e1c418d7f
+cases_hash: 142dd186d099b77c
 ---
 
 ## Source
@@ -25,9 +25,10 @@ Chat 2026-12-21, owner option B (Jeff Sewell). Epic record `artifacts/refinement
 
 ## Open questions
 - [x] EPIC-E Q7 declined (no axe check in J1 for v1), see EPIC-E/epic.md Decisions.
-- [ ] **Blocker** Q: REQ-042-TC-004 contradicts REQ-042.AC3 and REQ-042-TC-005. On the Repository (`/projects/1`) the items are `Projects / <project name>`, so the project item is the last one: AC3 says it is not a link and has `aria-current="page"`, and TC-005 expects the same ("Demo" is a link "except where it is the last item"). TC-004 expects that second item, after load, to be a link "Demo" to `/projects/1`. No build can pass both. Proposed fix (cases only, AC3 unchanged; needs a new sign-off): in TC-004's second Then, replace "is a link \"Demo\" to /projects/1" with "is \"Demo\", not a link, with aria-current=\"page\"". (Raised at dev start, 2026-12-22; no code written.)
+- [x] **Blocker** Q: REQ-042-TC-004 contradicts REQ-042.AC3 and REQ-042-TC-005. On the Repository (`/projects/1`) the items are `Projects / <project name>`, so the project item is the last one: AC3 says it is not a link and has `aria-current="page"`, and TC-005 expects the same ("Demo" is a link "except where it is the last item"). TC-004 expects that second item, after load, to be a link "Demo" to `/projects/1`. No build can pass both. Proposed fix (cases only, AC3 unchanged; needs a new sign-off): in TC-004's second Then, replace "is a link \"Demo\" to /projects/1" with "is \"Demo\", not a link, with aria-current=\"page\"". (Raised at dev start, 2026-12-22; no code written.)
 
 ## Decisions
+- 2026-12-22 Jeff Sewell (chat): approved amending REQ-042-TC-004 so the loaded project item on the Repository is "Demo", not a link, with aria-current="page" (AC3 unchanged), and re-signing.
 - 2026-12-22 Jeff Sewell (chat): approved amending the pixel expectations of REQ-042-TC-027 (bottom border width) to the value Chrome snaps to whole device pixels; specified values unchanged.
 - Owner decisions 2026-12-21 in EPIC-E/epic.md (palette, layout, widths, dark mode out, split, status pairs, header wording, project-scoped nav, colours-only scan, nav order, load error in the shell).
 - 2026-12-21 Jeff Sewell: visual checks (computed colours, focus ring, no sideways scroll at 1024 and 1440, title wrapping) = agent browser-run cases in Claude in Chrome plus L1 tests on the CSS and source text; no new automated browser tests, no change to signed-off J1 or J2 cases; WebKit by hand. Browser-run cases are L4-style with steps, not journeys J1 to J5: a bindings §7 item for human approval at sign-off.
