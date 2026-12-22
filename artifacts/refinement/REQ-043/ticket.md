@@ -1,7 +1,7 @@
 ---
 req: REQ-043
 title: Colour scan and retrofit of existing pages
-status: in-test
+status: done
 round: 3
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-21T23:56:07.013Z
