@@ -1,0 +1,345 @@
+{
+  "run_id": "2026-12-22-REQ-043-1",
+  "executor": "claude-in-chrome",
+  "base_url": "http://localhost:5173",
+  "started": "2026-12-22T21:30:54.633Z",
+  "finished": "2026-12-22T21:33:24.892Z",
+  "results": [
+    {
+      "case_key": "REQ-043-TC-021",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "/signin shows the Sign in form; signin-submit visible.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "color rgb(255, 255, 255); background-color rgb(31, 94, 158).",
+          "evidence": "evidence/REQ-043-TC-021/step-02-passed.jpg"
+        }
+      ],
+      "comment": "No application console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-043-TC-021/step-02-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-043-TC-022",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "The Sign in form is shown. Chrome autofilled a saved test login; both fields were cleared (length 0).",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "'Email is required' is shown under Email.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "color rgb(155, 28, 28); background-color rgb(255, 255, 255).",
+          "evidence": "evidence/REQ-043-TC-022/step-03-passed.jpg"
+        }
+      ],
+      "comment": "No application console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-043-TC-022/step-03-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-043-TC-023",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "The Sign in form is shown.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The alert 'Invalid email or password' is shown above the form.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "color rgb(155, 28, 28); background-color rgb(253, 236, 236).",
+          "evidence": "evidence/REQ-043-TC-023/step-03-passed.jpg"
+        }
+      ],
+      "comment": "No application console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-043-TC-023/step-03-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-043-TC-024",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "The Sign in form is shown.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "window.fetch replaced in the page; no visible change.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Clicked Sign in; the button became disabled, the page stayed on /signin.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Read about 2 s after the click: disabled present; color rgb(79, 109, 138); background-color rgb(227, 238, 249).",
+          "evidence": "evidence/REQ-043-TC-024/step-04-passed.jpg"
+        }
+      ],
+      "comment": "No application console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-043-TC-024/step-04-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-043-TC-025",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "The Sign in form is shown.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The app shell (side-nav) is shown with the name Ada Admin.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "/projects shows 'Add project'.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "color rgb(255, 255, 255); background-color rgb(31, 94, 158).",
+          "evidence": "evidence/REQ-043-TC-025/step-04-passed.jpg"
+        }
+      ],
+      "comment": "No application console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-043-TC-025/step-04-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-043-TC-026",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Project 'REQ-043 colours' created (200, id 8).",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The Sign in form is shown.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The app shell (side-nav) is shown with the name Ada Admin. Session of TC-025 reused.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "8 project links listed on /projects.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "First project-link ('Demo project') color rgb(31, 94, 158).",
+          "evidence": "evidence/REQ-043-TC-026/step-05-passed.jpg"
+        }
+      ],
+      "comment": "No application console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-043-TC-026/step-05-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-043-TC-027",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Project id 8, sections A and B, case 'Colour case' (id 3): each call 200.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The Sign in form is shown.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The app shell (side-nav) is shown with the name Lee Lead.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "/cases/3 shows 'Delete'.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "color rgb(27, 58, 87); background-color rgb(255, 255, 255); border-top-color rgb(79, 109, 138) (solid, 0.571429px at devicePixelRatio 1.75).",
+          "evidence": "evidence/REQ-043-TC-027/step-05-passed.jpg"
+        }
+      ],
+      "comment": "No application console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-043-TC-027/step-05-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-043-TC-028",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Same project 8 with sections A and B (see Notes).",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The Sign in form is shown.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The app shell (side-nav) is shown with the name Lee Lead. Session of TC-027 reused.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "/projects/8 lists sections 'A' and 'B' (2 section-row).",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Row 'A' focused with focus(), Space pressed; section-drop-position shows 'Moving A'.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "color rgb(27, 58, 87).",
+          "evidence": "evidence/REQ-043-TC-028/step-06-passed.jpg"
+        },
+        {
+          "status_id": 1,
+          "actual": "After Escape section-drop-position is not in the page.",
+          "evidence": "evidence/REQ-043-TC-028/step-07-passed.jpg"
+        }
+      ],
+      "comment": "No application console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-043-TC-028/step-06-passed.jpg",
+        "evidence/REQ-043-TC-028/step-07-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-043-TC-029",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Project 8 completed with update_project {is_completed:true}: 200.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The Sign in form is shown.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The app shell (side-nav) is shown with the name Tess Tester.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "/projects/8 shows project-completed-badge 'Completed'.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "color rgb(30, 107, 58); background-color rgb(230, 244, 234).",
+          "evidence": "evidence/REQ-043-TC-029/step-05-passed.jpg"
+        }
+      ],
+      "comment": "No application console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-043-TC-029/step-05-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-043-TC-030",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Project 8 completed with update_project {is_completed:true}: 200; case id 3.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The Sign in form is shown.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "The app shell (side-nav) is shown with the name Lee Lead. Session of TC-028 reused.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "/cases/3/edit shows readonly-alert 'This project is completed and is read-only.'; no form and no inputs.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "color rgb(155, 28, 28); background-color rgb(253, 236, 236).",
+          "evidence": "evidence/REQ-043-TC-030/step-05-passed.jpg"
+        }
+      ],
+      "comment": "No application console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-043-TC-030/step-05-passed.jpg"
+      ]
+    }
+  ]
+}
