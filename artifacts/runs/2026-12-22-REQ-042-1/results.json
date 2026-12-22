@@ -1,0 +1,114 @@
+{
+  "run_id": "2026-12-22-REQ-042-1",
+  "executor": "claude-in-chrome",
+  "base_url": "http://localhost:5173",
+  "started": "2026-12-22T21:02:40.617Z",
+  "finished": "2026-12-22T21:04:24.000Z",
+  "results": [
+    {
+      "case_key": "REQ-042-TC-027",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "/projects opened; page-title \"Projects\", inside title-band; one h1.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "color rgb(27, 58, 87), font-size 28px, font-weight 600.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "background-color rgb(243, 248, 253), border-bottom-width 0.571429px (devicePixelRatio 1.75), solid rgb(201, 221, 242).",
+          "evidence": "evidence/REQ-042-TC-027/step-03-passed.jpg"
+        }
+      ],
+      "comment": "No console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-042-TC-027/step-03-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-042-TC-028",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Clicked the \"Demo-1797973360617\" link; /projects/4 shows page-title \"Demo-1797973360617\".",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Reloaded with F5 (navigation type \"reload\"): page-title \"Demo-1797973360617\", document.title \"Demo-1797973360617\".",
+          "evidence": "evidence/REQ-042-TC-028/step-02-passed.jpg"
+        }
+      ],
+      "comment": "No console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-042-TC-028/step-02-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-042-TC-029",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Viewport 1024 x 717. Opened from /projects; page-title is the full 80-character name.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Document scrollWidth 1024 / clientWidth 1024. page-title 736/736, height 74.3 (2 lines), right 1000.0. Breadcrumb item 506/506, height 18.3 (1 line: it fits), right 840.5. app-content right 1024.0. text-overflow clip on both.",
+          "evidence": "evidence/REQ-042-TC-029/step-02-passed.jpg"
+        },
+        {
+          "status_id": 1,
+          "actual": "Viewport 1440 x 717. Document 1440/1440. page-title 1041/1041, right 1304.9. Breadcrumb item 506/506, right 840.5. app-content right 1440.0. text-overflow clip on both.",
+          "evidence": "evidence/REQ-042-TC-029/step-03-passed.jpg"
+        }
+      ],
+      "comment": "All step expectations met. The scenario \"then\" line also says the breadcrumb item is \"wrapped onto more than one line at 1024 px\"; it was on one line there (506 px of text in a 736 px column). Step 2 and AC5 (\"when needed\") do not require it. Case wording for qa-test-design to review.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-042-TC-029/step-02-passed.jpg",
+        "evidence/REQ-042-TC-029/step-03-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-042-TC-030",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Viewport 1024 x 717. Opened from /projects; page-title is 80 characters, all W.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Document 1024/1024. page-title 736/736, height 111.4 (3 lines), right 1000.0. Breadcrumb item 736/736, height 36.6 (2 lines), right 1000.0. app-content right 1024.0. text-overflow clip on both.",
+          "evidence": "evidence/REQ-042-TC-030/step-02-passed.jpg"
+        },
+        {
+          "status_id": 1,
+          "actual": "Viewport 1440 x 717. Document 1440/1440. page-title 1152/1152, height 74.3, right 1416.0. Breadcrumb item 1046/1046, right 1380.4. app-content right 1440.0. text-overflow clip on both.",
+          "evidence": "evidence/REQ-042-TC-030/step-03-passed.jpg"
+        }
+      ],
+      "comment": "No console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-042-TC-030/step-02-passed.jpg",
+        "evidence/REQ-042-TC-030/step-03-passed.jpg"
+      ]
+    }
+  ]
+}
