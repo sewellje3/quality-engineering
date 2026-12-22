@@ -1,7 +1,7 @@
 ---
 req: REQ-004
 title: Sign-in lockout
-status: ready
+status: done
 round: 2
 issue: 
 signoff_by: Jeff Sewell
