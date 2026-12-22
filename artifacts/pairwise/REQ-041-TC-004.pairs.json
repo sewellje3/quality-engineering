@@ -1,0 +1,371 @@
+{
+  "feature": "REQ-041 navItemsFor(role, pageRoutes, projectContext): which nav items, in which order, with which hrefs; pageRoutes are fake lists, independent of the real PAGE_ROUTES",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "395f2684e03b5e23",
+  "strength": "full",
+  "parameters": [
+    "role",
+    "pageRoutes",
+    "projectContext"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "role": "Admin",
+        "pageRoutes": "base",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects_users"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "role": "Admin",
+        "pageRoutes": "base",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_users"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "role": "Admin",
+        "pageRoutes": "base_runs",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects_users"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "role": "Admin",
+        "pageRoutes": "base_runs",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_runs_users"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "role": "Admin",
+        "pageRoutes": "base_milestones",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects_users"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "role": "Admin",
+        "pageRoutes": "base_milestones",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_milestones_users"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "role": "Admin",
+        "pageRoutes": "base_runs_milestones",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects_users"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "role": "Admin",
+        "pageRoutes": "base_runs_milestones",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_runs_milestones_users"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "role": "Lead",
+        "pageRoutes": "base",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "role": "Lead",
+        "pageRoutes": "base",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "role": "Lead",
+        "pageRoutes": "base_runs",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "role": "Lead",
+        "pageRoutes": "base_runs",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_runs"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "role": "Lead",
+        "pageRoutes": "base_milestones",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "role": "Lead",
+        "pageRoutes": "base_milestones",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_milestones"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "role": "Lead",
+        "pageRoutes": "base_runs_milestones",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "role": "Lead",
+        "pageRoutes": "base_runs_milestones",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_runs_milestones"
+      ]
+    },
+    {
+      "id": 17,
+      "values": {
+        "role": "Tester",
+        "pageRoutes": "base",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 18,
+      "values": {
+        "role": "Tester",
+        "pageRoutes": "base",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases"
+      ]
+    },
+    {
+      "id": 19,
+      "values": {
+        "role": "Tester",
+        "pageRoutes": "base_runs",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 20,
+      "values": {
+        "role": "Tester",
+        "pageRoutes": "base_runs",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_runs"
+      ]
+    },
+    {
+      "id": 21,
+      "values": {
+        "role": "Tester",
+        "pageRoutes": "base_milestones",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 22,
+      "values": {
+        "role": "Tester",
+        "pageRoutes": "base_milestones",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_milestones"
+      ]
+    },
+    {
+      "id": 23,
+      "values": {
+        "role": "Tester",
+        "pageRoutes": "base_runs_milestones",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 24,
+      "values": {
+        "role": "Tester",
+        "pageRoutes": "base_runs_milestones",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_runs_milestones"
+      ]
+    },
+    {
+      "id": 25,
+      "values": {
+        "role": "Viewer",
+        "pageRoutes": "base",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 26,
+      "values": {
+        "role": "Viewer",
+        "pageRoutes": "base",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases"
+      ]
+    },
+    {
+      "id": 27,
+      "values": {
+        "role": "Viewer",
+        "pageRoutes": "base_runs",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 28,
+      "values": {
+        "role": "Viewer",
+        "pageRoutes": "base_runs",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_runs"
+      ]
+    },
+    {
+      "id": 29,
+      "values": {
+        "role": "Viewer",
+        "pageRoutes": "base_milestones",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 30,
+      "values": {
+        "role": "Viewer",
+        "pageRoutes": "base_milestones",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_milestones"
+      ]
+    },
+    {
+      "id": 31,
+      "values": {
+        "role": "Viewer",
+        "pageRoutes": "base_runs_milestones",
+        "projectContext": "none"
+      },
+      "expect": [
+        "expect_projects"
+      ]
+    },
+    {
+      "id": 32,
+      "values": {
+        "role": "Viewer",
+        "pageRoutes": "base_runs_milestones",
+        "projectContext": "project_7"
+      },
+      "expect": [
+        "expect_projects_cases_runs_milestones"
+      ]
+    }
+  ],
+  "coverage": {
+    "exhaustive": 32,
+    "valid_rows": 32,
+    "excluded_by_constraints": 0
+  },
+  "warnings": []
+}

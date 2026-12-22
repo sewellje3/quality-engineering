@@ -1,0 +1,1021 @@
+{
+  "req": "REQ-042",
+  "generated": "2026-12-21",
+  "cases": [
+    {
+      "key": "REQ-042-TC-001",
+      "title": "Each page with a fixed title shows exactly one h1 in the title band with its AC2 text and the same tab title",
+      "section": "Look and feel/Page title",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC1",
+        "REQ-042.AC2",
+        "REQ-042.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The title is rendered by React components; a jsdom render with a mocked router and fetch sees the DOM and document.title with no server.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin is the known user (GET /api/auth/me mocked 200)",
+          "get_project 1 is mocked as project 'Demo', get_sections returns one section with ID 1"
+        ],
+        "when": "each route is rendered: /projects · /admin/users · /projects/1/cases/new?section_id=1",
+        "then": [
+          "/projects: exactly one level-1 heading, data-testid page-title, text \"Projects\", inside title-band, the first element of app-content",
+          "/admin/users: exactly one level-1 heading \"Users\", same place",
+          "/projects/1/cases/new?section_id=1: exactly one level-1 heading \"Add case\", same place",
+          "on each route document.title equals the page-title text exactly"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-002",
+      "title": "Sign in shows the title 'Sign in' in the plain column, with no shell, both while its own auth/me is pending and after a 401",
+      "section": "Look and feel/Page title",
+      "persona": "PER-005",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC1",
+        "REQ-042.AC2",
+        "REQ-042.AC3",
+        "REQ-042.AC4",
+        "REQ-042.AC8"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Component render in jsdom with GET /api/auth/me mocked 401 shows the Sign in DOM and document.title; no server needed.",
+      "scenario": {
+        "given": [
+          "PER-005 Signed-out visitor"
+        ],
+        "when": "/signin is rendered for each GET /api/auth/me outcome: pending (never resolves) · 401",
+        "then": [
+          "both rows: exactly one level-1 heading, page-title, text \"Sign in\", inside title-band, the first element of app-content-plain",
+          "both rows: document.title is \"Sign in\" and no page-title \"Loading\" is rendered",
+          "both rows: app-shell, side-nav and breadcrumb are not in the DOM"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-003",
+      "title": "Case page and Edit case show 'Case C7' and 'Edit case C7' at once, while get_case is still pending",
+      "section": "Look and feel/Page title",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC2",
+        "REQ-042.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The title comes from the URL segment in a component; jsdom with a never-resolving get_case mock shows the title before load.",
+      "scenario": {
+        "given": [
+          "PER-002 Test Lead is the known user",
+          "get_case 7 is mocked as a request that stays pending"
+        ],
+        "when": "each route is rendered: /cases/7 · /cases/7/edit",
+        "then": [
+          "/cases/7: page-title text is \"Case C7\" and document.title is \"Case C7\"",
+          "/cases/7/edit: page-title text is \"Edit case C7\" and document.title is \"Edit case C7\"",
+          "both routes: exactly one level-1 heading, page-title, inside title-band, the first element of app-content"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-004",
+      "title": "Repository title, breadcrumb project item and tab title change from 'Loading' to the project name together",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC2",
+        "REQ-042.AC3",
+        "REQ-042.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The pending to loaded transition is component state driven by a fetch; a controllable fetch mock in jsdom shows both states.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user",
+          "get_project 1 is mocked with a promise the test resolves to project 'Demo'"
+        ],
+        "when": "/projects/1 is rendered, then the get_project promise is resolved",
+        "then": [
+          "before it resolves: page-title is \"Loading\", the second breadcrumb-item is \"Loading\" and is not a link, document.title is \"Loading\"",
+          "after it resolves, in the same render: page-title is \"Demo\", the second breadcrumb-item is a link \"Demo\" to /projects/1, document.title is \"Demo\"",
+          "no render shows the title \"Demo\" with the breadcrumb item \"Loading\" or the other way round"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-005",
+      "title": "Breadcrumb of each project page has the AC3 items, links, current item and hidden separator",
+      "section": "Look and feel/Page title",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Breadcrumb structure and attributes are DOM output of one component; jsdom with mocked data sees all of it.",
+      "scenario": {
+        "given": [
+          "PER-002 Test Lead is the known user",
+          "project 1 'Demo' with section 1 and case 7 in it, all mocked as loaded"
+        ],
+        "when": "each route is rendered: /projects/1 · /projects/1/cases/new?section_id=1 · /cases/7 · /cases/7/edit",
+        "then": [
+          "breadcrumb is a nav with aria-label \"Breadcrumb\" holding an ol, above page-title inside title-band",
+          "breadcrumb-item texts in order: /projects/1 → \"Projects\", \"Demo\"; Add case → \"Projects\", \"Demo\", \"Add case\"; /cases/7 → \"Projects\", \"Demo\", \"Case C7\"; /cases/7/edit → \"Projects\", \"Demo\", \"Edit case C7\"",
+          "\"Projects\" is a link to /projects; \"Demo\" is a link to /projects/1 (except where it is the last item)",
+          "the last item is not a link, has aria-current=\"page\" and the same text as page-title",
+          "each separator \"/\" is aria-hidden and is not inside any breadcrumb-item"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-006",
+      "title": "Case page breadcrumb shows 'Projects / Loading / Case C7' until the case has loaded, then the project link",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC3"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The before and after load states are component state driven by a controllable fetch mock in jsdom.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user",
+          "get_case 7 is mocked with a promise the test resolves to case 7 in project 1 'Demo'"
+        ],
+        "when": "/cases/7 is rendered, then the get_case (and get_project) promises are resolved",
+        "then": [
+          "before: breadcrumb-items are \"Projects\", \"Loading\", \"Case C7\"; \"Loading\" is not a link and no link has an href containing 'undefined'",
+          "after: breadcrumb-items are \"Projects\", \"Demo\", \"Case C7\"; \"Demo\" links to /projects/1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-007",
+      "title": "Pages with no project context have no breadcrumb element",
+      "section": "Look and feel/Page title",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Presence of an element is DOM output of a component render in jsdom.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin is the known user"
+        ],
+        "when": "each route is rendered: /projects · /admin/users",
+        "then": [
+          "breadcrumb is not in the DOM on either route"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-008",
+      "title": "A malformed case ID shows 'Page not found' with no data request",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC2",
+        "REQ-042.AC8"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The ID check is the shared positiveInteger function used by the page component; jsdom with a fetch spy shows the title and that no request was sent.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user",
+          "fetch is a spy"
+        ],
+        "when": "each route is rendered: /cases/abc · /cases/007 · /cases/9007199254740993 · /cases/abc/edit",
+        "then": [
+          "page-title is \"Page not found\" and document.title is \"Page not found\" on every route",
+          "the content shows \"Not found\" (data-testid not-found)",
+          "no request to /api/v2/get_case/... is sent",
+          "no render has a page-title starting with \"Case C\" or \"Edit case C\"",
+          "no breadcrumb element is in the DOM"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-009",
+      "title": "Viewer on Edit case with a malformed ID gets the forbidden page, as the role check comes first",
+      "section": "Look and feel/Page title",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC2",
+        "REQ-042.AC8"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The order of the role check and the ID check is decided in the page component before any request; jsdom with a fetch spy observes it.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer is the known user",
+          "fetch is a spy"
+        ],
+        "when": "/cases/abc/edit is rendered",
+        "then": [
+          "the forbidden page is shown (data-testid forbidden)",
+          "page-title is \"Not allowed\" and document.title is \"Not allowed\"",
+          "no request to /api/v2/get_case/... is sent"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-010",
+      "title": "positiveInteger in packages/core accepts only positive safe integers with no leading zero",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC2"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "A pure function in packages/core with no I/O, shared by the API and the UI.",
+      "scenario": {
+        "given": [
+          "positiveInteger from packages/core"
+        ],
+        "when": "it is called for each row: '1' · '7' · '9007199254740991' · '0' · '007' · '-1' · '1.5' · 'abc' · '' · '9007199254740992' · '9007199254740993'",
+        "then": [
+          "'1' → 1, '7' → 7, '9007199254740991' → 9007199254740991",
+          "'0', '007', '-1', '1.5', 'abc', '', '9007199254740992' and '9007199254740993' → null"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-011",
+      "title": "States with no known user show the Screen states title in the plain column",
+      "section": "Look and feel/Page title",
+      "persona": "PER-005",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC8",
+        "REQ-042.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The app-level state is decided by the GET /api/auth/me mock in jsdom; the title band is DOM output.",
+      "scenario": {
+        "given": [
+          "PER-005 Signed-out visitor opening /projects"
+        ],
+        "when": "the app is rendered for each GET /api/auth/me outcome: pending · 500 at app load",
+        "then": [
+          "pending: exactly one page-title \"Loading\" in title-band inside app-content-plain; document.title \"Loading\"; no side-nav",
+          "500: exactly one page-title \"Something went wrong\" in title-band inside app-content-plain; app-load-error is shown; document.title \"Something went wrong\"; no side-nav"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-012",
+      "title": "States with a known user show the Screen states title inside the shell",
+      "section": "Look and feel/Page title",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC8",
+        "REQ-042.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Each state comes from a mocked response in jsdom; the title band and document.title are DOM output.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer is the known user"
+        ],
+        "when": "each state is rendered: /admin/users (forbidden) · /projects/999 with get_project 400 (Not found) · /projects with an Auth notice re-check answering 500 (load error)",
+        "then": [
+          "forbidden: one page-title \"Not allowed\" in title-band inside app-content; forbidden shows \"You do not have permission to view this page.\" and the link \"Go to Projects dashboard\" (forbidden-home-link)",
+          "Not found: one page-title \"Page not found\"; the content shows \"Not found\" (not-found)",
+          "load error: one page-title \"Something went wrong\"; app-load-error is shown",
+          "document.title equals the page-title in each state"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-013",
+      "title": "Forbidden, Not found and load error on a project route have no breadcrumb",
+      "section": "Look and feel/Page title",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC3",
+        "REQ-042.AC8"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Screen states overriding Project context is a rendering rule; jsdom with mocked responses observes it.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer is the known user"
+        ],
+        "when": "each state is rendered: /projects/1/cases/new?section_id=1 (forbidden) · /projects/999 after get_project 400 · /cases/7 after a re-check answering 500",
+        "then": [
+          "breadcrumb is not in the DOM in any of the three states"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-014",
+      "title": "When a page's own title-source request fails, the title is 'Something went wrong' and the alert text is unchanged",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC9"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "The failure state comes from a fetch mock in jsdom; title, breadcrumb and alert are DOM output.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user"
+        ],
+        "when": "each row is rendered: /projects/1 with get_project 500 · /projects/1 with get_project 404 · /projects/1 with get_project network error · /projects/1/cases/new?section_id=1 with get_project 503 · /cases/7 with get_case 500 · /cases/7/edit with get_case network error",
+        "then": [
+          "page-title and document.title are \"Something went wrong\" in every row",
+          "no breadcrumb is in the DOM",
+          "the Repository rows show \"Could not load the sections.\" and the /cases/7 row shows \"Could not load the case.\", unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-015",
+      "title": "A 400, 401 or 403 on the title-source request gives 'Page not found', Sign in or 'Not allowed', not 'Something went wrong'",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC9"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The status-to-state mapping is component logic over a fetch mock in jsdom.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user"
+        ],
+        "when": "each row is rendered: /projects/1 with get_project 403 · /cases/7 with get_case 400 · /cases/7 with get_case 401 { \"error\": \"Session expired\" }",
+        "then": [
+          "400 row: page-title \"Page not found\"",
+          "403 row: page-title \"Not allowed\" and the forbidden page (REQ-002.AC5)",
+          "401 row: the app shows Sign in (URL /signin?returnTo=%2Fcases%2F7&reason=expired, page-title \"Sign in\"), not \"Something went wrong\"",
+          "no row shows \"Something went wrong\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-016",
+      "title": "The Completed badge sits in the title band after the h1, outside it, and the title is exactly the project name",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Element placement is DOM output of a component render in jsdom.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user",
+          "get_project 1 is mocked as 'Demo' with is_completed true"
+        ],
+        "when": "/projects/1 is rendered",
+        "then": [
+          "exactly one level-1 heading, page-title, inside title-band, the first element of app-content, with text exactly \"Demo\"",
+          "project-completed-badge with text \"Completed\" is inside title-band, is the next element after page-title and is not inside the h1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-017",
+      "title": "Case page shows case-id and case-title in the content, the case title under an h2, not in the h1",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Element placement is DOM output of a component render in jsdom.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user",
+          "case 7 'Login works' in project 1 'Demo' is mocked as loaded"
+        ],
+        "when": "/cases/7 is rendered",
+        "then": [
+          "the only level-1 heading is page-title \"Case C7\"",
+          "case-id \"C7\" and case-title \"Login works\" are outside title-band; case-title is in a level-2 heading",
+          "neither case-id nor case-title is inside the h1"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-018",
+      "title": "Title band, title and breadcrumb style rules use the named tokens and overflow-wrap anywhere",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC1",
+        "REQ-042.AC3",
+        "REQ-042.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Per *Verification*, the L1 part reads the stylesheet text; jsdom cannot resolve var() or layout, so this is the lowest check of the declarations.",
+      "scenario": {
+        "given": [
+          "the title-band stylesheet text"
+        ],
+        "when": "the test reads the rules for title-band, page-title and breadcrumb-item",
+        "then": [
+          "title-band declares background var(--color-band-bg) and a bottom border of 1px var(--color-band-border)",
+          "page-title declares font-size var(--font-size-title), font-weight var(--font-weight-title), color var(--color-text) and overflow-wrap: anywhere",
+          "breadcrumb-item declares color var(--color-text-secondary), font-size var(--font-size-small) and overflow-wrap: anywhere"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-019",
+      "title": "Tab title follows in-app navigation without a reload",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Navigation with a memory router and mocked fetch in jsdom updates document.title the same way as in the browser.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user on /projects with project 1 'Demo' listed (mocked)",
+          "get_project 1 is a promise the test resolves"
+        ],
+        "when": "the test clicks project-link 'Demo', reads the titles, then resolves get_project",
+        "then": [
+          "document.title goes from \"Projects\" to \"Loading\" to \"Demo\" and equals page-title at each step"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-020",
+      "title": "index.html sets the tab title 'Loading' until the app mounts",
+      "section": "Look and feel/Page title",
+      "persona": "PER-005",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC4"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The value is static file text; reading the file is the lowest check.",
+      "scenario": {
+        "given": [
+          "apps/web/index.html"
+        ],
+        "when": "the test reads the file",
+        "then": [
+          "it holds exactly one <title> element, with text \"Loading\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-021",
+      "title": "PAGE_TITLES has one entry per PAGE_ROUTES pattern, matching the AC2 table",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Two in-memory lists compared by a pure function, no I/O.",
+      "scenario": {
+        "given": [
+          "PAGE_ROUTES from packages/core and PAGE_TITLES from apps/web",
+          "the AC2 table as the test's parameter table (route · title · breadcrumb parents): /signin · Sign in · none | /projects · Projects · none | /projects/:project_id · project name · Projects | /projects/:project_id/cases/new · Add case · Projects, project | /cases/:case_id · Case C<id> · Projects, project | /cases/:case_id/edit · Edit case C<id> · Projects, project | /admin/users · Users · none"
+        ],
+        "when": "the registry check runs",
+        "then": [
+          "every PAGE_ROUTES pattern has exactly one PAGE_TITLES entry and every entry has a route",
+          "each entry's title source and breadcrumb parents equal its row"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-022",
+      "title": "The registry check fails for a route with no entry, an entry with no route, and an entry whose title or parents differ from its row",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC6"
+      ],
+      "technique": [
+        "Error guessing",
+        "Equivalence"
+      ],
+      "why_layer": "The check is a pure function over fixture lists; no I/O.",
+      "scenario": {
+        "given": [
+          "the registry check function with fixture lists"
+        ],
+        "when": "it is called for each fixture: routes have '/runs/:run_id' with no entry · an entry '/old' with no route · entry '/projects' with title 'Project list' · entry '/cases/:case_id' with parents [Projects] only",
+        "then": [
+          "each fixture gives a failure naming the route or entry: '/runs/:run_id' missing a title, '/old' has no route, '/projects' differs from 'Projects', '/cases/:case_id' parents differ from Projects, project"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-023",
+      "title": "The heading scan flags every way of writing an h1, a tab title or a breadcrumb outside the title band",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "scan(path, text) is a pure function of file text (*Source scan*); strings are enough.",
+      "scenario": {
+        "given": [
+          "scan(path, text) with path apps/web/src/admin/UsersPage.tsx"
+        ],
+        "when": "it is called for each text: '<h1>Users</h1>' · 'createElement(\"h1\", null, \"x\")' · '<Text as=\"h1\">x</Text>' · '<div aria-level={1}>' · '<div aria-level=\"1\">' · 'document.title = \"x\"' · 'document[\"title\"] = \"x\"' · '<nav aria-label=\"Breadcrumb\">'",
+        "then": [
+          "each text gives exactly one finding with the file path and line"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-024",
+      "title": "The heading scan does not flag 'h1' in a string or in the title-band file",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "scan(path, text) is a pure function of file text; strings are enough.",
+      "scenario": {
+        "given": [
+          "scan(path, text)"
+        ],
+        "when": "it is called for each row: UsersPage.tsx with 'const hint = \"use an h1 here\"' · components/TitleBand.tsx with '<h1 data-testid=\"page-title\">' and 'document.title = title'",
+        "then": [
+          "no row gives a finding"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-025",
+      "title": "The scan file filter keeps .css, .ts and .tsx files in every subfolder except tests, the token file and the scanner",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The walker's filter is a pure function over a list of relative paths (the directory read is TC-026); no files are touched.",
+      "scenario": {
+        "given": [
+          "the walker's path filter, given these paths: a.tsx, b.ts, c.css, d.test.tsx, e.test.ts, theme/tokens.css, theme/scan.ts, f.md, g.json, pages/h.tsx, theme/x.css, a/b/i.ts, pages/h.test.tsx"
+        ],
+        "when": "the filter runs on the list",
+        "then": [
+          "it returns exactly a.tsx, b.ts, c.css, pages/h.tsx, theme/x.css and a/b/i.ts"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-026",
+      "title": "The heading scan over apps/web/src finds no violation",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC7"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The gate reads the real source tree from disk (files, so not L1); no app, server or browser is needed.",
+      "scenario": {
+        "given": [
+          "the apps/web/src tree after the retrofit"
+        ],
+        "when": "the walker reads the tree and the heading rule of scan runs over each file",
+        "then": [
+          "the walked list includes apps/web/src/components/TitleBand.tsx and the page component files of the AC2 routes (SignInPage, ProjectsDashboard, RepositoryPage, CaseEditor, CasePage, admin/UsersPage)",
+          "zero findings; a failure lists each file and line"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-027",
+      "title": "Browser run: the title band and page title have the token colours, size and weight",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed styles need a real browser; jsdom does not resolve var() (*Verification*, bindings Deviations: Epic E browser-run).",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in, Chrome window 1440 px wide"
+        ],
+        "when": "the agent opens /projects and reads computed styles",
+        "then": [
+          "page-title: color rgb(27, 58, 87), font-size 28px, font-weight 600",
+          "title-band: background-color rgb(243, 248, 253), border-bottom-width 1px"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open /projects",
+          "expected": "The title band shows the page title \"Projects\"",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects"
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "page-title"
+              },
+              "value": "Projects"
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of page-title",
+          "expected": "color rgb(27, 58, 87), font-size 28px, font-weight 600"
+        },
+        {
+          "action": "Read getComputedStyle of title-band",
+          "expected": "background-color rgb(243, 248, 253) and border-bottom-width 1px"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-028",
+      "title": "Browser run: after a reload of a Repository page the tab title equals the page title",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC4"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "A full page reload exists only in a real browser (*Verification*, bindings Deviations: Epic E browser-run).",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in",
+          "project 'Demo-<timestamp>' (a name no seed uses) created through the API by PER-001"
+        ],
+        "when": "the agent reloads the 'Demo-<timestamp>' repository page",
+        "then": [
+          "page-title is \"Demo-<timestamp>\" and document.title is \"Demo-<timestamp>\""
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open /projects and click the 'Demo-<timestamp>' project link",
+          "expected": "The repository page shows the page title \"Demo-<timestamp>\"",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects"
+            },
+            {
+              "op": "click",
+              "target": {
+                "role": "link",
+                "name": "Demo-<timestamp>"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "page-title"
+              },
+              "value": "Demo-<timestamp>"
+            }
+          ]
+        },
+        {
+          "action": "Reload the page, then read document.title in the page (no check op exists for the tab title, so the agent reads it by hand)",
+          "expected": "page-title is \"Demo-<timestamp>\" and document.title is exactly \"Demo-<timestamp>\"",
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "page-title"
+              },
+              "value": "Demo-<timestamp>"
+            }
+          ]
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-029",
+      "title": "Browser run: an 80-character project name with spaces wraps in the title band with no sideways scroll at 1024 and 1440 px",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC5"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Wrapping and scroll width need layout, which only a real browser has (*Verification*, bindings Deviations: Epic E browser-run).",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in",
+          "a project named 'Regression suites for checkout payments and refunds across all supported regions' (80 characters) created through the API by PER-001"
+        ],
+        "when": "the agent opens that project's repository page at 1024 px, then at 1440 px",
+        "then": [
+          "at both widths document.documentElement.scrollWidth is at most clientWidth",
+          "page-title and the project breadcrumb-item show the full name, wrapped onto more than one line at 1024 px, with their right edge inside app-content",
+          "at both widths page-title and the project breadcrumb-item each have scrollWidth <= clientWidth (no hidden overflow) and computed text-overflow is not ellipsis"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Resize the Chrome window so the viewport is 1024 px wide and open the 80-character project from /projects",
+          "expected": "page-title shows the full 80-character name"
+        },
+        {
+          "action": "Read scrollWidth and clientWidth of document.documentElement, of page-title and of the project breadcrumb-item, their computed text-overflow, and the bounding boxes of page-title, the breadcrumb-item and app-content",
+          "expected": "scrollWidth <= clientWidth; page-title is taller than one line; the right edge of page-title and of the breadcrumb-item is not beyond the right edge of app-content; page-title and the project breadcrumb-item each have scrollWidth <= clientWidth (no hidden overflow) and computed text-overflow is not ellipsis"
+        },
+        {
+          "action": "Resize the viewport to 1440 px and read the same values",
+          "expected": "scrollWidth <= clientWidth; the right edges are inside app-content; page-title and the project breadcrumb-item each have scrollWidth <= clientWidth (no hidden overflow) and computed text-overflow is not ellipsis"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-042-TC-030",
+      "title": "Browser run: an 80-character project name with no space breaks inside the word with no sideways scroll at 1024 and 1440 px",
+      "section": "Look and feel/Page title",
+      "persona": "PER-003",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-042",
+        "REQ-042.AC5"
+      ],
+      "technique": [
+        "Boundary",
+        "Error guessing"
+      ],
+      "why_layer": "Breaking a long word needs layout, which only a real browser has (*Verification*, bindings Deviations: Epic E browser-run).",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in",
+          "a project named 80 x 'W' created through the API by PER-001"
+        ],
+        "when": "the agent opens that project's repository page at 1024 px, then at 1440 px",
+        "then": [
+          "at both widths document.documentElement.scrollWidth is at most clientWidth",
+          "page-title and the project breadcrumb-item break inside the word and stay inside app-content",
+          "at both widths page-title and the project breadcrumb-item each have scrollWidth <= clientWidth (no hidden overflow) and computed text-overflow is not ellipsis"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Resize the Chrome window so the viewport is 1024 px wide and open the 'WWWW...' project from /projects",
+          "expected": "page-title shows all 80 W characters"
+        },
+        {
+          "action": "Read scrollWidth and clientWidth of document.documentElement, of page-title and of the project breadcrumb-item, their computed text-overflow, and the bounding boxes of page-title, the breadcrumb-item and app-content",
+          "expected": "scrollWidth <= clientWidth; page-title spans more than one line; the right edges of page-title and of the breadcrumb-item are not beyond app-content; page-title and the project breadcrumb-item each have scrollWidth <= clientWidth (no hidden overflow) and computed text-overflow is not ellipsis"
+        },
+        {
+          "action": "Resize the viewport to 1440 px and read the same values",
+          "expected": "scrollWidth <= clientWidth; the right edges are inside app-content; page-title and the project breadcrumb-item each have scrollWidth <= clientWidth (no hidden overflow) and computed text-overflow is not ellipsis"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

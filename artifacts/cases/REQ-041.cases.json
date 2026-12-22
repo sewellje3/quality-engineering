@@ -1,0 +1,1337 @@
+{
+  "req": "REQ-041",
+  "generated": "2026-12-21",
+  "cases": [
+    {
+      "key": "REQ-041-TC-001",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "Every state with a shell renders side-nav on the left and app-content as the main landmark inside app-shell",
+      "persona": "PER-003",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Which elements the shell renders for a state is React component logic; a component test with stubbed fetch and a memory router sees the DOM without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user (GET /api/auth/me stubbed 200)",
+          "one row per *Screen states* row with a shell: a page (/projects) · forbidden (PER-003 on /admin/users) · \"Page not found\" (/projects/999, get_project returns 400 `Field :project_id is not a valid ID.`) · own data failed (/projects/7, get_project returns 500; the page shows \"Could not load the sections.\") · load error with known user (AC8 re-check fails)"
+        ],
+        "when": "the app renders each row",
+        "then": [
+          "exactly one data-testid=\"app-shell\" is in the DOM",
+          "its first child is data-testid=\"side-nav\" (class side-nav) and the next is data-testid=\"app-content\" (class app-content), a <main> element",
+          "there is exactly one <main> in the document"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-002",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "A state without a shell renders one main app-content-plain with the title band first and no shell, nav or user area",
+      "persona": "PER-005",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC1",
+        "REQ-041.AC5",
+        "REQ-041.AC7",
+        "REQ-041.AC8"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The no-shell DOM is component output for a state; a component test with stubbed fetch sees it.",
+      "scenario": {
+        "given": [
+          "one row per *Screen states* row without a shell: Loading (/projects, first GET /api/auth/me pending) · Sign in pending (/signin, its GET /api/auth/me pending) · Sign in, no live session (/signin, 401) · load error with no known user (/projects, GET /api/auth/me returns 500)"
+        ],
+        "when": "the app renders each row",
+        "then": [
+          "no element with data-testid app-shell, side-nav, side-nav-user, skip-to-content, current-user-name or sign-out is in the DOM",
+          "exactly one <main> is in the document; it has data-testid=\"app-content-plain\" and class app-content-plain",
+          "its first element child is data-testid=\"title-band\""
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-003",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "shell.css declares the side nav, content area and no-shell column with the tokens and fixed sizes the REQ names",
+      "persona": "PER-003",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC1",
+        "REQ-041.AC6",
+        "REQ-041.AC7"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The declarations are file text; reading apps/web/src/shell/shell.css in Vitest checks them with no browser (intro *Verification*, L1 part). Computed values are TC-017, TC-019 and TC-023.",
+      "scenario": {
+        "given": [
+          "the file apps/web/src/shell/shell.css"
+        ],
+        "when": "the test parses the declarations of the rules .side-nav, .app-content and .app-content-plain",
+        "then": [
+          ".side-nav declares a background or background-color of var(--color-nav-bg) and width: 240px",
+          ".app-content declares a background or background-color of var(--color-surface) and overflow-x: auto",
+          ".app-content-plain declares max-width: 480px and margin-inline: auto"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-004",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "navItemsFor returns the nav items, in order and with hrefs, for each role, PAGE_ROUTES and project context",
+      "persona": "PER-001",
+      "risk": "High: renders the REQ-002.AC1 role-gated control \"Users\" (bindings §4, permissions)",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC2"
+      ],
+      "technique": [
+        "Pairwise",
+        "Decision table"
+      ],
+      "why_layer": "navItemsFor is a pure function (story intro); a parameterised Vitest table with a fake PAGE_ROUTES covers every combination with no rendering.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-041-TC-004.model.json",
+        "strength": "full",
+        "rows": "artifacts/pairwise/REQ-041-TC-004.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "navItemsFor from apps/web",
+          "fake route lists, independent of the real PAGE_ROUTES: base = /projects, /projects/:project_id, /admin/users; base_runs adds /projects/:project_id/runs; base_milestones adds /projects/:project_id/milestones; base_runs_milestones adds both",
+          "projectContext \"project_7\" = project ID 7"
+        ],
+        "when": "navItemsFor(role, pageRoutes, projectContext) is called for each generated row (32 rows, all combinations) and for one negative row outside them: Admin, project_7, [/projects, /projects/:project_id] (no /admin/users)",
+        "then": [
+          "each generated row returns exactly its expected list, in this order and with no other item: Projects (nav-projects, /projects); then, with project_7, Cases (nav-cases, /projects/7), Runs (nav-runs, /projects/7/runs) only when the list has the Runs route, Milestones (nav-milestones, /projects/7/milestones) only when the list has the Milestones route; then Users (nav-admin-users, /admin/users) for Admin only",
+          "no row for Lead, Tester or Viewer contains Users",
+          "the negative row returns Projects, Cases and no Users (an item whose route is not in PAGE_ROUTES is not rendered)"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-005",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "The project items appear at once from the URL on project routes, wait for the case on case pages, and are dropped in every state that is not a page",
+      "persona": "PER-003",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC2"
+      ],
+      "technique": [
+        "Decision table",
+        "State transition"
+      ],
+      "why_layer": "How the shell derives the project context from the route and the screen state is component logic; stubbed fetch with controlled timing shows each row and transition.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user, except row 5 (PER-004 Viewer)",
+          "project 7 exists; case 5 is in project 7",
+          "the real PAGE_ROUTES (Runs and Milestones list routes not in it)"
+        ],
+        "when": "the app renders each row: (1) /projects/7 before get_project returns · (2) /projects/7 after get_project returns 400 `Field :project_id is not a valid ID.` (\"Page not found\") · (3) /projects/7 after get_project returns 500 (own data failed, \"Could not load the sections.\") · (4) /projects/7/cases/new before any request returns · (5) /projects/7/cases/new as PER-004 Viewer (forbidden) · (6) /cases/5 while get_case is pending · (7) /cases/5 after get_case returns · (8) /cases/5 after get_case returns 500 (\"Could not load the case.\") · (9) /cases/5 with the load error after an AC8 re-check fails · (10) /projects · (11) /admin/users (forbidden for a Tester) · (12) /cases/5/edit while get_case is pending · (13) /cases/5/edit after get_case returns",
+        "then": [
+          "nav-cases with href /projects/7 is in the DOM in rows 1, 4, 7 and 13, and in no other row",
+          "in rows 2, 3, 5, 6, 8, 9, 10, 11 and 12 no element nav-cases, nav-runs or nav-milestones is in the DOM",
+          "in rows 2 and 3 the nav-cases shown before the response is removed when the response arrives"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-006",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "The side nav holds the Main nav of anchor links and, as its last child outside that nav, the user area; there is no nav-home link",
+      "persona": "PER-001",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC2",
+        "REQ-041.AC8"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Element structure is component output; a component test sees it.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin is the known user",
+          "the Repository page /projects/7 has loaded"
+        ],
+        "when": "the app renders /projects/7",
+        "then": [
+          "side-nav contains exactly one nav element with aria-label=\"Main\"",
+          "that nav holds, in order, nav-projects, nav-cases and nav-admin-users, each an <a> element with an href (/projects, /projects/7, /admin/users)",
+          "data-testid=\"side-nav-user\" is the last element child of side-nav and is not inside the Main nav",
+          "no element with data-testid=\"nav-home\" is in the document"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-007",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "Exactly the item the AC3 list gives is active on each page, and none in the states with no active item",
+      "persona": "PER-001",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC3"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "aria-current and data-active come from the route and state in component code; a component test reads the attributes.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin is the known user, except row \"forbidden\" (PER-004 Viewer)",
+          "project 7 and case 5 (in project 7) exist"
+        ],
+        "when": "the app renders each row: /projects · /admin/users · /projects/7 · /projects/7/cases/new · /cases/5 (loaded) · /cases/5/edit (loaded) · forbidden (Viewer on /projects/7/cases/new) · \"Page not found\" (/projects/999, get_project returns 400 `Field :project_id is not a valid ID.`) · own data failed (/cases/5, get_case returns 500, \"Could not load the case.\") · load error with known user",
+        "then": [
+          "rows 1 to 6: exactly one nav link has aria-current=\"page\" and data-active=\"true\", and it is nav-projects, nav-admin-users, nav-cases, nav-cases, nav-cases, nav-cases respectively",
+          "rows 7 to 10: no nav link has aria-current or data-active=\"true\"",
+          "in every row, each other nav link has neither attribute"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-008",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "shell.css styles the active item as a white pill with accent text at weight 600, and inactive items as transparent with text colour at weight 400",
+      "persona": "PER-003",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC3"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The declarations are file text (intro *Verification*, L1 part); computed values are TC-018.",
+      "scenario": {
+        "given": [
+          "the file apps/web/src/shell/shell.css"
+        ],
+        "when": "the test reads the rule for nav links and the rule for a nav link with data-active=\"true\"",
+        "then": [
+          "the active rule declares a background of var(--color-surface), border-radius var(--radius-pill), color var(--color-accent) and font-weight 600",
+          "the nav link rule declares color var(--color-text), background transparent and font-weight 400"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-009",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "Selecting an inactive nav item navigates in the app without a reload and adds one history entry",
+      "persona": "PER-003",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Client-side routing and history are observable with a data router in jsdom; no server or layout is involved.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user on /projects/7 (loaded)"
+        ],
+        "when": "the Tester clicks \"Projects\" (nav-projects)",
+        "then": [
+          "the pathname is /projects and the Projects page is shown",
+          "the click event is default-prevented (no document load)",
+          "the history has one more entry"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-010",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "Selecting the active item on its own route keeps the page and adds no history entry",
+      "persona": "PER-001",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "History length and pathname are visible to a component test with a data router.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin is the known user",
+          "rows: on /projects click nav-projects · on /projects/7 click nav-cases · on /admin/users click nav-admin-users"
+        ],
+        "when": "the Admin clicks the active item of each row",
+        "then": [
+          "the pathname is unchanged",
+          "the history length is unchanged"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-011",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "\"Cases\" on Add case, the Case page and Edit case goes to the project's repository page",
+      "persona": "PER-003",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Routing from the active item is component logic visible with a data router.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user",
+          "case 5 is in project 7",
+          "rows: /projects/7/cases/new · /cases/5 (loaded) · /cases/5/edit (loaded, no unsaved change)"
+        ],
+        "when": "the Tester clicks \"Cases\" (nav-cases) in each row",
+        "then": [
+          "the pathname is /projects/7 and the Repository page is shown",
+          "the history has one more entry",
+          "nav-cases is still the active item"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-012",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "The first Tab stop on a shell page is \"Skip to content\"",
+      "persona": "PER-003",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "DOM tab order and focus move are visible with user-event in jsdom.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user on /projects, focus on the document body"
+        ],
+        "when": "the Tester presses Tab",
+        "then": [
+          "the focused element is an <a> with text \"Skip to content\" and data-testid=\"skip-to-content\""
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-013",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "Tab visits skip link, nav items in order, Sign out, then the content (Admin on Projects)",
+      "persona": "PER-001",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC5",
+        "REQ-041.AC8"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Tab order follows the DOM, which user-event walks in jsdom.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin is the known user on /projects, focus on the document body"
+        ],
+        "when": "the Admin presses Tab five times",
+        "then": [
+          "the focused elements are, in order: skip-to-content, nav-projects, nav-admin-users, sign-out, then the first focusable element inside app-content",
+          "current-user-name never receives focus"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-014",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "Tab visits skip link, Projects, Cases, Sign out, then the content (Viewer on a project page)",
+      "persona": "PER-004",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Tab order follows the DOM, which user-event walks in jsdom.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer is the known user on /projects/7 (loaded), focus on the document body"
+        ],
+        "when": "the Viewer presses Tab five times",
+        "then": [
+          "the focused elements are, in order: skip-to-content, nav-projects, nav-cases, sign-out, then the first focusable element inside app-content (the breadcrumb link \"Projects\")"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-015",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "Enter on a focused nav item activates it",
+      "persona": "PER-003",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Keyboard activation of a link is visible with user-event and a data router.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user on /projects/7 (loaded), with focus on nav-projects"
+        ],
+        "when": "the Tester presses Enter",
+        "then": [
+          "the pathname is /projects and the Projects page is shown"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-016",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "automation": "planned",
+      "title": "The user area in the side nav shows the display name and Sign out for every role in every state with a shell",
+      "persona": "PER-003",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC8"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Where the name and Sign out render is component output; a component test with stubbed fetch sees it. It extends REQ-006-TC-002 (Sign out per role) with the placement only.",
+      "scenario": {
+        "given": [
+          "rows by role on /projects: PER-001 Admin · PER-002 Lead · PER-003 Tester · PER-004 Viewer",
+          "rows by state for PER-003: forbidden (/admin/users) · \"Page not found\" (/projects/999) · load error with known user"
+        ],
+        "when": "the app renders each row",
+        "then": [
+          "side-nav-user contains current-user-name with the known user's display name and a <button> sign-out with text \"Sign out\"",
+          "exactly one current-user-name and one sign-out are in the document"
+        ]
+      },
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-017",
+      "section": "Look and feel/App shell",
+      "layer": "L4",
+      "automation": "browser-run",
+      "why_layer": "Computed colours, widths and scroll sizes need a real layout engine; jsdom has none and does not resolve var() (intro *Verification*). Browser-run case under the Epic E deviation (bindings Deviations): layer L4, no journey, Chrome only, WebKit risk accepted.",
+      "title": "The side nav and content area render the soft blue and white backgrounds, and the side nav is 240 px wide",
+      "persona": "PER-001",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in, Chrome window 1440 px wide"
+        ],
+        "when": "the agent reads the computed styles on /projects",
+        "then": [
+          "side-nav computed background-color is rgb(227, 238, 249) and its width is 240px",
+          "app-content computed background-color is rgb(255, 255, 255)",
+          "side-nav is to the left of app-content (side-nav right edge <= app-content left edge)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Set the viewport to 1440 x 900 px",
+          "expected": "window.innerWidth is 1440"
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=side-nav]: background-color and width",
+          "expected": "rgb(227, 238, 249) and 240px"
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=app-content]: background-color, and the bounding boxes of both",
+          "expected": "rgb(255, 255, 255); side-nav right edge <= app-content left edge"
+        }
+      ],
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-018",
+      "section": "Look and feel/App shell",
+      "layer": "L4",
+      "automation": "browser-run",
+      "why_layer": "Computed colours, widths and scroll sizes need a real layout engine; jsdom has none and does not resolve var() (intro *Verification*). Browser-run case under the Epic E deviation (bindings Deviations): layer L4, no journey, Chrome only, WebKit risk accepted.",
+      "title": "The active item renders as a white pill with accent text at weight 600, and an inactive item in text colour at weight 400",
+      "persona": "PER-001",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC3"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in on /projects, Chrome 1440 px"
+        ],
+        "when": "the agent reads the computed styles of nav-projects (active) and nav-admin-users (inactive)",
+        "then": [
+          "nav-projects: background-color rgb(255, 255, 255), border-radius 999px, color rgb(31, 94, 158), font-weight 600",
+          "nav-admin-users: background-color rgba(0, 0, 0, 0), color rgb(27, 58, 87), font-weight 400"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=nav-projects]",
+          "expected": "background-color rgb(255, 255, 255), border-radius 999px, color rgb(31, 94, 158), font-weight 600"
+        },
+        {
+          "action": "Read getComputedStyle of [data-testid=nav-admin-users]",
+          "expected": "background-color rgba(0, 0, 0, 0), color rgb(27, 58, 87), font-weight 400"
+        }
+      ],
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-019",
+      "section": "Look and feel/App shell",
+      "layer": "L4",
+      "automation": "browser-run",
+      "why_layer": "Computed colours, widths and scroll sizes need a real layout engine; jsdom has none and does not resolve var() (intro *Verification*). Browser-run case under the Epic E deviation (bindings Deviations): layer L4, no journey, Chrome only, WebKit risk accepted.",
+      "title": "No horizontal page scroll and a 240 px side nav on Projects, a Repository and Users at 1024 and 1440 px",
+      "persona": "PER-001",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in, Chrome",
+          "before the run PER-001 creates project \"Layout <timestamp>\" through the API (add_project) and marks it completed after the run (no project delete in v1, REQ-002)",
+          "rows: width 1024 · 1440 × page /projects · /projects/<that project id> · /admin/users"
+        ],
+        "when": "the agent opens each page at each width and measures",
+        "then": [
+          "in all 6 rows document.documentElement.scrollWidth <= document.documentElement.clientWidth",
+          "in all 6 rows side-nav width is 240px"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Set the viewport to 1024 x 768 px",
+          "expected": "window.innerWidth is 1024"
+        },
+        {
+          "action": "On /projects measure document.documentElement.scrollWidth, clientWidth and the side-nav width",
+          "expected": "scrollWidth <= clientWidth; side nav 240px",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects"
+            }
+          ]
+        },
+        {
+          "action": "Open project \"Layout <timestamp>\" from the Projects list and measure the same",
+          "expected": "scrollWidth <= clientWidth; side nav 240px"
+        },
+        {
+          "action": "On /admin/users measure the same",
+          "expected": "scrollWidth <= clientWidth; side nav 240px",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/admin/users"
+            }
+          ]
+        },
+        {
+          "action": "Set the viewport to 1440 x 900 px and repeat the three pages",
+          "expected": "All three: scrollWidth <= clientWidth; side nav 240px"
+        }
+      ],
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-020",
+      "section": "Look and feel/App shell",
+      "layer": "L4",
+      "automation": "browser-run",
+      "why_layer": "Computed colours, widths and scroll sizes need a real layout engine; jsdom has none and does not resolve var() (intro *Verification*). Browser-run case under the Epic E deviation (bindings Deviations): layer L4, no journey, Chrome only, WebKit risk accepted.",
+      "title": "Content wider than the content area scrolls inside app-content, not the page",
+      "persona": "PER-001",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC6"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in on /projects, Chrome 1024 px"
+        ],
+        "when": "the agent adds a 2000 px wide element inside app-content",
+        "then": [
+          "getComputedStyle(app-content).overflowX is \"auto\"",
+          "app-content.scrollWidth > app-content.clientWidth",
+          "dragging app-content's horizontal scrollbar (or Shift+mouse wheel over app-content) changes app-content.scrollLeft from 0 to more than 0",
+          "document.documentElement.scrollWidth <= document.documentElement.clientWidth and side-nav width is still 240px"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Set the viewport to 1024 x 768 px",
+          "expected": "window.innerWidth is 1024"
+        },
+        {
+          "action": "In the DevTools console run: const d=document.createElement(\"div\"); d.style.width=\"2000px\"; d.style.height=\"10px\"; document.querySelector(\"[data-testid=app-content]\").append(d)",
+          "expected": "The element is appended inside app-content"
+        },
+        {
+          "action": "Read getComputedStyle([data-testid=app-content]).overflowX and app-content scrollWidth and clientWidth",
+          "expected": "overflowX is \"auto\"; scrollWidth > clientWidth"
+        },
+        {
+          "action": "Hover over app-content and scroll horizontally with Shift+mouse wheel (or drag its horizontal scrollbar); do not set scrollLeft from script",
+          "expected": "app-content.scrollLeft goes from 0 to more than 0"
+        },
+        {
+          "action": "Measure the page scrollWidth and clientWidth and the side-nav width",
+          "expected": "page scrollWidth <= clientWidth; side nav 240px"
+        }
+      ],
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-021",
+      "section": "Look and feel/App shell",
+      "layer": "L4",
+      "automation": "browser-run",
+      "why_layer": "Computed colours, widths and scroll sizes need a real layout engine; jsdom has none and does not resolve var() (intro *Verification*). Browser-run case under the Epic E deviation (bindings Deviations): layer L4, no journey, Chrome only, WebKit risk accepted.",
+      "title": "The side nav and user area stay in view while app-content scrolls vertically",
+      "persona": "PER-001",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC6",
+        "REQ-041.AC8"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in on /projects, Chrome 1024 x 768 px",
+          "app-content taller than the viewport (a 3000 px tall element appended inside it)"
+        ],
+        "when": "the agent scrolls app-content to its end",
+        "then": [
+          "side-nav top is 0 and its height equals window.innerHeight",
+          "side-nav-user bounding box lies inside the viewport, with its bottom edge within 1 px of the bottom of side-nav"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter the Admin's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Set the viewport to 1024 x 768 px",
+          "expected": "window.innerWidth is 1024, innerHeight 768"
+        },
+        {
+          "action": "In the console append a div 3000 px tall to [data-testid=app-content]",
+          "expected": "app-content scrollHeight > clientHeight"
+        },
+        {
+          "action": "Scroll app-content to its end (el.scrollTop = el.scrollHeight)",
+          "expected": "app-content scrollTop > 0"
+        },
+        {
+          "action": "Read the bounding boxes of side-nav and side-nav-user",
+          "expected": "side-nav top 0 and height 768; side-nav-user fully inside the viewport, bottom within 1 px of side-nav bottom"
+        }
+      ],
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-022",
+      "section": "Look and feel/App shell",
+      "layer": "L4",
+      "automation": "browser-run",
+      "why_layer": "Computed colours, widths and scroll sizes need a real layout engine; jsdom has none and does not resolve var() (intro *Verification*). Browser-run case under the Epic E deviation (bindings Deviations): layer L4, no journey, Chrome only, WebKit risk accepted.",
+      "title": "\"Skip to content\" is invisible until it has focus and visible while it has focus",
+      "persona": "PER-003",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in on /projects, Chrome 1440 px, focus on the document body"
+        ],
+        "when": "the agent presses Tab once",
+        "then": [
+          "before Tab: skip-to-content is in the DOM and is visually hidden: its bounding box is at most 1 x 1 px, or lies outside the viewport, or computed clip-path/clip hides it; a screenshot shows no \"Skip to content\" text",
+          "after Tab: it is document.activeElement, its bounding box is inside the viewport with width > 1 px and height > 1 px, and a screenshot shows the text \"Skip to content\""
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the Tester's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-003.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter the Tester's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-003.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click an empty area of the page body; read the skip-to-content bounding box and computed clip and clip-path, and take a screenshot",
+          "expected": "In the DOM; box at most 1 x 1 px, or outside the viewport, or clipped; no \"Skip to content\" text in the screenshot"
+        },
+        {
+          "action": "Press Tab; read document.activeElement and the skip-to-content bounding box, and take a screenshot",
+          "expected": "skip-to-content is the active element; box inside the viewport, width > 1 px and height > 1 px; the screenshot shows \"Skip to content\"",
+          "do": [
+            {
+              "op": "press",
+              "value": "Tab"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "skip-to-content"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-023",
+      "section": "Look and feel/App shell",
+      "layer": "L4",
+      "automation": "browser-run",
+      "why_layer": "Computed colours, widths and scroll sizes need a real layout engine; jsdom has none and does not resolve var() (intro *Verification*). Browser-run case under the Epic E deviation (bindings Deviations): layer L4, no journey, Chrome only, WebKit risk accepted.",
+      "title": "Sign in shows a centred column of 480 px with equal margins at 1024 and 1440 px",
+      "persona": "PER-005",
+      "risk": "Standard",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "scenario": {
+        "given": [
+          "PER-005 visitor with no session, Chrome",
+          "rows: width 1024 · 1440"
+        ],
+        "when": "the agent opens /signin at each width and measures app-content-plain",
+        "then": [
+          "app-content-plain width is 480px",
+          "|left margin - right margin| <= 1 px (left = box.left, right = clientWidth - box.right)",
+          "body computed background-color is rgb(255, 255, 255)",
+          "no side-nav is in the DOM"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Set the viewport to 1024 x 768 px and open /signin",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "app-content-plain"
+              }
+            },
+            {
+              "op": "count",
+              "target": {
+                "testid": "side-nav"
+              },
+              "value": 0
+            }
+          ]
+        },
+        {
+          "action": "Read the app-content-plain bounding box, clientWidth and the body background-color",
+          "expected": "width 480px; margins equal within 1 px; rgb(255, 255, 255)"
+        },
+        {
+          "action": "Set the viewport to 1440 x 900 px and read the same",
+          "expected": "width 480px; margins equal within 1 px"
+        }
+      ],
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-041-TC-024",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "risk": "Standard",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "title": "Back after a nav-item navigation returns to the previous page",
+      "persona": "PER-003",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Client-side history is observable with a data router in jsdom; no server or layout is involved.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user",
+          "navigated from /projects/7 (loaded) to /projects by clicking nav-projects"
+        ],
+        "when": "the Tester goes Back",
+        "then": [
+          "the pathname is /projects/7 and the Repository page is shown"
+        ]
+      }
+    },
+    {
+      "key": "REQ-041-TC-025",
+      "section": "Look and feel/App shell",
+      "layer": "L1",
+      "risk": "Standard",
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null,
+      "title": "Enter on \"Skip to content\" moves focus to app-content",
+      "persona": "PER-003",
+      "refs": [
+        "REQ-041",
+        "REQ-041.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "A focus move is visible with user-event in jsdom.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user on /projects, with focus on skip-to-content"
+        ],
+        "when": "the Tester presses Enter",
+        "then": [
+          "document.activeElement is data-testid=\"app-content\""
+        ]
+      }
+    }
+  ]
+}

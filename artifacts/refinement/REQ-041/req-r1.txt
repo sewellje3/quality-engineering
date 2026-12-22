@@ -1,0 +1,121 @@
+<!-- REQ-041 from requirements/tcm-requirements.md -->
+### REQ-041 App shell and navigation
+A signed-in user (PER-001 to PER-004) finds every page through a pale blue side nav that always shows
+where they are. Items come from one list, `NAV_ITEMS` in `apps/web`, each with a label, a route that is
+in `PAGE_ROUTES` (REQ-009) and the REQ-002 action that shows it. It applies the shell to the pages
+that exist; their colours are REQ-043.
+- AC1 In the states of *Screen states* with a shell, the page renders inside `app-shell`: `side-nav`
+  on the left, 240 px wide (assumed), computed `background-color` `rgb(227, 238, 249)`, and
+  `app-content` (a `main` landmark) to its right, computed `background-color` `rgb(255, 255, 255)`.
+  In the states without a shell `side-nav` and `app-shell` are not in the DOM.
+- AC2 The side nav (`nav` element with `aria-label="Main"`) holds links, each an `<a href>`, in this
+  order: "Projects" (`nav-projects`, `/projects`, action `view`); on a page with a project context
+  (*Project context*) "Cases" (`nav-cases`, `/projects/:project_id`, `view`), "Runs" (`nav-runs`,
+  `view`) and "Milestones" (`nav-milestones`, `view`); then "Users" (`nav-admin-users`, `/admin/users`,
+  `manage_projects_users`, REQ-002.AC1). "Runs" and "Milestones" are rendered only when their list
+  route is in `PAGE_ROUTES` (REQ-020 and REQ-021 add them). An item the role does not have the action
+  for, or whose route is not in `PAGE_ROUTES`, is not in the DOM (REQ-002.AC1). On a page with no
+  project context, in every state of *Screen states* that is not a page of REQ-042.AC2, and until the case's project is known on a case page, the project items are not in
+  the DOM. For a Lead, Tester or Viewer there is no "Users".
+- AC3 The item whose route matches the current page is the active item: `aria-current="page"`,
+  `data-active="true"`, background `--color-surface` with radius `--radius-pill`, text `--color-accent`
+  and font weight 600; no other item has these. "Projects" is active on `/projects` and "Users" on
+  `/admin/users`; "Cases" is active on every page with a project context (`/projects/:project_id`,
+  `/projects/:project_id/cases/new`, `/cases/:case_id`, `/cases/:case_id/edit`). On the states that
+  *Screen states* names as having no active item, no item is active. An inactive item has text
+  `--color-text`, background transparent and font weight 400.
+- AC4 Selecting an item navigates to its route in the app without a full page reload, and the
+  browser's Back returns to the previous page. Selecting the active item keeps the page and adds no
+  history entry.
+- AC5 Keyboard (NFR-2): the first focusable element on every shell page is a link "Skip to content"
+  (`skip-to-content`) that moves focus to `app-content` on Enter; then Tab visits the nav items in
+  display order, then the display name area and "Sign out" (AC8), then the content. Enter on a
+  focused item activates it. Focus is visible (REQ-040.AC5).
+- AC6 At the *Supported widths*, on `/projects`, `/projects/:project_id` and `/admin/users`,
+  `document.documentElement.scrollWidth` is at most `clientWidth` (no horizontal page scroll), the side
+  nav keeps its 240 px width, and content wider than `app-content` scrolls inside its own container,
+  not the page.
+- AC7 In the states without a shell (*Screen states*: Loading, Sign in, load error with no known
+  user) the content is centred in a column of at most 480 px on `--color-surface`.
+- AC8 The user's display name (`current-user-name`, REQ-001.AC2) and the "Sign out" button
+  (`sign-out`, REQ-006) are at the bottom of the side nav on every shell page, for every role (owner
+  decision 2026-12-21; *Header wording*), and are not rendered in a state without a shell.
+- Depends on: REQ-040 (tokens), REQ-009 (`PAGE_ROUTES`, known user), REQ-002 (`can`, forbidden page);
+  the J1 L4 cases (REQ-001, REQ-006) are expected to find the name and Sign out by `data-testid`
+  (assumed) · Out of scope: collapsing or mobile nav, a project switcher, notifications, search, a
+  footer.
+
+<!-- EPIC-E from requirements/tcm-requirements.md -->
+## Epic E — Look and feel
+
+Rules shared by REQ-040 to REQ-043; the stories cite them by name (owner decisions 2026-12-21, soft
+blue theme and layout "option B", in `artifacts/refinement/EPIC-E/epic.md`). Values marked "assumed"
+are listed in its Assumptions and not yet confirmed.
+- *Theme*: a soft blue theme. Every colour value is a token in the token file (REQ-040.AC1), and
+  nothing else in `apps/web/src` writes a colour (enforced by the scan of REQ-043). Spacing, type
+  sizes and radii use the scale tokens of REQ-040.AC2; they are used, not scanned. Fixed layout sizes
+  that a story names (nav width, column width, outline and border widths, font weights) are written
+  where the story says, are not tokens and are not scanned.
+- *Page pattern*: every page, current and future, has the same parts in the same place and style
+  (REQ-042): exactly one visible `h1` page title in the title band, a breadcrumb above it on every
+  page below the top level, and a browser tab title equal to the page title. A page that is added
+  later follows the pattern as part of its own REQ (REQ-042.AC6).
+- *App shell*: a signed-in user's pages are shown inside the app shell: the side nav on the left and
+  the content area on the right, the title band at the top of the content area (REQ-041).
+- *Screen states*: the shell and the title of each state of the app (the REQ-041 and REQ-042 ACs
+  cite this table; "known user" is REQ-009 *Known user*):
+
+  | State | Shell and side nav | Title band `h1` and tab title |
+  |---|---|---|
+  | First `GET /api/auth/me` pending, no known user, on any route but Sign in (REQ-009.AC1) | no | "Loading" |
+  | On Sign in: its own `GET /api/auth/me` pending (REQ-009.AC10), or no live session | no | "Sign in" |
+  | Known user, a page of REQ-042.AC2 | yes | that page's title |
+  | Known user, forbidden page (REQ-002.AC3) | yes | "Not allowed" (assumed) |
+  | Known user, "Not found" (EPIC-B intro) | yes | "Page not found" (assumed) |
+  | Load error, known user (REQ-009.AC9 raised by an AC8 re-check) | yes, "Projects" and (Admin) "Users" only | "Something went wrong" |
+  | Load error, no known user (REQ-009.AC9 at app load) | no | "Something went wrong" |
+
+  A row other than "a page of REQ-042.AC2" overrides *Project context*, also on a project route (for
+  example the forbidden page on `/projects/1/cases/new`, "Page not found" on `/projects/999`, a load
+  error on a case page; owner decision 2026-12-21): the side nav shows only "Projects" and, for an
+  Admin, "Users", no item is active, and there is no breadcrumb. The sign-in page and the two states without a shell show the title band with no side nav and a
+  centred content column (REQ-041.AC7). No nav item is active in those states.
+- *Project context*: a page has a project context when its route has `:project_id` or when it shows a
+  case (`/cases/:case_id` and `/cases/:case_id/edit`; the project is the case's project, known once the
+  case has loaded). On such a page the side nav shows the project items "Cases", "Runs" and
+  "Milestones", "Cases" is the active item, and the breadcrumb starts "Projects / <project name>".
+  A page with no project context shows only "Projects" and, for an Admin, "Users".
+- *Header wording* (owner decision 2026-12-21): in REQ-001, REQ-002, REQ-006 and REQ-009 the words
+  "the header" and "header link" mean the app shell: the display name, "Sign out" and the nav links
+  are in the side nav (REQ-041.AC2, AC8). The same reading covers the step text of the signed-off cases
+  (for example "Click 'Sign out' in the header"). Those REQs and cases are not edited and not signed
+  off again; their `data-testid`s stay.
+- *Source scan*: a scan test reads `apps/web/src/**/*.{css,ts,tsx}` except `*.test.*` files, the token
+  file and the scanner itself (`apps/web/src/theme/scan.ts`, path assumed). In `.css` files it checks
+  declaration values (the text after `:` up to `;`, not `url(...)`); in `.ts` and `.tsx` files it checks
+  the values of properties in a `style={{ }}` or `style: { }` object and in `css` and `style` template
+  literals. A *colour literal* is a whole CSS value token that is a hex colour (`#` followed by 3, 4,
+  6 or 8 hex digits), a colour function (`rgb(`, `rgba(`, `hsl(`, `hsla(`, `hwb(`, `lab(`, `lch(`,
+  `oklab(`, `oklch(`, `color(`, `color-mix(`), or one of the CSS named colours (the list in the
+  scanner, case-insensitive). Allowed values: `var(...)`, `transparent`, `currentColor`, `inherit`.
+  Not counted: `href="#add"`, `url(#fed)`, JSX text such as "Navy", class names such as `.tan`,
+  `data-testid` values such as `gold`.
+- *Contrast*: WCAG 2.1 AA (NFR-2): text and its background 4.5:1 at least (3:1 for text of 24 px or
+  more, or 18.66 px or more in bold); the focus indicator and the border of an input against the
+  background next to it 3:1 at least. A purely decorative line (the title band's hairline) is exempt.
+  Every text and background pair is listed once, in REQ-040.AC3, and a component sets text on a
+  background only as a pair of that list (REQ-043.AC3).
+- *Status is never colour alone*: a status (a badge, a result status, "Completed") always shows its
+  text label; its colour only supports it. There are three status colour pairs (success, warning,
+  danger, REQ-040.AC1); REQ-022 later maps its result statuses to them. A badge without a text label
+  does not exist (REQ-040.AC6).
+- *Supported widths* (owner decision 2026-12-21): the layout is verified at viewport widths of 1024 px
+  and 1440 px, in Google Chrome and WebKit (NFR-4), and has no horizontal page scroll at either.
+  Narrower viewports are not supported in v1. The stories cite this rule.
+- *`data-testid`s* (NFR-3): `app-shell`, `side-nav`, `skip-to-content`, `nav-projects`,
+  `nav-cases`, `nav-runs`, `nav-milestones`, `nav-admin-users` (REQ-002.AC1), `app-content`,
+  `title-band`, `breadcrumb`, `breadcrumb-item` (one per item), `page-title`. Existing page roots and
+  controls keep their `data-testid`s.
+- Not in v1 for any story: a dark theme (owner decision 2026-12-21), a user-selectable theme, a
+  collapsing or mobile navigation, a logo or branding, animations.
+

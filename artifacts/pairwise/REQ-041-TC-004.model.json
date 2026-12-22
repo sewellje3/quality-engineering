@@ -1,0 +1,32 @@
+{
+  "feature": "REQ-041 navItemsFor(role, pageRoutes, projectContext): which nav items, in which order, with which hrefs; pageRoutes are fake lists, independent of the real PAGE_ROUTES",
+  "refs": ["REQ-041", "REQ-041.AC2"],
+  "strength": "full",
+  "parameters": {
+    "role": ["Admin", "Lead", "Tester", "Viewer"],
+    "pageRoutes": ["base", "base_runs", "base_milestones", "base_runs_milestones"],
+    "projectContext": ["none", "project_7"]
+  },
+  "constraints": [
+    { "if": { "role": "Admin", "projectContext": "none" }, "then": "expect_projects_users",
+      "why": "AC2, intro *Project context*: no project items without a project context, whatever routes exist; Admin has manage_projects_users (REQ-002.AC1) and /admin/users is in every list. Fake lists: base = /projects, /projects/:project_id, /admin/users; base_runs adds /projects/:project_id/runs; base_milestones adds /projects/:project_id/milestones; base_runs_milestones adds both. Negative value outside the rows (TC-004 extra row): Admin, project_7, list without /admin/users -> no Users." },
+    { "if": { "role": ["Lead", "Tester", "Viewer"], "projectContext": "none" }, "then": "expect_projects",
+      "why": "AC2: no project items without a project context; no Users for a Lead, Tester or Viewer." },
+    { "if": { "role": "Admin", "projectContext": "project_7", "pageRoutes": "base" }, "then": "expect_projects_cases_users",
+      "why": "AC2: Runs and Milestones render only when their list route is in PAGE_ROUTES; base holds neither." },
+    { "if": { "role": ["Lead", "Tester", "Viewer"], "projectContext": "project_7", "pageRoutes": "base" }, "then": "expect_projects_cases",
+      "why": "AC2: as above; no Users for these roles." },
+    { "if": { "role": "Admin", "projectContext": "project_7", "pageRoutes": "base_runs" }, "then": "expect_projects_cases_runs_users",
+      "why": "AC2: each item is gated on its own route; only the Runs route is present." },
+    { "if": { "role": ["Lead", "Tester", "Viewer"], "projectContext": "project_7", "pageRoutes": "base_runs" }, "then": "expect_projects_cases_runs",
+      "why": "AC2: only the Runs route; no Users." },
+    { "if": { "role": "Admin", "projectContext": "project_7", "pageRoutes": "base_milestones" }, "then": "expect_projects_cases_milestones_users",
+      "why": "AC2: Milestones is gated on its own route, not on the Runs route." },
+    { "if": { "role": ["Lead", "Tester", "Viewer"], "projectContext": "project_7", "pageRoutes": "base_milestones" }, "then": "expect_projects_cases_milestones",
+      "why": "AC2: only the Milestones route; no Users." },
+    { "if": { "role": "Admin", "projectContext": "project_7", "pageRoutes": "base_runs_milestones" }, "then": "expect_projects_cases_runs_milestones_users",
+      "why": "AC2 order: Projects, Cases, Runs, Milestones, Users." },
+    { "if": { "role": ["Lead", "Tester", "Viewer"], "projectContext": "project_7", "pageRoutes": "base_runs_milestones" }, "then": "expect_projects_cases_runs_milestones",
+      "why": "AC2 order; no Users." }
+  ]
+}

@@ -31,6 +31,7 @@ the lowest suitable layer. 10. Tests are written with the code.
 - **Doubles (TP §3.2):** stub what you don't own; contract tests keep stubs honest; lower-environment
   tests via a harness (here: a throwaway local TCM, bindings §9), few, in their own stage; env failure ≠ defect.
 - Claude in Chrome runs are agent-executed checks of written cases, not exploratory testing.
+- Deviation (owner 2026-12-21): Epic E visual checks (REQ-040 to REQ-043) may be browser-run cases outside J1 to J5 (`layer` "L4", no journey, `automation` "browser-run", Chrome only; WebKit layout not verified in v1). Nothing else may.
 
 ## Pairwise (TP §4, bindings §4–5)
 - Use when **3+ independent parameters** with several meaningful values. Not for one parameter
@@ -45,7 +46,7 @@ the lowest suitable layer. 10. Tests are written with the code.
 
 ## Personas (TP §5, bindings §3)
 Library `personas/tcm-personas.md` (PER-001–006, by REQ-002 role). Reference by ID, never redefine.
-Only a human approves a new persona.
+Only a human approves a new persona. Build-time checks with no user carry PER-003 as a nominal persona.
 
 ## Test case pattern (TP §6, bindings §6)
 JSON in `artifacts/cases/REQ-xxx.cases.json`: `key` `REQ-xxx-TC-nnn`, `title` (behaviour, not method),

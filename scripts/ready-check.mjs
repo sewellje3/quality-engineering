@@ -118,7 +118,8 @@ function checkCase(c, i) {
   const sc = c.scenario;
   if (!sc || !Array.isArray(sc.given) || sc.given.length === 0 || typeof sc.when !== 'string' || !sc.when
       || !Array.isArray(sc.then) || sc.then.length === 0) errs.push(`${where}: scenario needs given[], one when, then[] (TP §6)`);
-  if (c.layer === 'L4' && !c.journey) errs.push(`${where}: an L4 case must name its critical journey (TP §3.1)`);
+  // Epic E deviation (owner, 2026-12-21; bindings Deviations): browser-run visual checks are L4 without a journey.
+  if (c.layer === 'L4' && !c.journey && c.automation !== 'browser-run') errs.push(`${where}: an L4 case must name its critical journey (TP §3.1)`);
   if (c.layer === 'L4' || c.steps !== undefined) {
     if (!Array.isArray(c.steps) || c.steps.length === 0) errs.push(`${where}: L4 and browser-run cases need steps`);
     else c.steps.forEach((s, n) => {

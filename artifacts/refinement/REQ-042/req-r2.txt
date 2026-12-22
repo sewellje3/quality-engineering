@@ -1,0 +1,177 @@
+<!-- REQ-042 from requirements/tcm-requirements.md -->
+### REQ-042 Page title pattern
+Every page tells the user where they are: one page title, a breadcrumb when the page has a project
+context, and a matching browser tab title, the same on every page. The title band is the component that
+holds them (`apps/web`, assumed path `apps/web/src/components/TitleBand.tsx`). Layers per
+*Verification*.
+- AC1 Every page has exactly one `<h1>` (`page-title`), and it is inside `title-band`, which is the
+  first element of `app-content`, or of `app-content-plain` where there is no shell (*Screen states*).
+  The band has background `--color-band-bg` and a bottom border of 1 px `--color-band-border`. Page
+  content uses `h2` and below. `page-title` has font size `--font-size-title` (28px), weight
+  `--font-weight-title` (600) and colour `--color-text`. What an `h1` holds today moves out of it: the
+  "Completed" badge (`project-completed-badge`) sits in `title-band` right after `page-title`, outside
+  the `h1`; on the case page `case-id` and `case-title` (REQ-012.AC11) are in the content, `case-title`
+  under an `h2`; their `data-testid`s and texts are unchanged. L1 part: each page's test finds exactly
+  one level-1 heading (`getByRole('heading', { level: 1 })`) with the AC2 text, and a stylesheet-text
+  test finds the band and title rules with the token names. Browser-run part: computed `h1` colour
+  `rgb(27, 58, 87)`, size 28px, weight 600, and band background `rgb(243, 248, 253)`.
+- AC2 The `page-title` text of each page is (current pages, derived from REQ-001, 002, 009, 010, 012;
+  the states without a page are in *Screen states*):
+
+  | Page | Route | Title text |
+  |---|---|---|
+  | Sign in | `/signin` | "Sign in" |
+  | Projects dashboard | `/projects` | "Projects" |
+  | Repository | `/projects/:project_id` | the project's name; "Loading" until it is loaded |
+  | Add case | `/projects/:project_id/cases/new` | "Add case" |
+  | Case page (REQ-012.AC11) | `/cases/:case_id` | "Case C<id>" (owner decision 2026-12-21) |
+  | Edit case | `/cases/:case_id/edit` | "Edit case C<id>" |
+  | Users | `/admin/users` | "Users" |
+
+  `<id>` is the `case_id` URL segment as the router decodes it. A segment that is not a positive
+  integer without leading zeros (`abc`, `007`) is not an assigned case ID: the page shows "Page not
+  found" (*Screen states*) and never a title such as "Case Cabc". A valid segment gives the title at
+  once; only the project name can be "Loading" (the Repository title, AC3's project item). The
+  forbidden page and "Not found" keep the content text their REQs give; their titles differ from it
+  ("Not allowed", "Page not found"). Tests find text through `page-title`, `app-load-error` or the
+  status element, not through page-wide text.
+- AC3 A page with no project context and every state of *Screen states* that is not a page of
+  REQ-042.AC2, also on a project route, has no `breadcrumb` element in the DOM. A page of AC2 with a
+  project context has one, above the `page-title` inside `title-band`: a `nav` with
+  `aria-label="Breadcrumb"` holding an ordered list, one `breadcrumb-item` per level, text colour
+  `--color-text-secondary`, font size `--font-size-small`. The items are: Repository
+  `Projects / <project name>`; Add case `Projects / <project name> / Add case`; Case page
+  `Projects / <project name> / Case C<id>`; Edit case `Projects / <project name> / Edit case C<id>`.
+  The separator "/" is drawn between items, is `aria-hidden` and is not inside any `breadcrumb-item`;
+  each item's text is exactly its label. "Projects" links to `/projects`, `<project name>` links to
+  `/projects/:project_id`, and the last item is the current page: not a link, `aria-current="page"`,
+  the same text as `page-title`. Until the project name is loaded the `<project name>` item (and, on
+  the Repository, the title) shows "Loading", not a link, and both change to the name at the same
+  time. On a case page the project is known only once the case has loaded, so the breadcrumb is
+  `Projects / Loading / Case C<id>` until then.
+- AC4 The browser tab title (`document.title`) is exactly the `page-title` text, with nothing added
+  (assumed), also after in-app navigation and when the title changes after load ("Loading" to the
+  project name); `apps/web/index.html` has `<title>Loading</title>`, which shows until the app mounts.
+  L1 part: a test with a mocked router and `fetch` navigates, re-renders and reads `document.title`.
+  Browser-run part: a reload of a Repository page keeps title and tab title equal.
+- AC5 A long title wraps inside the title band and causes no horizontal page scroll at the *Supported
+  widths*, for a project name of 80 characters with spaces and for 80 × "W" with no space; the title and
+  each `breadcrumb-item` break inside a word when needed (`overflow-wrap: anywhere`). L1 part: the
+  stylesheet-text test finds `overflow-wrap: anywhere` on both. Browser-run part (Claude in Chrome,
+  1024 and 1440 px, projects created through the API with those two names).
+- AC6 Every pattern in `PAGE_ROUTES` (REQ-009) has an entry in one title registry (`PAGE_TITLES`,
+  `apps/web`) giving its title source and its breadcrumb parents. An L1 test, whose parameter table is
+  the AC2 table (route, title), fails for a route in `PAGE_ROUTES` with no entry, for an entry with no
+  route and for an entry that differs from its row, so a page added later (runs, milestones, test
+  execution) cannot ship without a title; each feature REQ adds its row to the AC2 table when it adds
+  its route.
+- AC7 Every page renders its title and breadcrumb through the one title-band component. The *Source
+  scan* walker (created here, path in *Source scan*) flags in `apps/web/src`, outside the title-band
+  file: an `<h1` element, `createElement("h1"`, `as="h1"`, `aria-level={1}` or `aria-level="1"`, an
+  assignment to `document.title` or `document["title"]`, and a hand-built `aria-label="Breadcrumb"`.
+  Positive: `<h1>Users</h1>` in a page file; negative: the text "h1" in a string, `<h1` in a
+  `*.test.tsx` file.
+- AC8 Each state of *Screen states* shows `title-band` with exactly one `page-title` of the text the
+  table gives, and a tab title by AC4.
+- AC9 When a page's own data request for its title source (`get_project` on the Repository and Add
+  case, `get_case` on the Case page and Edit case) fails with a status other than 400, 401 or 403, or
+  with no response, the title and tab title are "Something went wrong", there is no breadcrumb, the
+  side nav is as in the "page's own data failed" row of *Screen states*, and the page's existing alert
+  text ("Could not load the sections.", "Could not load the case.") is unchanged. A 400 shows "Page not
+  found", a 403 the forbidden page (REQ-002.AC5) and a 401 goes to Sign in (REQ-009.AC7).
+- Depends on: REQ-040 (tokens), REQ-041 (shell), REQ-009 (`PAGE_ROUTES`) · Out of scope: titles of pages
+  that do not exist yet (they follow AC6), page actions in the band, a logo, an app-name suffix.
+
+<!-- EPIC-E from requirements/tcm-requirements.md -->
+## Epic E — Look and feel
+
+Rules shared by REQ-040 to REQ-043; the stories cite them by name (owner decisions 2026-12-21, soft
+blue theme and layout "option B", in `artifacts/refinement/EPIC-E/epic.md`). Values marked "assumed"
+are listed in its Assumptions and not yet confirmed.
+- *Theme*: a soft blue theme. Every colour value is a token in the token file (REQ-040.AC1), and
+  nothing else in `apps/web/src` writes a colour that the scan can see (REQ-043.AC1). Spacing, type
+  sizes and radii use the scale tokens of REQ-040.AC2; they are used, not scanned. Fixed layout sizes
+  that a story names (nav width, column width, outline and border widths, font weights) are written
+  where the story says, are not tokens and are not scanned.
+- *Verification* (owner decision 2026-12-21): a look-and-feel AC is checked in two parts, and the AC
+  names each. The *L1 part* is a Vitest test (jsdom) on DOM, attributes, class names and the text of
+  the stylesheets (for example "the rule for `.btn-primary` declares `var(--color-on-accent)`"); jsdom
+  has no layout and does not resolve `var()`, so an L1 test never asserts a computed colour or a width.
+  The *browser-run part* is a written case with steps (`do` and `check`) that the agent
+  (`qa-browser-execution`) runs in Claude in Chrome: computed colours, the focus ring, scroll widths at
+  the *Supported widths*, title wrapping. It is not automated in `ci`, adds no Playwright spec, and
+  changes no signed-off J1 or J2 case. WebKit (NFR-4) is checked by hand. A browser-run case here is
+  L4-style and not one of the journeys J1 to J5; it is a bindings §7 item that a human approves at
+  sign-off.
+- *Page pattern*: every page, current and future, has the same parts in the same place and style
+  (REQ-042): exactly one visible `h1` page title in the title band, a breadcrumb above it on every
+  page with a project context, and a browser tab title equal to the page title. A page that is added
+  later follows the pattern as part of its own REQ (REQ-042.AC6).
+- *App shell*: a signed-in user's pages are shown inside the app shell: the side nav on the left and
+  the content area on the right, the title band at the top of the content area (REQ-041).
+- *Screen states*: the shell and the title of each state of the app (the REQ-041 and REQ-042 ACs
+  cite this table; "known user" is REQ-009 *Known user*):
+
+  | State | Shell and side nav | Title band `h1` and tab title |
+  |---|---|---|
+  | First `GET /api/auth/me` pending, no known user, on any route but Sign in (REQ-009.AC1) | no | "Loading" |
+  | On Sign in: its own `GET /api/auth/me` pending (REQ-009.AC10), or no live session | no | "Sign in" |
+  | Known user, a page of REQ-042.AC2 | yes | that page's title |
+  | Known user, forbidden page (REQ-002.AC3) | yes | "Not allowed" (assumed) |
+  | Known user, "Not found" (EPIC-B intro) | yes | "Page not found" (assumed) |
+  | Known user, a page's own data failed to load (REQ-042.AC9: "Could not load the sections.", "Could not load the case.") | yes | "Something went wrong" |
+  | Load error, known user (REQ-009.AC9 raised by an AC8 re-check) | yes, "Projects" and (Admin) "Users" only | "Something went wrong" |
+  | Load error, no known user (REQ-009.AC9 at app load) | no | "Something went wrong" |
+
+  A row other than "a page of REQ-042.AC2" overrides *Project context*, also on a project route (for
+  example the forbidden page on `/projects/1/cases/new`, "Page not found" on `/projects/999`, a load
+  error on a case page; owner decision 2026-12-21): the side nav shows only "Projects" and, for an
+  Admin, "Users", no item is active, and there is no breadcrumb. The sign-in page and the states
+  without a shell show the title band with no side nav and a centred content column (REQ-041.AC7).
+- *Project context*: a page has a project context when its route has `:project_id` or when it shows a
+  case (`/cases/:case_id` and `/cases/:case_id/edit`; the project is the case's project, known once the
+  case has loaded). On such a page the side nav shows the project items "Cases", "Runs" and
+  "Milestones", "Cases" is the active item, and the breadcrumb starts "Projects / <project name>".
+  A page with no project context shows only "Projects" and, for an Admin, "Users".
+- *Header wording* (owner decision 2026-12-21): in REQ-001, REQ-002, REQ-006 and REQ-009 the words
+  "the header" and "header link" mean the app shell: the display name, "Sign out" and the nav links
+  are in the side nav (REQ-041.AC2, AC8). The same reading covers the step text of the signed-off cases
+  (for example "Click 'Sign out' in the header"). Those REQs and cases are not edited and not signed
+  off again; their `data-testid`s stay, except `nav-home` (REQ-041.AC2).
+- *Source scan*: a scan reads `apps/web/src/**/*.{css,ts,tsx}` except `*.test.*` files, the token file
+  and the scanner itself (`apps/web/src/theme/scan.ts`, path assumed). It is a pure function
+  `scan(path, text)` of the file text, so L1 tests it with strings; walking the tree is separate
+  (REQ-043.AC2). REQ-042 creates the file walker and the heading rule (REQ-042.AC7); REQ-043 adds the
+  colour rules to the same file. In `.css` files it checks declaration values: a declaration ends at
+  `;` or `}`, comments and strings are skipped, selectors such as `a:hover` are not declarations, and
+  the text inside `url(...)` is skipped. In `.ts` and `.tsx` files it checks the values of properties
+  in a `style={{ }}` or `style: { }` object and in `css` and `style` template literals, and the JSX
+  attributes `fill`, `stroke`, `color`, `stopColor` and `floodColor`. A *colour literal* is a whole
+  CSS value token that is a hex colour (`#` followed by 3, 4, 6 or 8 hex digits), a colour function
+  (`rgb(`, `rgba(`, `hsl(`, `hsla(`, `hwb(`, `lab(`, `lch(`, `oklab(`, `oklch(`, `color(`,
+  `color-mix(`), or one of the CSS named colours (the list in the scanner, case-insensitive), also
+  inside the fallback of `var(--x, <fallback>)`. Allowed values: `var(--x)`, `transparent`,
+  `currentColor`, `inherit`. Not counted: `href="#add"`, `url(#fed)`, JSX text such as "Navy", class
+  names such as `.tan`, `data-testid` values such as `gold`. Not detected: a colour held in a variable
+  or constant.
+- *Contrast*: WCAG 2.1 AA (NFR-2): text and its background 4.5:1 at least (3:1 for text of 24 px or
+  more, or 18.66 px or more in bold); the focus indicator and the border of an input against the
+  background next to it 3:1 at least. A purely decorative line (the title band's hairline) is exempt.
+  Every text and background pair is listed once, in REQ-040.AC3, and a component sets text on a
+  background only as a pair of that list (REQ-043.AC3 checks the single-block case).
+- *Status is never colour alone*: a status (a badge, a result status, "Completed") always shows its
+  text label; its colour only supports it. There are three status colour pairs (success, warning,
+  danger, REQ-040.AC1); REQ-022 later maps its result statuses to them. A badge without a text label
+  does not exist (REQ-040.AC6). Delete buttons and `role="status"` success messages stay plain (owner
+  decision 2026-12-21); every `role="alert"` error uses the danger pair (REQ-043.AC4).
+- *Supported widths* (owner decision 2026-12-21): the layout is verified at viewport widths of 1024 px
+  and 1440 px, in Google Chrome and WebKit (NFR-4), and has no horizontal page scroll at either.
+  Narrower viewports are not supported in v1. The stories cite this rule.
+- *`data-testid`s* (NFR-3): `app-shell`, `side-nav`, `side-nav-user`, `skip-to-content`,
+  `nav-projects`, `nav-cases`, `nav-runs`, `nav-milestones`, `nav-admin-users` (REQ-002.AC1),
+  `app-content`, `app-content-plain`, `title-band`, `breadcrumb`, `breadcrumb-item` (one per item),
+  `page-title`. Existing page roots and controls keep their `data-testid`s, except `nav-home` (the
+  app-name link in `Layout.tsx`), which is removed (owner decision 2026-12-21; no case or test uses it).
+- Not in v1 for any story: a dark theme (owner decision 2026-12-21), a user-selectable theme, a
+  collapsing or mobile navigation, a logo or branding, animations.
+
