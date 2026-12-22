@@ -1,7 +1,7 @@
 ---
 req: REQ-042
 title: Page title pattern
-status: ready
+status: in-dev
 round: 3
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-22T20:00:13.304Z
@@ -25,6 +25,7 @@ Chat 2026-12-21, owner option B (Jeff Sewell). Epic record `artifacts/refinement
 
 ## Open questions
 - [x] EPIC-E Q7 declined (no axe check in J1 for v1), see EPIC-E/epic.md Decisions.
+- [ ] **Blocker** Q: REQ-042-TC-004 contradicts REQ-042.AC3 and REQ-042-TC-005. On the Repository (`/projects/1`) the items are `Projects / <project name>`, so the project item is the last one: AC3 says it is not a link and has `aria-current="page"`, and TC-005 expects the same ("Demo" is a link "except where it is the last item"). TC-004 expects that second item, after load, to be a link "Demo" to `/projects/1`. No build can pass both. Proposed fix (cases only, AC3 unchanged; needs a new sign-off): in TC-004's second Then, replace "is a link \"Demo\" to /projects/1" with "is \"Demo\", not a link, with aria-current=\"page\"". (Raised at dev start, 2026-12-22; no code written.)
 
 ## Decisions
 - 2026-12-22 Jeff Sewell (chat): approved amending the pixel expectations of REQ-042-TC-027 (bottom border width) to the value Chrome snaps to whole device pixels; specified values unchanged.
