@@ -28,8 +28,8 @@
           "the report names 'apps/web/src/x.css' and line 2"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.test.ts::REQ-043-TC-001 reports %s in a .css file with its file and line",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -57,8 +57,8 @@
           "the report names the row's path ('apps/web/src/X.tsx' or 'apps/web/src/X.ts') and line 2"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.test.ts::REQ-043-TC-002 reports in %s: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -86,8 +86,8 @@
           "no row gives a report"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.test.ts::REQ-043-TC-003 does not report in %s: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -117,8 +117,8 @@
           "#abcde, #aabbccd and #aabbccdde give no report"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.test.ts::REQ-043-TC-004 reports %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -145,8 +145,8 @@
           "no report"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.test.ts::REQ-043-TC-005 reports nothing for a colour in the token file",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -176,8 +176,8 @@
           "the fixture gives a report naming its file and line 1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.int.test.ts::REQ-043-TC-006 finds no colour literal in the source tree",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -205,8 +205,8 @@
           "each row fails, naming the file and line"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.test.ts::REQ-043-TC-007 fails in %s: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -234,8 +234,8 @@
           "no row fails"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.test.ts::REQ-043-TC-008 does not fail %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -270,8 +270,8 @@
           "no rule declares any other colour property or token"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/components.test.ts::REQ-043-TC-009 %s declares exactly its tokens",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -301,8 +301,8 @@
           "every input has input"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/role-classes.test.tsx::REQ-043-TC-010 gives its elements their role classes: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -330,8 +330,8 @@
           "signin-submit has the disabled attribute and the class btn-primary"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/role-classes.test.tsx::REQ-043-TC-011 keeps btn-primary on the button disabled while the request is in flight",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -363,8 +363,8 @@
           "in every row: every input, textarea and select has input"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/role-classes.test.tsx::REQ-043-TC-012 gives its elements their role classes: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -396,8 +396,8 @@
           "in every row: every input has input"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/role-classes.test.tsx::REQ-043-TC-013 gives its elements their role classes: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -427,8 +427,8 @@
           "every input, textarea and select has input"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/role-classes.test.tsx::REQ-043-TC-014 gives its elements their role classes: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -456,8 +456,8 @@
           "the 'Could not load the page.' alert has alert"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/role-classes.test.tsx::REQ-043-TC-015 gives the gate alert the class alert: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -488,8 +488,8 @@
           "in every row: every a inside app-content has link (case-back, case-edit, breadcrumb links)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/role-classes.test.tsx::REQ-043-TC-016 gives its elements their role classes: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -519,8 +519,8 @@
           "in every row: every a inside app-content has link (forbidden-home-link, 'Back to projects')"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/role-classes.test.tsx::REQ-043-TC-017 gives its elements their role classes: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -547,8 +547,8 @@
           "forbidden-alert, readonly-alert and the generic alert each have alert"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/role-classes.test.tsx::REQ-043-TC-018 gives %s the class alert",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -577,8 +577,8 @@
           "its text is exactly 'Completed'"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/completed-badge.test.tsx::REQ-043-TC-019 is the success badge labelled Completed on %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -606,8 +606,8 @@
           "no project-completed-badge is present"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/completed-badge.test.tsx::REQ-043-TC-020 is absent for an open project on %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1610,8 +1610,8 @@
           "the run checked at least the .alert and .btn-primary blocks of apps/web/src/theme/components.css"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.int.test.ts::REQ-043-TC-031 finds no text on a background outside the text pairs",
+      "status": "automated",
       "tcm_id": null
     }
   ]
