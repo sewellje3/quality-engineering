@@ -1,7 +1,7 @@
 ---
 req: REQ-041
 title: App shell and navigation
-status: in-dev
+status: done
 round: 3
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-22T20:24:52.229Z
