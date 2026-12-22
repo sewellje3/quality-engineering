@@ -1,7 +1,7 @@
 ---
 req: REQ-013
 title: Search & filter
-status: ready
+status: in-dev
 round: 3
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-10T13:53:20.789Z
