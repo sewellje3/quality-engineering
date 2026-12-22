@@ -1,7 +1,7 @@
 ---
 req: REQ-040
 title: Design tokens and theme
-status: in-dev
+status: done
 round: 3
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-22T20:00:12.675Z

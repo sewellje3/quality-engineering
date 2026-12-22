@@ -1,0 +1,65 @@
+{
+  "run_id": "2026-12-22-REQ-041-2",
+  "executor": "claude-in-chrome",
+  "base_url": "http://localhost:5173",
+  "started": "2026-12-22",
+  "finished": "2026-12-22",
+  "devicePixelRatio": 1.75,
+  "results": [
+    {
+      "case_key": "REQ-041-TC-022",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "action": "Open /signin",
+          "expected": "Sign in form shown",
+          "actual": "Form shown",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter the Tester email",
+          "expected": "Email shows the email",
+          "actual": "Shows the seeded test email",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter the Tester password",
+          "expected": "Masked characters",
+          "actual": "Masked",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Click \"Sign in\"",
+          "expected": "/projects inside the app shell",
+          "actual": "/projects shown with side nav, user Tess Tester",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Reload /projects, no click; confirm activeElement is body; read box, clip, clip-path; screenshot",
+          "expected": "In DOM; box at most 1x1, outside viewport or clipped; no \"Skip to content\" text",
+          "actual": "activeElement is body; in DOM; box 0,0,1x1; clip auto; clip-path inset(50%); no \"Skip to content\" text in screenshot",
+          "evidence": "evidence/REQ-041-TC-022/step-05-passed.jpg"
+        },
+        {
+          "status_id": 1,
+          "action": "Press Tab; read activeElement and box; screenshot",
+          "expected": "skip-to-content active; box inside viewport, width and height > 1 px; screenshot shows \"Skip to content\"",
+          "actual": "activeElement skip-to-content; box left 8, top 8, width 131.38394165039062, height 37.142860412597656 (viewport 1440x900); clip-path none; screenshot shows \"Skip to content\"",
+          "evidence": "evidence/REQ-041-TC-022/step-06-passed.jpg"
+        }
+      ],
+      "comment": "Rerun with the amended, re-signed case.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-041-TC-022/step-05-passed.jpg",
+        "evidence/REQ-041-TC-022/step-06-passed.jpg"
+      ]
+    }
+  ]
+}

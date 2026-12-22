@@ -1,12 +1,12 @@
 ---
 req: REQ-041
 title: App shell and navigation
-status: ready
+status: in-dev
 round: 3
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-21T23:55:15.041Z
+signoff_at: 2026-12-22T20:24:52.229Z
 req_hash: ada8189717b288f4
-cases_hash: 8fec9d79696a7528
+cases_hash: 2f4d5e3965d3bae6
 ---
 
 ## Source
@@ -26,6 +26,7 @@ Chat 2026-12-21, owner option B (Jeff Sewell). Epic record `artifacts/refinement
 - [x] EPIC-E Q7 declined (no axe check in J1 for v1), see EPIC-E/epic.md Decisions.
 
 ## Decisions
+- 2026-12-22 Jeff Sewell (chat): approved amending REQ-041-TC-021 (side-nav height within 1 px of window.innerHeight) and TC-022 (reload /projects instead of clicking an empty area before Tab).
 - Owner decisions 2026-12-21 in EPIC-E/epic.md (palette, layout, widths, dark mode out, split, status pairs, header wording, project-scoped nav, colours-only scan, nav order, load error in the shell).
 - 2026-12-21 Jeff Sewell: visual checks (computed colours, focus ring, no sideways scroll at 1024 and 1440, title wrapping) = agent browser-run cases in Claude in Chrome plus L1 tests on the CSS and source text; no new automated browser tests, no change to signed-off J1 or J2 cases; WebKit by hand. Browser-run cases are L4-style with steps, not journeys J1 to J5: a bindings §7 item for human approval at sign-off.
 - 2026-12-21 Jeff Sewell: the "Cases" nav item goes to /projects/:project_id from Add case, Case page and Edit case; the app-name link nav-home is removed.
