@@ -1,0 +1,440 @@
+{
+  "run_id": "2026-12-22-REQ-041-1",
+  "executor": "claude-in-chrome",
+  "base_url": "http://localhost:5173",
+  "started": "2026-12-22",
+  "finished": "2026-12-22",
+  "devicePixelRatio": 1.75,
+  "results": [
+    {
+      "case_key": "REQ-041-TC-017",
+      "title": "Side nav and content backgrounds; side nav 240 px",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "action": "Open /signin",
+          "expected": "Sign in form shown",
+          "actual": "Form shown",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Admin email",
+          "expected": "Email shows the email",
+          "actual": "Shows the seeded test email",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Admin password",
+          "expected": "Masked characters",
+          "actual": "Masked",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Click \"Sign in\"",
+          "expected": "/projects inside the app shell",
+          "actual": "URL /projects, side-nav visible",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Set viewport 1440 x 900",
+          "expected": "innerWidth 1440",
+          "actual": "innerWidth 1440, innerHeight 900",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Read side-nav background-color and width",
+          "expected": "rgb(227, 238, 249) and 240px",
+          "actual": "rgb(227, 238, 249), 240px",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Read app-content background-color and both boxes",
+          "expected": "rgb(255, 255, 255); nav right <= content left",
+          "actual": "rgb(255, 255, 255); nav right 240.00001525878906, content left 240.00001525878906",
+          "evidence": "evidence/REQ-041-TC-017/step-07-passed.jpg"
+        }
+      ],
+      "comment": "",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-041-TC-017/step-07-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-041-TC-018",
+      "title": "Active and inactive nav item styles",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "action": "Open /signin",
+          "expected": "Sign in form shown",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Form shown",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Admin email",
+          "expected": "Email shows the email",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Shows the seeded test email",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Admin password",
+          "expected": "Masked characters",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Masked",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Click \"Sign in\"",
+          "expected": "/projects inside the app shell",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); URL /projects, side-nav visible",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Computed style of nav-projects",
+          "expected": "bg rgb(255, 255, 255), radius 999px, color rgb(31, 94, 158), weight 600",
+          "actual": "bg rgb(255, 255, 255), radius 999px, color rgb(31, 94, 158), weight 600",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Computed style of nav-admin-users",
+          "expected": "bg rgba(0, 0, 0, 0), color rgb(27, 58, 87), weight 400",
+          "actual": "bg rgba(0, 0, 0, 0), color rgb(27, 58, 87), weight 400",
+          "evidence": "evidence/REQ-041-TC-018/step-06-passed.jpg"
+        }
+      ],
+      "comment": "",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-041-TC-018/step-06-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-041-TC-019",
+      "title": "No horizontal scroll, 240 px nav, 3 pages at 1024 and 1440",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "action": "Open /signin",
+          "expected": "Sign in form shown",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Form shown",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Admin email",
+          "expected": "Email shows the email",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Shows the seeded test email",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Admin password",
+          "expected": "Masked characters",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Masked",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Click \"Sign in\"",
+          "expected": "/projects inside the app shell",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); URL /projects, side-nav visible",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Set viewport 1024 x 768",
+          "expected": "innerWidth 1024",
+          "actual": "innerWidth 1024, innerHeight 768",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Measure /projects",
+          "expected": "scrollWidth <= clientWidth; 240px",
+          "actual": "/projects: scrollWidth 1024, clientWidth 1024, side nav 240px",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Open the Layout project and measure",
+          "expected": "same",
+          "actual": "/projects/3: scrollWidth 1024, clientWidth 1024, side nav 240px",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Measure /admin/users",
+          "expected": "same",
+          "actual": "/admin/users: scrollWidth 1024, clientWidth 1024, side nav 240px",
+          "evidence": "evidence/REQ-041-TC-019/step-08-1024-passed.jpg"
+        },
+        {
+          "status_id": 1,
+          "action": "Set 1440 x 900 and repeat the three pages",
+          "expected": "same",
+          "actual": "/projects: scrollWidth 1440, clientWidth 1440, side nav 240px; /projects/3: scrollWidth 1440, clientWidth 1440, side nav 240px; /admin/users: scrollWidth 1440, clientWidth 1440, side nav 240px",
+          "evidence": "evidence/REQ-041-TC-019/step-09-passed.jpg"
+        }
+      ],
+      "comment": "Project \"Layout 1797970793803\" (id 3) created through the API and marked completed after the run.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-041-TC-019/step-08-1024-passed.jpg",
+        "evidence/REQ-041-TC-019/step-09-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-041-TC-020",
+      "title": "Wide content scrolls inside app-content",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "action": "Open /signin",
+          "expected": "Sign in form shown",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Form shown",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Admin email",
+          "expected": "Email shows the email",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Shows the seeded test email",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Admin password",
+          "expected": "Masked characters",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Masked",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Click \"Sign in\"",
+          "expected": "/projects inside the app shell",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); URL /projects, side-nav visible",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Set viewport 1024 x 768",
+          "expected": "innerWidth 1024",
+          "actual": "1024 x 768",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Append a 2000 px div in app-content (javascript_tool as console)",
+          "expected": "Appended inside app-content",
+          "actual": "Appended",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Read overflowX, scrollWidth, clientWidth",
+          "expected": "auto; scrollWidth > clientWidth",
+          "actual": "overflowX auto; scrollWidth 2048, clientWidth 784",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Drag the horizontal scrollbar",
+          "expected": "scrollLeft from 0 to more than 0",
+          "actual": "0 -> 685.7142944335938",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Measure page widths and nav",
+          "expected": "page scrollWidth <= clientWidth; 240px",
+          "actual": "scrollWidth 1024, clientWidth 1024, nav 240px",
+          "evidence": "evidence/REQ-041-TC-020/step-09-passed.jpg"
+        }
+      ],
+      "comment": "Run twice on a fresh load: horizontal wheel over app-content moved scrollLeft 0 to 500; dragging the scrollbar (the recorded method) moved it 0 to 685.71. Shift+wheel itself was not sent.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-041-TC-020/step-09-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-041-TC-021",
+      "title": "Side nav and user area stay in view during vertical scroll",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "action": "Open /signin",
+          "expected": "Sign in form shown",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Form shown",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Admin email",
+          "expected": "Email shows the email",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Shows the seeded test email",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Admin password",
+          "expected": "Masked characters",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); Masked",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Click \"Sign in\"",
+          "expected": "/projects inside the app shell",
+          "actual": "Admin session reused from TC-017 (skill section 2.5); URL /projects, side-nav visible",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Set viewport 1024 x 768",
+          "expected": "innerWidth 1024, innerHeight 768",
+          "actual": "1024, 768",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Append a 3000 px div",
+          "expected": "scrollHeight > clientHeight",
+          "actual": "scrollHeight 3342, clientHeight 768",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Scroll app-content to its end",
+          "expected": "scrollTop > 0",
+          "actual": "scrollTop 2574.28564453125",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Read side-nav and side-nav-user boxes",
+          "expected": "nav top 0, height 768; user inside viewport, bottom within 1 px of nav bottom",
+          "actual": "nav top 0, height 768.0000610351562 (computed 768px, offsetHeight 768), bottom 768.0000610351562, innerHeight 768; user top 702.0000610351562, bottom 768.0000610351562, left 12.000000953674316, right 228.00001621246338; document scrollTop 0",
+          "evidence": "evidence/REQ-041-TC-021/step-08-passed.jpg"
+        }
+      ],
+      "comment": "side-nav bounding-box height is 768.0000610351562 and window.innerHeight is 768: not equal as raw floating-point numbers (=== false), difference 0.000061 px. Judged Passed because computed height is \"768px\" and offsetHeight/clientHeight are 768 (devicePixelRatio 1.75 rounding). Reviewer to confirm.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-041-TC-021/step-08-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-041-TC-022",
+      "title": "Skip to content visible only while focused",
+      "tcm_case_id": null,
+      "status_id": 2,
+      "steps": [
+        {
+          "status_id": 1,
+          "action": "Open /signin",
+          "expected": "Sign in form shown",
+          "actual": "Form shown",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Tester email",
+          "expected": "Email shows the email",
+          "actual": "Shows the seeded test email",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Enter Tester password",
+          "expected": "Masked characters",
+          "actual": "Masked",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Click \"Sign in\"",
+          "expected": "/projects inside the app shell",
+          "actual": "URL /projects, side-nav visible",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Click an empty area of the page body; read box, clip, clip-path; screenshot",
+          "expected": "In DOM; at most 1x1, outside viewport or clipped; no text in screenshot",
+          "actual": "Before click: activeElement BODY. After click at (900,600): activeElement MAIN app-content; box 0,0,1x1; clip auto; clip-path inset(50%); no \"Skip to content\" text",
+          "evidence": "evidence/REQ-041-TC-022/step-05-before-passed.jpg"
+        },
+        {
+          "status_id": 2,
+          "action": "Press Tab; read activeElement and box; screenshot",
+          "expected": "skip-to-content active; box > 1x1 in viewport; text shown",
+          "actual": "activeElement A project-link (\"Demo project\"); skip-to-content box 0,0,1x1, clip-path inset(50%); not shown. Precondition (focus on body) was lost by step 5.",
+          "evidence": "evidence/REQ-041-TC-022/step-06-blocked.jpg"
+        }
+      ],
+      "comment": "Case defect. The given requires focus on the body; the shell fills the viewport, so step 5 has no page area whose click leaves the Tab starting point before the skip link. Clicking the empty content area (900, 600) focused MAIN app-content (tabindex -1), and Tab then went to the first project link: the step 6 expected result was not observed as executed. Supplement (not the written steps, not counted): fresh load, no click, one Tab -> active skip-to-content, box 8, 8, 131.38 x 37.14, clip-path none, text visible in screenshot. Side-nav empty area click (110, 500) then Tab -> nav-projects.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-041-TC-022/step-05-before-passed.jpg",
+        "evidence/REQ-041-TC-022/step-06-blocked.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-041-TC-023",
+      "title": "Sign in column 480 px, centred, at 1024 and 1440",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "action": "Set 1024 x 768, open /signin",
+          "expected": "Sign in form shown",
+          "actual": "innerWidth 1024, innerHeight 768, form shown",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "action": "Read box, clientWidth, body background",
+          "expected": "480px; margins equal within 1 px; rgb(255, 255, 255)",
+          "actual": "width 480.0000305175781 (computed 480px); clientWidth 1024; left 272, right 271.9999694824219; body rgb(255, 255, 255); side-nav count 0",
+          "evidence": "evidence/REQ-041-TC-023/step-01-1024-passed.jpg"
+        },
+        {
+          "status_id": 1,
+          "action": "Set 1440 x 900 and read the same",
+          "expected": "480px; margins equal within 1 px",
+          "actual": "width 480.0000305175781; clientWidth 1440; left 480.0000305175781, right 479.99993896484375; body rgb(255, 255, 255); side-nav count 0",
+          "evidence": "evidence/REQ-041-TC-023/step-03-passed.jpg"
+        }
+      ],
+      "comment": "Chrome autofill had filled the Sign in fields; nothing was submitted.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-041-TC-023/step-01-1024-passed.jpg",
+        "evidence/REQ-041-TC-023/step-03-passed.jpg"
+      ]
+    }
+  ]
+}
