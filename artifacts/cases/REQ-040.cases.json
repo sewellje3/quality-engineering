@@ -27,8 +27,8 @@
           "the file defines no other --color-* token"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/tokens.test.ts::REQ-040-TC-001 the token file defines %s as %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -55,8 +55,8 @@
           "each fixture fails and the message names the token: (a) --color-accent missing, (b) --color-text wrong value, (c) --color-surface wrong value (#FFF is not #FFFFFF), (d) --color-extra not allowed, (e) --color-accent wrong value (the last declaration wins, as in the browser), (f) --color-accent missing"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/tokens.test.ts::REQ-040-TC-002 the token check fails for %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -82,8 +82,8 @@
           "the check passes"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/tokens.test.ts::REQ-040-TC-003 the token check accepts a lower-case hex value",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -113,8 +113,8 @@
           "--radius-sm 4px, --radius-md 8px, --radius-pill 999px"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/tokens.test.ts::REQ-040-TC-004 the token file defines %s as %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -142,8 +142,8 @@
           "(e) is not flagged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/fonts.test.ts::REQ-040-TC-005 the font check flags %s with file and line",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -169,8 +169,8 @@
           "no @font-face and no font URL is found"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/fonts.test.ts::REQ-040-TC-006 %s downloads no font",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -196,8 +196,8 @@
           "the results, rounded to 2 decimals, are 21.00, 4.54 and 4.48"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/contrast.test.ts::REQ-040-TC-007 the ratio of %s on #FFFFFF is %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -224,8 +224,8 @@
           "(b) fails and names the pair and its ratio"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/contrast.test.ts::REQ-040-TC-008 a text pair at 4.48 fails, naming the pair and its ratio",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -253,8 +253,8 @@
           "(c) fails although its 2-decimal ratio reads 3.00"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/contrast.test.ts::REQ-040-TC-009 a non-text pair at 2.995, which rounds to 3.00, fails",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -281,8 +281,8 @@
           "the check fails and names --color-txet as undefined"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/contrast.test.ts::REQ-040-TC-010 a pair naming a token that is not in the token file fails",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -309,8 +309,8 @@
           "the check fails and names --color-orphan as in no pair"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/contrast.test.ts::REQ-040-TC-011 a colour token in no pair and not exempt fails",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -337,8 +337,8 @@
           "no orphan error is raised for --color-band-border"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/contrast.test.ts::REQ-040-TC-012 the exempt --color-band-border needs no pair",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -367,8 +367,8 @@
           "the check passes"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/contrast.test.ts::REQ-040-TC-013 CONTRAST_PAIRS holds %s on %s (%s) at %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -394,8 +394,8 @@
           "it declares color: var(--color-text), background: var(--color-surface) (or background-color), font-family: var(--font-family) and font-size: var(--font-size-body)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/base.test.ts::REQ-040-TC-014 body declares %s: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -523,8 +523,8 @@
           "a rule whose selector is :focus-visible alone, or lists a, button, input, textarea and select each with :focus-visible, declares outline: 2px solid var(--color-accent) and outline-offset: 2px"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/base.test.ts::REQ-040-TC-016 :focus-visible declares a 2px accent outline with a 2px offset",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -551,8 +551,8 @@
           "each fixture is flagged with file and line"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/base.test.ts::REQ-040-TC-017 the outline check flags %s with file and line",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -578,8 +578,8 @@
           "nothing is flagged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/base.test.ts::REQ-040-TC-018 the outline check allows outline: none under :not(:focus-visible)",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -605,8 +605,8 @@
           "no outline: none or outline: 0 is found outside a :not(:focus-visible) rule"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/base.test.ts::REQ-040-TC-019 %s does not remove the focus outline",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -631,7 +631,7 @@
         ],
         "when": "the Tester presses Tab on /projects until a link (an a element) has focus",
         "then": [
-          "the focused link's computed outline is 2px solid rgb(31, 94, 158) with outline-offset 2px"
+          "the focused link's computed outline is 2px solid rgb(31, 94, 158) with outline-offset 2px (computed values snapped to device pixels, see the last step)"
         ]
       },
       "steps": [
@@ -725,7 +725,7 @@
         },
         {
           "action": "Read getComputedStyle(document.activeElement) outline-style, outline-width, outline-color and outline-offset",
-          "expected": "solid, 2px, rgb(31, 94, 158), 2px"
+          "expected": "solid, W, rgb(31, 94, 158), W, where W = floor(2 x devicePixelRatio) / devicePixelRatio px (2px at ratio 1, 1.71429px at 1.75)"
         }
       ],
       "automation": "browser-run",
@@ -754,7 +754,7 @@
         "when": "the visitor clicks in \"Email\" and presses Tab twice, so focus moves through \"Password\" to \"Sign in\"",
         "then": [
           "signin-submit has focus",
-          "its computed outline is 2px solid rgb(31, 94, 158) with outline-offset 2px"
+          "its computed outline is 2px solid rgb(31, 94, 158) with outline-offset 2px (computed values snapped to device pixels, see the last step)"
         ]
       },
       "steps": [
@@ -810,7 +810,7 @@
         },
         {
           "action": "Read getComputedStyle of signin-submit: outline-style, outline-width, outline-color, outline-offset",
-          "expected": "solid, 2px, rgb(31, 94, 158), 2px"
+          "expected": "solid, W, rgb(31, 94, 158), W, where W = floor(2 x devicePixelRatio) / devicePixelRatio px (2px at ratio 1, 1.71429px at 1.75)"
         }
       ],
       "automation": "browser-run",
@@ -906,7 +906,7 @@
         ],
         "when": "the visitor clicks in \"Email\" with the mouse",
         "then": [
-          "signin-email's computed outline is 2px solid rgb(31, 94, 158) with outline-offset 2px"
+          "signin-email's computed outline is 2px solid rgb(31, 94, 158) with outline-offset 2px (computed values snapped to device pixels, see the last step)"
         ]
       },
       "steps": [
@@ -942,7 +942,7 @@
         },
         {
           "action": "Read getComputedStyle of signin-email: outline-style, outline-width, outline-color, outline-offset",
-          "expected": "solid, 2px, rgb(31, 94, 158), 2px"
+          "expected": "solid, W, rgb(31, 94, 158), W, where W = floor(2 x devicePixelRatio) / devicePixelRatio px (2px at ratio 1, 1.71429px at 1.75)"
         }
       ],
       "automation": "browser-run",
@@ -973,8 +973,8 @@
           "the element with data-testid \"badge-under-test\" exists and its text is the row's label"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/Badge.test.tsx::REQ-040-TC-024 a %s badge shows its label %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1003,8 +1003,8 @@
           "the render output is empty"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/Badge.test.tsx::REQ-040-TC-025 renders nothing for the label %j",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1030,8 +1030,8 @@
           "tsc reports no error (the expected error occurs; an unused @ts-expect-error would fail)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/Badge.test.tsx::REQ-040-TC-026 the type check rejects a badge with no label",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1057,8 +1057,8 @@
           "tsc reports no error (the expected error occurs; an unused @ts-expect-error would fail)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/Badge.test.tsx::REQ-040-TC-027 the type check rejects a badge with an unknown status",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1067,8 +1067,8 @@
       "persona": "PER-003",
       "layer": "L1",
       "risk": "Standard",
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/Badge.test.tsx::REQ-040-TC-028 a %s badge has only its status class",
+      "status": "automated",
       "tcm_id": null,
       "refs": [
         "REQ-040",
@@ -1096,8 +1096,8 @@
       "persona": "PER-003",
       "layer": "L1",
       "risk": "Standard",
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/Badge.test.tsx::REQ-040-TC-029 .badge-%s uses the colour pair of its status",
+      "status": "automated",
       "tcm_id": null,
       "refs": [
         "REQ-040",
@@ -1125,8 +1125,8 @@
       "persona": "PER-003",
       "layer": "L1",
       "risk": "Standard",
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/fonts.test.ts::REQ-040-TC-030 index.html loads no font",
+      "status": "automated",
       "tcm_id": null,
       "refs": [
         "REQ-040",

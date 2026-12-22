@@ -1,0 +1,189 @@
+{
+  "run_id": "2026-12-22-REQ-040-1",
+  "executor": "claude-in-chrome",
+  "base_url": "http://localhost:5173",
+  "started": "2026-12-22",
+  "finished": "2026-12-22",
+  "results": [
+    {
+      "case_key": "REQ-040-TC-015",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Sign in form shown",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Email shows tester@example.com",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Password filled (masked)",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "/projects shown; projects-dashboard present; \"Tess Tester\"",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "getComputedStyle(document.body).color = rgb(27, 58, 87)",
+          "evidence": "evidence/REQ-040-TC-015/step-05-passed.jpg"
+        }
+      ],
+      "comment": "",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-040-TC-015/step-05-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-040-TC-020",
+      "tcm_case_id": null,
+      "status_id": 5,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Sign in form shown (sign-in shared with TC-015)",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Email shows tester@example.com",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Password filled (masked)",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "/projects shown, listing Demo project and Theme Demo",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Focus on a link: A \"Demo project\" (project-link)",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Not needed: activeElement was already A after 1 press",
+          "evidence": null
+        },
+        {
+          "status_id": 5,
+          "actual": "outline-style solid, width 1.71429px, color rgb(31, 94, 158), offset 1.71429px",
+          "evidence": "evidence/REQ-040-TC-020/step-07-failed.jpg"
+        }
+      ],
+      "comment": "Width and offset do not match the expected 2px (style and colour do). Diagnosis: not an app defect as far as this run shows. The loaded rule is \":focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }\", devicePixelRatio is 1.75, and a probe element with an inline \"outline:2px solid; outline-offset:2px\" also computed 1.71429px (Chrome snaps to whole device pixels). The case does not fix the display scale; send to qa-test-design, or rerun at devicePixelRatio 1.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-040-TC-020/step-07-failed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-040-TC-021",
+      "tcm_case_id": null,
+      "status_id": 5,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Sign in form shown",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "activeElement signin-email",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "activeElement signin-password",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "activeElement signin-submit",
+          "evidence": null
+        },
+        {
+          "status_id": 5,
+          "actual": "outline-style solid, width 1.71429px, color rgb(31, 94, 158), offset 1.71429px (:focus-visible true)",
+          "evidence": "evidence/REQ-040-TC-021/step-05-failed.jpg"
+        }
+      ],
+      "comment": "Width and offset do not match the expected 2px (style and colour do). Diagnosis: not an app defect as far as this run shows. The loaded rule is \":focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }\", devicePixelRatio is 1.75, and a probe element with an inline \"outline:2px solid; outline-offset:2px\" also computed 1.71429px (Chrome snaps to whole device pixels). The case does not fix the display scale; send to qa-test-design, or rerun at devicePixelRatio 1. Chrome autofill had filled both fields; this does not affect the focus path.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-040-TC-021/step-05-failed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-040-TC-022",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Sign in form shown; Chrome autofill had filled both fields, so both were emptied first (length 0 and 0)",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "\"Email is required\" and \"Password is required\" shown; path /signin",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "activeElement is signin-submit",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": ":focus-visible false, outline-style none",
+          "evidence": "evidence/REQ-040-TC-022/step-04-passed.jpg"
+        }
+      ],
+      "comment": "Deviation: Chrome password autofill filled the fields on load; they were cleared to meet the Given (empty fields).",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-040-TC-022/step-04-passed.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-040-TC-023",
+      "tcm_case_id": null,
+      "status_id": 5,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Sign in form shown",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "activeElement signin-email",
+          "evidence": null
+        },
+        {
+          "status_id": 5,
+          "actual": "outline-style solid, width 1.71429px, color rgb(31, 94, 158), offset 1.71429px (:focus-visible true)",
+          "evidence": "evidence/REQ-040-TC-023/step-03-failed.jpg"
+        }
+      ],
+      "comment": "Width and offset do not match the expected 2px (style and colour do). Diagnosis: not an app defect as far as this run shows. The loaded rule is \":focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }\", devicePixelRatio is 1.75, and a probe element with an inline \"outline:2px solid; outline-offset:2px\" also computed 1.71429px (Chrome snaps to whole device pixels). The case does not fix the display scale; send to qa-test-design, or rerun at devicePixelRatio 1. Chrome autofill had filled the fields and showed its suggestion popup.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-040-TC-023/step-03-failed.jpg"
+      ]
+    }
+  ]
+}
