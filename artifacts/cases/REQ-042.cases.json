@@ -32,8 +32,8 @@
           "on each route document.title equals the page-title text exactly"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-001 %s has one h1, \"%s\", equal to the tab title",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -66,8 +66,8 @@
           "both rows: app-shell, side-nav and breadcrumb are not in the DOM"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-002 Sign in shows \"Sign in\" in the plain column while auth/me is %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -98,8 +98,8 @@
           "both routes: exactly one level-1 heading, page-title, inside title-band, the first element of app-content"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-003 %s shows \"%s\" while get_case is pending",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -131,8 +131,8 @@
           "no render shows the title \"Demo\" with the breadcrumb item \"Loading\" or the other way round"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-004 the title, project item and tab title change from \"Loading\" together",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -164,8 +164,8 @@
           "each separator \"/\" is aria-hidden and is not inside any breadcrumb-item"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-005 %s has its breadcrumb above the title",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -194,8 +194,8 @@
           "after: breadcrumb-items are \"Projects\", \"Demo\", \"Case C7\"; \"Demo\" links to /projects/1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-006 the case page shows \"Loading\" for the project until the case has loaded",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -222,8 +222,8 @@
           "breadcrumb is not in the DOM on either route"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-007 %s has no breadcrumb",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -257,8 +257,8 @@
           "no breadcrumb element is in the DOM"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-008 %s shows \"Page not found\" with no data request",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -289,8 +289,8 @@
           "no request to /api/v2/get_case/... is sent"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-009 a Viewer on Edit case with a malformed ID gets the forbidden page",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -319,8 +319,8 @@
           "'0', '007', '-1', '1.5', 'abc', '', '9007199254740992' and '9007199254740993' → null"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/ids.test.ts::REQ-042-TC-010 reads %j as %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -349,8 +349,8 @@
           "500: exactly one page-title \"Something went wrong\" in title-band inside app-content-plain; app-load-error is shown; document.title \"Something went wrong\"; no side-nav"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-011 with auth/me %s the plain column is titled \"%s\"",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -381,8 +381,8 @@
           "document.title equals the page-title in each state"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-012 the forbidden page is titled \"Not allowed\" and keeps its content, apps/web/src/title-band.test.tsx::REQ-042-TC-012 \"Not found\" is titled \"Page not found\" and keeps its content, apps/web/src/title-band.test.tsx::REQ-042-TC-012 a load error with a known user is titled \"Something went wrong\"",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -410,8 +410,8 @@
           "breadcrumb is not in the DOM in any of the three states"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-013 %s on a project route has no breadcrumb",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -441,8 +441,8 @@
           "the Repository rows show \"Could not load the sections.\" and the /cases/7 row shows \"Could not load the case.\", unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-014 %s with %s is titled \"Something went wrong\"",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -472,8 +472,8 @@
           "no row shows \"Something went wrong\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-015 %s with %s shows that state, apps/web/src/title-band.test.tsx::REQ-042-TC-015 get_case 401 goes to Sign in",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -502,8 +502,8 @@
           "project-completed-badge with text \"Completed\" is inside title-band, is the next element after page-title and is not inside the h1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-016 the Completed badge follows the h1 in the title band",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -533,8 +533,8 @@
           "neither case-id nor case-title is inside the h1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-017 the case page has case-id and case-title in the content, under an h2",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -565,8 +565,8 @@
           "breadcrumb-item declares color var(--color-text-secondary), font-size var(--font-size-small) and overflow-wrap: anywhere"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/titleBand.css.test.ts::REQ-042-TC-018 %s declares %s: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -594,8 +594,8 @@
           "document.title goes from \"Projects\" to \"Loading\" to \"Demo\" and equals page-title at each step"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/title-band.test.tsx::REQ-042-TC-019 follows in-app navigation and the loaded project name",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -622,8 +622,8 @@
           "it holds exactly one <title> element, with text \"Loading\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/index-html.test.ts::REQ-042-TC-020 has one <title>, \"Loading\", until the app mounts",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -652,8 +652,8 @@
           "each entry's title source and breadcrumb parents equal its row"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/pageTitles.test.ts::REQ-042-TC-021 has one entry per PAGE_ROUTES pattern, matching the AC2 table",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -681,8 +681,8 @@
           "each fixture gives a failure naming the route or entry: '/runs/:run_id' missing a title, '/old' has no route, '/projects' differs from 'Projects', '/cases/:case_id' parents differ from Projects, project"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/pageTitles.test.ts::REQ-042-TC-022 the check fails for %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -709,8 +709,8 @@
           "each text gives exactly one finding with the file path and line"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.test.ts::REQ-042-TC-023 flags %s with its file and line",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -737,8 +737,8 @@
           "no row gives a finding"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.test.ts::REQ-042-TC-024 does not flag %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -765,8 +765,8 @@
           "it returns exactly a.tsx, b.ts, c.css, pages/h.tsx, theme/x.css and a/b/i.ts"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.test.ts::REQ-042-TC-025 keeps .css, .ts and .tsx files except tests, the token file and the scanner",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -794,8 +794,8 @@
           "zero findings; a failure lists each file and line"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/scan.int.test.ts::REQ-042-TC-026 finds no heading, tab title or breadcrumb outside the title band",
+      "status": "automated",
       "tcm_id": null
     },
     {
