@@ -29,8 +29,8 @@
           "\"99999999999999999999\" (beyond a safe integer) gives no ID (ticket assumption: not found, title match only)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-filters.test.ts::REQ-013-TC-001 reads %j as case ID %i",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -58,8 +58,8 @@
           "no match: \"ss\" for \"Straße\", \"οδοσ\" for \"ΟΔΟΣ\", \"istanbul\" for \"İstanbul\", \"xyz\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-filters.test.ts::REQ-013-TC-002 search %j in title %j: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -87,8 +87,8 @@
           "no match: \"100%\" in \"1000 done\", \"a_b\" in \"axb\", the backslash text in \"c:tmp\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-filters.test.ts::REQ-013-TC-003 takes %j literally in %j: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -116,8 +116,8 @@
           "no match: \"A-2\" in \"A-1, A-10\", and any text for null refs"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-filters.test.ts::REQ-013-TC-004 refs text %j in stored refs %j: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -148,8 +148,8 @@
           "251 gives exactly \"Filter must be at most 250 characters.\" for filter and \"Refs must be at most 250 characters.\" for refs"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-filters.test.ts::REQ-013-TC-005 treats a blank %s as not set",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -180,8 +180,8 @@
           "exactly \"Type must be one of 1, 2, 3, 4, 5, 6, 7.\" for \"8\", \"0\"; exactly \"Automation status must be one of 0, 1, 2.\" for \"3\", \"-1\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-filters.test.ts::REQ-013-TC-006 accepts %s %j",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -208,8 +208,8 @@
           "exactly \"Priority must be one of 1, 2, 3, 4.\", \"Type must be one of 1, 2, 3, 4, 5, 6, 7.\", \"Automation status must be one of 0, 1, 2.\", \"Refs must be text.\", \"Filter must be text.\" in that row order"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-filters.test.ts::REQ-013-TC-007 rejects %s sent twice",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -236,8 +236,8 @@
           "the single error is, per row: \"Priority must be one of 1, 2, 3, 4.\" · \"Type must be one of 1, 2, 3, 4, 5, 6, 7.\" · \"Automation status must be one of 0, 1, 2.\" · \"Refs must be at most 250 characters.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-filters.test.ts::REQ-013-TC-008 returns only the first error of %j",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -267,8 +267,8 @@
           "the same controls are rendered for the completed project"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-009 are shown to a %s, project completed: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -296,8 +296,8 @@
           "each option is indented by its depth; \"All sections\" is selected by default"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-010 lists All sections, then every section in tree order, indented",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -326,8 +326,8 @@
           "filter-priority shows High and Critical selected, filter-type Functional, filter-section P, filter-refs \"A-1\", case-search \"login\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-011 sends all filters of the URL in one get_cases request",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -356,8 +356,8 @@
           "for 1, 2 and 5000: cases-no-match is not rendered"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-012 counts %i matching cases as \"%s\"",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -387,8 +387,8 @@
           "the only get_cases request carries section_id=<S1> and no filter param"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-013 is the section list when no filter is set",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -415,8 +415,8 @@
           "cases-loading is shown and no case-row, cases-count or cases-error is rendered"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-014 shows cases-loading while the request is pending",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -444,8 +444,8 @@
           "the C1 row's case-section reads \"P\" and the C5 row's reads \"Ch\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-015 shows the section name in each row",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -475,8 +475,8 @@
           "case-add opens the editor for section Ch (/projects/<id>/cases/new?section_id=<Ch>)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-016 keeps the list and filters when a section is selected",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -506,8 +506,8 @@
           "the next get_cases request carries section_id=<Ch> and no filter param; cases-count and case-section are not rendered"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-017 returns to the section list on Clear filters",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -537,8 +537,8 @@
           "the request carries exactly that 250-character value; no request has a longer value"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-018 %s: %s %i characters",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -566,8 +566,8 @@
           "get_cases is sent with priority_id=3 and filter=login, and the list shows the mocked matching rows with cases-count"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-019 restores the filters on %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -595,8 +595,8 @@
           "the control of the ignored filter is empty (filter-section shows \"All sections\" for the subtree rows); cases-error is not rendered"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-020 ignores the bad value in ?%s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -627,8 +627,8 @@
           "typing with a pause: no request at 299 ms after \"g\"; at 300 ms exactly one, with filter=log"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-021 applies a select at once",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -657,8 +657,8 @@
           "row 3: the REQ-012.AC11 list of S1 (1 case-row) is shown; cases-count and A's rows are not rendered"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-022 does not show the late answer of %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -687,8 +687,8 @@
           "the list shows the 3 cases and cases-count reads \"3 cases\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-023 abandons the pages still to fetch when the search changes",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -717,8 +717,8 @@
           "251 case-row are shown and cases-count reads \"251 cases\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-024 fetches every page and counts them all",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -745,8 +745,8 @@
           "the URL is the repository page with section_id=<Ch> and no filter param (REQ-012.AC11; owner decision Q5)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-025 case-back returns to the section list without filters",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -779,8 +779,8 @@
           "refs \"a_1\" returns only the case with \"A_1\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-filters.int.test.ts::REQ-013-TC-026 matches %j literally and ignoring case",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -817,8 +817,8 @@
           "size equals the number of cases listed"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-filters.int.test.ts::REQ-013-TC-027 row %i: priority %s, type %s, automation %s, refs %s, search %s, %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -850,8 +850,8 @@
           "filter=012: C12 only"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-filters.int.test.ts::REQ-013-TC-028 filter=%s finds exactly that ID and matching titles",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -880,8 +880,8 @@
           "the third row: 200, cases [C2]"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-filters.int.test.ts::REQ-013-TC-029 finds C2 by ID only %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -908,8 +908,8 @@
           "cases per row: [C2] · [C1] · []"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-filters.int.test.ts::REQ-013-TC-030 ANDs section_id=%s with the subtree of P",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -938,8 +938,8 @@
           "row 7: 400 { \"error\": \"Priority must be one of 1, 2, 3, 4.\" } (AC5 lists subtree_section_id sent twice after the list-value checks)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-filters.int.test.ts::REQ-013-TC-031 subtree_section_id %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -968,8 +968,8 @@
           "no row returns 200, 403 or 500"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-filters.int.test.ts::REQ-013-TC-032 answers 400 to get_cases/%s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -997,8 +997,8 @@
           "the followed link: size 1, the 251st matching case, _links.next null"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-filters.int.test.ts::REQ-013-TC-033 pages over the matching cases and _links.next keeps every filter",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1025,8 +1025,8 @@
           "every row: 200 with cases [C1]; no row returns 403 or the read-only 400"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-filters.int.test.ts::REQ-013-TC-034 filters for %s, project completed: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1054,8 +1054,8 @@
           "row 2: one page, size 0, _links.next null, within 1 s"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-filters.int.test.ts::REQ-013-TC-035 answers all pages of a filter matching 5,000 cases within 1 s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1083,16 +1083,16 @@
           "every row: 200, size 0, cases [], _links.next null"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-filters.int.test.ts::REQ-013-TC-036 answers %s, which matches nothing, with no cases",
+      "status": "automated",
       "tcm_id": null
     },
     {
       "key": "REQ-013-TC-037",
       "section": "Repository/Search and filter",
       "risk": "Standard",
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-037 shows the error and keeps the control values",
+      "status": "automated",
       "tcm_id": null,
       "title": "A failed filtered request shows \"Could not load test cases.\" and keeps the control values",
       "persona": "PER-004",
@@ -1120,8 +1120,8 @@
       "key": "REQ-013-TC-038",
       "section": "Repository/Search and filter",
       "risk": "Standard",
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-038 leaves out section_id when %s",
+      "status": "automated",
       "tcm_id": null,
       "title": "Once a filter is set, the request leaves out section_id so the whole project, or the Section filter subtree, is searched",
       "persona": "PER-004",
@@ -1150,8 +1150,8 @@
       "key": "REQ-013-TC-039",
       "section": "Repository/Search and filter",
       "risk": "Standard",
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseFilters.test.tsx::REQ-013-TC-039 writes %s to the URL",
+      "status": "automated",
       "tcm_id": null,
       "title": "Choosing filters writes them to the URL under the AC5 names beside section_id",
       "persona": "PER-004",
