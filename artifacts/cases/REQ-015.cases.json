@@ -27,8 +27,8 @@
           "every row: { \"error\": \"Field :case_ids must be a non-empty list of case IDs.\" } as the result"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-transfer.test.ts::REQ-015-TC-001 rejects a body with %s with the list message",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -60,8 +60,8 @@
           "row 3: \"Field foo is not accepted.\" (extra field before the missing-list check)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-transfer.test.ts::REQ-015-TC-002 rejects the other field %s, first in body order",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -90,8 +90,8 @@
           "251 entries: { \"error\": \"At most 250 cases can be copied or moved at once.\" }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-transfer.test.ts::REQ-015-TC-003 accepts %i entries",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -123,8 +123,8 @@
           "[3, \"x\", 3]: \"Field :case_ids is not a valid ID.\" (the second entry fails first)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/case-transfer.test.ts::REQ-015-TC-004 answers \"%s\" for %j",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -156,8 +156,8 @@
           "no row shows a section ID"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/cases.test.ts::REQ-015-TC-005 shows %i → %i with the current section names",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -189,8 +189,8 @@
           "every row: case-row, case-id and case-title are shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-006 gives %s the checkboxes and buttons in an open project",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -219,8 +219,8 @@
           "C1 unticked: both disabled again"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-007 enables Copy to… and Move to… only while a case is ticked",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -250,8 +250,8 @@
           "no option is picked when the dialog opens"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-008 is titled by the ticks %j and %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -281,8 +281,8 @@
           "only A: no target-section-option; target-section-empty shows \"No other section to move to.\"; cases-target-confirm is disabled"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-009 does not offer the current section for a move",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -311,8 +311,8 @@
           "while pending: disabled, and a second click sends no second request (one call to copy_cases_to_section/B with { \"case_ids\": [C1] })"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-010 keeps Confirm disabled until a pick and while the request is pending",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -341,8 +341,8 @@
           "C1 and C2 are still ticked; cases-op-status is not shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-011 closes on Cancel, sends nothing and keeps the ticks",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -373,8 +373,8 @@
           "cases-op-status (role=\"status\") reads \"1 case copied to Alpha.\" or \"3 cases moved to Beta.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-012 closes, unticks, reloads and reports a %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -402,8 +402,8 @@
           "no case-select is ticked on Beta's list; cases-copy and cases-move are disabled"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-013 clears the ticks and status when another section is selected",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -434,8 +434,8 @@
           "row 3: forbidden-alert shows \"You do not have permission to do this.\" (REQ-002) and cases-op-alert is not shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-014 keeps the dialog on a %i \"%s\"",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -467,8 +467,8 @@
           "the project's last_activity_on is unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-015 rolls back every write when the third case write of a %s fails",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -499,8 +499,8 @@
           "get_case C1 is unchanged: section S1, updated_on 1500, same fields"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-016 copies a full Text case with every field value and leaves the source",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -540,8 +540,8 @@
           "expect_mixed: 200; cases already in the target are unchanged, the others are moved as in expect_moved"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-017 row %i: copies %s to %s (%s)",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -571,8 +571,8 @@
           "get_history_for_case C1 still returns its 2 entries"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-018 starts a copy with one create entry by the copier",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -603,8 +603,8 @@
           "get_cases with section_id S1 no longer lists C1; with S2 it does"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-019 keeps the ID and history and adds one section_id entry",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -634,8 +634,8 @@
           "get_history_for_case C1 still returns size 1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-020 changes nothing for a case already in the target section",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -666,8 +666,8 @@
           "C2: updated_on 2000, 2 history entries, the newest with change { field \"section_id\", old S1, new S2 }"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-021 changes only the cases that change section",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -697,8 +697,8 @@
           "their IDs strictly increase in that order and are all greater than C3"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-022 answers in request order, with copy IDs increasing in that order",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -728,8 +728,8 @@
           "nothing changed: get_cases for the project, case_count, last_activity_on and every case history are as before the request, in both projects"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-023 refuses %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -758,8 +758,8 @@
           "refused: 400 \"Field :case_ids is not a valid ID.\" and last_activity_on 1000"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-024 sets last activity on a %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -788,8 +788,8 @@
           "move: case_count 3"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-025 raises case_count by the number of copies",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -820,8 +820,8 @@
           "every row: nothing changed: get_cases for the project, case_count, last_activity_on and every case history are as before the request; C1 is still only in S1 with its history"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-026 refuses %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -855,8 +855,8 @@
           "every row: nothing changed: get_cases for the project, case_count, last_activity_on and every case history are as before the request"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-027 refuses %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -885,8 +885,8 @@
           "case_count rises by 250"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-028 copies exactly 250 cases in one request",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -925,8 +925,8 @@
           "every row: nothing changed"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-029 row %i: %s %s gets the first failing check",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -965,8 +965,8 @@
           "every non-200 row: nothing changed (C1 in S1, case_count, last_activity_on and history as before)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-030 refuses %s in a %s project: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -998,8 +998,8 @@
           "nothing changed"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-031 answers a Viewer 403 for %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1029,8 +1029,8 @@
           "S2 holds no case; C1 and C2 are in S1 with unchanged updated_on and history; case_count unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-032 does not %s the valid cases next to an invalid entry",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1062,8 +1062,8 @@
           "every row: C1 is in S1 with unchanged updated_on and history, no copy exists, and last_activity_on and case_count are as after the delete alone"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-033 fails a %s whose %s is deleted before it commits",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1095,8 +1095,8 @@
           "S2 holds no case; C1 is in S1 unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-034 refuses a %s that commits after the project was completed",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1157,8 +1157,8 @@
           "move: the updated_on of C1 and C2, the created_on of their new history entries and the project's last_activity_on are all one value"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-036 gives every timestamp of a copy one value",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1187,8 +1187,8 @@
           "get_cases lists X in S2 with its fields unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/case-transfer.int.test.ts::REQ-015-TC-037 keeps a copy that committed before the project was completed",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1215,8 +1215,8 @@
           "exactly one cases-op-status is shown and it reads \"2 cases moved to Beta.\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-038 replaces the status line on the next move",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1244,8 +1244,8 @@
           "one request copy_cases_to_section/B { \"case_ids\": [C1] } is sent"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-039 replaces the first pick with the second",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1273,8 +1273,8 @@
           "no section ID is shown"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/CaseTransfer.test.tsx::REQ-015-TC-040 shows one \"Section:\" change with the current names",
+      "status": "automated",
       "tcm_id": null
     }
   ]

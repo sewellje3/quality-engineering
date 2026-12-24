@@ -1,7 +1,7 @@
 ---
 req: REQ-015
 title: Copy and move cases
-status: ready
+status: done
 round: 2
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-10T13:35:09.623Z
@@ -59,3 +59,18 @@ None.
 | 2 | N5 [Minor] completion in flight | fixed: AC12 "Completing the project (REQ-010.AC5) and copy or move are serialised; a request that commits after completion gets the *Read-only* error." |
 
 ## Sign-off
+
+## Browser smoke check
+2026-12-24, built-in browser, app branch `dev/REQ-015-copy-move-cases` (28b939c), local dev server, throwaway project "Smoke REQ-015 1798146430180". Not a full L4 run.
+
+Passed (Admin unless noted):
+- Copy/Move buttons disabled with nothing ticked; dialog titles "Copy 2 cases to…", "Move 1 case to…"; child section indented; Move does not offer the current section; Confirm disabled before a pick.
+- Cancel keeps the ticks and sends no request.
+- Copy of 2 cases to a child section: status line, ticks cleared, new cases C18, C19 in the target; C18 history has one create entry.
+- Move of 1 case: status line, case leaves the list; history shows "Section: Source → Target".
+- Target section deleted while the dialog is open: `cases-op-alert` "Field :section_id is not a valid ID.", dialog and ticks kept.
+- Completed project (Admin) and Viewer: no checkboxes, no Copy/Move.
+
+Observed, not required by AC7: Escape does not close the dialog; focus stays on the opening button; the dialog opens inline below the buttons and pushes the case list down.
+
+Not checked: Lead and Tester, more than 250 cases, `readonly-alert` and `forbidden-alert` in the dialog, `target-section-empty`, keyboard-only use, narrow screens, WebKit.
