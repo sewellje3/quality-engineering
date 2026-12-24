@@ -1,7 +1,7 @@
 ---
 req: REQ-015
 title: Copy and move cases
-status: ready
+status: in-dev
 round: 2
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-10T13:35:09.623Z
