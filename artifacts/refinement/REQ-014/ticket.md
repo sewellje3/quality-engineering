@@ -1,7 +1,7 @@
 ---
 req: REQ-014
 title: Template switch
-status: ready
+status: in-dev
 round: 2
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-10T13:11:29.594Z

@@ -27,8 +27,8 @@
           "custom_expected is exactly \"2. Dashboard shows\" (number 2 kept, 1 skipped)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/template-switch.test.ts::REQ-014-TC-001 turns the REQ example into numbered Steps and Expected Result lines",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -58,8 +58,8 @@
           "only step 3 → custom_expected \"3. ok\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/template-switch.test.ts::REQ-014-TC-002 merges %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -87,8 +87,8 @@
           "custom_expected is exactly \"1. a\\nb\\n2. Größe ✓\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/template-switch.test.ts::REQ-014-TC-003 copies content and expected as they are",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -119,8 +119,8 @@
           "both over → \"Steps must be at most 10,000 characters.\" only"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/template-switch.test.ts::REQ-014-TC-004 checks %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -149,8 +149,8 @@
           "no request is sent"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/TemplateSwitch.test.tsx::REQ-014-TC-005 counts the steps in the form: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -181,8 +181,8 @@
           "no request is sent"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/TemplateSwitch.test.tsx::REQ-014-TC-006 Confirm keeps Text, shows the notice and leaves the rows editable",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -213,8 +213,8 @@
           "no request is sent"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/TemplateSwitch.test.tsx::REQ-014-TC-007 Cancel leaves Steps, the rows and unsaved edits as they were",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -242,8 +242,8 @@
           "one update_case request with body exactly { \"title\": \"New\" } (no template_id)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/TemplateSwitch.test.tsx::REQ-014-TC-008 choosing Steps again drops the pending switch",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -273,8 +273,8 @@
           "never custom_steps or custom_expected in the body"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/TemplateSwitch.test.tsx::REQ-014-TC-009 sends template_id 1 and the changes: %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -302,8 +302,8 @@
           "the router is at /cases/C2 (the case page)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/TemplateSwitch.test.tsx::REQ-014-TC-010 case-cancel after Confirm stores nothing",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -332,8 +332,8 @@
           "each row: the step rows keep their values, case-template-input shows \"Text\", template-switch-notice is still shown, the route is still /cases/C2/edit"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/TemplateSwitch.test.tsx::REQ-014-TC-011 shows \"%s\" inline and keeps the pending switch",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -365,8 +365,8 @@
           "\"Step list: 0 steps → (none)\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "packages/core/src/template-switch.test.ts::REQ-014-TC-012 shows %s %j → %j",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -395,8 +395,8 @@
           "get_case C2 returns the same values"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-013 switches to Text with the merged fields",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -432,8 +432,8 @@
           "title is \"Switched\" only on title_changed rows, else unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-014 row %i: %i steps, %s, %s, edited %s, title %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -460,8 +460,8 @@
           "get_history_for_case C2 has 2 entries; the newest has user_id of PER-003 and exactly these changes in order: title \"T\" → \"T2\"; template_id 2 → 1; custom_steps null → \"1. X\"; custom_expected null → \"1. y\"; custom_steps_separated [(\"A\", null), (\"B\", \"ok\")] → null"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-015 adds one history entry in Fields order with the stored list as old",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -489,8 +489,8 @@
           "get_project \"Demo\" last_activity_on is T1"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-016 changes updated_on and the project last_activity_on",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -519,8 +519,8 @@
           "the new history entry has exactly: template_id 2 → 1; custom_steps_separated [] → null"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-017 switches a case with 0 steps to null Steps and Expected Result",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -552,8 +552,8 @@
           "every 400 row: get_case is still template_id 2 with its stored steps (row e: \"A\", \"B\"), no history entry was added, updated_on unchanged"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-018 accepts %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -583,8 +583,8 @@
           "every row: C2 is still a Steps case with its 2 steps; no history entry"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-019 validates %s before the merge",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -613,8 +613,8 @@
           "both: C2 unchanged, no history entry"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-020 refuses %s sent with the switch",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -644,8 +644,8 @@
           "every row: the case is unchanged (C4 stays Text with its merged fields) and no history entry is added"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-021 refuses %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -673,8 +673,8 @@
           "third row: 200, one entry with exactly title old → \"New\"; C2 is still a Steps case with its 2 steps"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-022 %s keeps everything on its own template_id",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -702,8 +702,8 @@
           "both rows: get_case C2 is still Text with custom_steps and custom_expected of PER-002's merge; no new history entry"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-023 refuses %s on a case already switched",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -732,8 +732,8 @@
           "the switch entry's custom_steps_separated old is [(\"New\", \"ok\")]"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-024 merges the steps stored at write time",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -771,8 +771,8 @@
           "all non-200 rows: the case is still Steps with its steps and has no new history entry"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/template-switch.int.test.ts::REQ-014-TC-025 %s, completed %s, over-long %s gets %i",
+      "status": "automated",
       "tcm_id": null
     }
   ]
