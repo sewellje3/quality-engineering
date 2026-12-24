@@ -1,7 +1,7 @@
 ---
 req: REQ-014
 title: Template switch
-status: ready
+status: done
 round: 2
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-10T13:11:29.594Z
@@ -54,3 +54,6 @@ None beyond Q1–Q4 (answered in Decisions). Follow-ups for the orchestrator, no
 | 1 | m5 epic assumption open | fixed: new AC2 states "leaves the case, the step rows and the user's unsaved edits ... as they were" and sends no request, so the REQ-014.AC2 assumption in EPIC-B/epic.md is ticked |
 
 ## Sign-off
+
+## Browser smoke check
+- 2026-12-24, built-in browser, local app, PER-003: dialog text with the step count, Cancel, Confirm with notice, a step edit then Save, merged Steps and Expected Result, history entry, and Edit afterwards showing Text as plain text all behaved as REQ-014 says. Not checked: length error, completed project, Viewer (covered by L1/L3), WebKit.
