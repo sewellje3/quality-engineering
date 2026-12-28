@@ -1,0 +1,67 @@
+<!-- REQ-020 from requirements/tcm-requirements.md -->
+### REQ-020 Milestones
+- AC1 A Lead or Admin creates a milestone with name, optional description, start and due dates
+  (due ≥ start).
+- AC2 Milestone shows progress aggregated from its runs.
+- AC3 Completed milestones cannot receive new runs.
+- AC4 Permissions: Add milestone, Edit milestone and Complete milestone are not rendered for Tester
+  and Viewer, and `add_milestone`, editing and completing a milestone return 403 for them, per REQ-002
+  `manage_milestones_runs`.
+- The AC3 read-only error's status and message are set when this REQ is refined. The cases proving
+  that it binds every role for `add_run` are in REQ-021.AC7. The completed-project proof for
+  milestone writes is AC5.
+- AC5 Read-only binds every role (REQ-002 intro "Read-only states"): in a completed project,
+  `add_milestone`, editing or completing a milestone by a Lead or Admin gets the EPIC-B intro
+  *Read-only* error, not 403 and not a success, and changes nothing; the same request by a Tester or
+  Viewer gets the REQ-002.AC2 **403** (role before state).
+- Depends on: REQ-010 (completed project, for AC5).
+
+<!-- REQ-021 from requirements/tcm-requirements.md -->
+### REQ-021 Test runs
+- AC1 A Lead or Admin creates a run with name, optional milestone, optional assignee, and case selection:
+  **all cases** or **selected cases** (picker with filters from REQ-013).
+- AC2 Creating a run snapshots each selected case as a **test** with status Untested.
+- AC3 Selecting zero cases in "selected" mode is rejected: "Select at least one test case".
+- AC4 Runs can be closed; closed runs are read-only and show a "Closed" badge.
+- AC5 Editing a case after the run was created does not change the run's snapshot.
+- AC6 Permissions: Add run and Close run are not rendered for Tester and Viewer, the Add run page shows
+  the REQ-002.AC3 forbidden page to them, and `add_run` and `close_run` return 403 for them, per
+  REQ-002 `manage_milestones_runs`.
+- AC7 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A):
+  `add_run` in a completed project (REQ-010.AC3) and `close_run` on a run of a completed project by a
+  Lead or Admin get the REQ-010.AC3 read-only error, and `add_run` naming a completed milestone
+  (REQ-020.AC3) by a Lead or Admin gets the REQ-020.AC3 read-only error; in each case not 403 and not
+  a success, and nothing is created or closed. The same requests by a Tester or Viewer get the
+  REQ-002.AC2 **403** (role before state). The AC4 read-only error of a closed run (status and message
+  set when this REQ is refined) is proven where results are written: REQ-022.AC7 and REQ-031.AC4.
+- Depends on: REQ-010 (completed project), REQ-020 (completed milestone), for AC7.
+
+<!-- REQ-022 from requirements/tcm-requirements.md -->
+### REQ-022 Recording results
+Statuses: Passed(1), Blocked(2), Untested(3), Retest(4), Failed(5).
+- AC1 A Tester, Lead or Admin records a result with status (required, not Untested), comment, elapsed, defects
+  (comma list), version.
+- AC2 For Steps-template tests, each step can get its own status; overall status defaults to
+  the worst step status (Failed > Blocked > Retest > Passed).
+- AC3 Results are append-only; the test shows the latest status and full history.
+- AC4 Comment is required when status is Failed or Blocked.
+- AC5 "Pass & Next" records Passed and opens the next untested test in the run.
+- AC6 Permissions: Add result and Pass & Next are not rendered for Viewer, the Test execution panel
+  shows the REQ-002.AC3 forbidden page to Viewer, and `add_result_for_case` and
+  `add_results_for_cases` return 403 for Viewer, per REQ-002 `record_results`, whoever the test is
+  assigned to (REQ-002 role rule).
+- AC7 Read-only binds every role (REQ-002 intro "Read-only states", owner decisions Q7 and Q12 A): on
+  a closed run of a project that is not completed (REQ-021.AC4), `add_result_for_case` and
+  `add_results_for_cases` by a Tester, Lead or Admin get the REQ-021.AC4 read-only error, not 403 and not a success, and record nothing; the same
+  requests by a Viewer get the AC6 **403** (role before state).
+- AC8 In a completed project, `add_result_for_case` and `add_results_for_cases` by a Tester, Lead or
+  Admin get the EPIC-B intro *Read-only* error, not the AC7 error, and record nothing (the project's
+  state is checked first); by a Viewer they get the AC6 **403**.
+- Depends on: REQ-021 (runs, closing a run), REQ-010 (completed project, for AC8).
+
+<!-- REQ-023 from requirements/tcm-requirements.md -->
+### REQ-023 Run reporting
+- AC1 Run page shows counts and percentages per status and a progress bar.
+- AC2 Project overview shows active runs with pass rate and % complete.
+- AC3 Export run results as CSV and JUnit XML.
+

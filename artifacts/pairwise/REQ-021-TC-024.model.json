@@ -1,0 +1,68 @@
+{
+  "feature": "REQ-021 add_run by role, project state, case selection and assignee",
+  "refs": [
+    "REQ-021",
+    "REQ-021.AC1",
+    "REQ-021.AC2",
+    "REQ-021.AC6",
+    "REQ-021.AC7",
+    "REQ-021.AC9"
+  ],
+  "strength": 3,
+  "parameters": {
+    "role": [
+      "Admin",
+      "Lead",
+      "Tester",
+      "Viewer"
+    ],
+    "project": [
+      "open",
+      "completed"
+    ],
+    "selection": [
+      "all",
+      "one",
+      "many"
+    ],
+    "assignee": [
+      "none",
+      "self",
+      "other"
+    ]
+  },
+  "constraints": [
+    {
+      "if": {
+        "role": [
+          "Tester",
+          "Viewer"
+        ]
+      },
+      "then": "expect_forbidden_403",
+      "why": "AC6; role before state (AC7). A Viewer as assignee is a negative value, TC-029."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead"
+        ],
+        "project": "completed"
+      },
+      "then": "expect_read_only_400",
+      "why": "AC7, EPIC-B *Read-only*."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead"
+        ],
+        "project": "open"
+      },
+      "then": "expect_created_200",
+      "why": "AC1, AC9."
+    }
+  ]
+}

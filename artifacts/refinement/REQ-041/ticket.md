@@ -4,9 +4,9 @@ title: App shell and navigation
 status: done
 round: 3
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-22T20:24:52.229Z
-req_hash: ada8189717b288f4
-cases_hash: 2f4d5e3965d3bae6
+signoff_at: 2026-12-28T16:28:59.717Z
+req_hash: 97430a4582c2904b
+cases_hash: 2226441c5913eddd
 ---
 
 ## Source

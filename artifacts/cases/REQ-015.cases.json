@@ -1125,8 +1125,8 @@
           "copy row: no test of any run refers to the copy's ID"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/api/src/runs.int.test.ts::REQ-015-TC-035 is unchanged by a %s of its case",
+      "status": "automated",
       "tcm_id": null
     },
     {

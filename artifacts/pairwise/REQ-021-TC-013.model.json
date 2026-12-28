@@ -1,0 +1,81 @@
+{
+  "feature": "REQ-021 which of Add run and Close run are rendered, by role, project state and run state",
+  "refs": [
+    "REQ-021",
+    "REQ-021.AC4",
+    "REQ-021.AC6",
+    "REQ-021.AC7"
+  ],
+  "strength": "full",
+  "parameters": {
+    "role": [
+      "Admin",
+      "Lead",
+      "Tester",
+      "Viewer"
+    ],
+    "project": [
+      "open",
+      "completed"
+    ],
+    "run": [
+      "open",
+      "closed"
+    ]
+  },
+  "constraints": [
+    {
+      "if": {
+        "project": "completed",
+        "run": "open"
+      },
+      "then": "exclude",
+      "why": "REQ-010.AC5: a completed project has no open run."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead"
+        ],
+        "project": "open",
+        "run": "open"
+      },
+      "then": "expect_add_and_close",
+      "why": "AC4, AC6."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead"
+        ],
+        "project": "open",
+        "run": "closed"
+      },
+      "then": "expect_add_only",
+      "why": "EPIC-C *Closed run*: no control that writes to a closed run is rendered."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead"
+        ],
+        "project": "completed"
+      },
+      "then": "expect_no_controls",
+      "why": "AC7: not rendered for any role in a completed project."
+    },
+    {
+      "if": {
+        "role": [
+          "Tester",
+          "Viewer"
+        ]
+      },
+      "then": "expect_no_controls",
+      "why": "AC6."
+    }
+  ]
+}

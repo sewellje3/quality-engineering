@@ -123,12 +123,12 @@
       "scenario": {
         "given": [
           "navItemsFor from apps/web",
-          "fake route lists, independent of the real PAGE_ROUTES: base = /projects, /projects/:project_id, /admin/users; base_runs adds /projects/:project_id/runs; base_milestones adds /projects/:project_id/milestones; base_runs_milestones adds both",
+          "fake route lists, independent of the real PAGE_ROUTES: base = /projects, /projects/:project_id, /admin/users; base_runs adds /projects/:project_id/runs",
           "projectContext \"project_7\" = project ID 7"
         ],
-        "when": "navItemsFor(role, pageRoutes, projectContext) is called for each generated row (32 rows, all combinations) and for one negative row outside them: Admin, project_7, [/projects, /projects/:project_id] (no /admin/users)",
+        "when": "navItemsFor(role, pageRoutes, projectContext) is called for each generated row (16 rows, all combinations) and for one negative row outside them: Admin, project_7, [/projects, /projects/:project_id] (no /admin/users)",
         "then": [
-          "each generated row returns exactly its expected list, in this order and with no other item: Projects (nav-projects, /projects); then, with project_7, Cases (nav-cases, /projects/7), Runs (nav-runs, /projects/7/runs) only when the list has the Runs route, Milestones (nav-milestones, /projects/7/milestones) only when the list has the Milestones route; then Users (nav-admin-users, /admin/users) for Admin only",
+          "each generated row returns exactly its expected list, in this order and with no other item: Projects (nav-projects, /projects); then, with project_7, Cases (nav-cases, /projects/7), Runs (nav-runs, /projects/7/runs) only when the list has the Runs route; then Users (nav-admin-users, /admin/users) for Admin only",
           "no row for Lead, Tester or Viewer contains Users",
           "the negative row returns Projects, Cases and no Users (an item whose route is not in PAGE_ROUTES is not rendered)"
         ]
@@ -157,13 +157,13 @@
         "given": [
           "PER-003 Tester is the known user, except row 5 (PER-004 Viewer)",
           "project 7 exists; case 5 is in project 7",
-          "the real PAGE_ROUTES (Runs and Milestones list routes not in it)"
+          "the real PAGE_ROUTES (it holds the Runs list route /projects/:project_id/runs, REQ-021.AC13)"
         ],
         "when": "the app renders each row: (1) /projects/7 before get_project returns · (2) /projects/7 after get_project returns 400 `Field :project_id is not a valid ID.` (\"Page not found\") · (3) /projects/7 after get_project returns 500 (own data failed, \"Could not load the sections.\") · (4) /projects/7/cases/new before any request returns · (5) /projects/7/cases/new as PER-004 Viewer (forbidden) · (6) /cases/5 while get_case is pending · (7) /cases/5 after get_case returns · (8) /cases/5 after get_case returns 500 (\"Could not load the case.\") · (9) /cases/5 with the load error after an AC8 re-check fails · (10) /projects · (11) /admin/users (forbidden for a Tester) · (12) /cases/5/edit while get_case is pending · (13) /cases/5/edit after get_case returns",
         "then": [
-          "nav-cases with href /projects/7 is in the DOM in rows 1, 4, 7 and 13, and in no other row",
-          "in rows 2, 3, 5, 6, 8, 9, 10, 11 and 12 no element nav-cases, nav-runs or nav-milestones is in the DOM",
-          "in rows 2 and 3 the nav-cases shown before the response is removed when the response arrives"
+          "nav-cases with href /projects/7 and nav-runs with href /projects/7/runs are in the DOM in rows 1, 4, 7 and 13, and in no other row",
+          "in rows 2, 3, 5, 6, 8, 9, 10, 11 and 12 neither nav-cases nor nav-runs is in the DOM; nav-milestones is in the DOM in no row",
+          "in rows 2 and 3 the nav-cases and nav-runs shown before the response are removed when the response arrives"
         ]
       },
       "status": "automated",
@@ -194,7 +194,7 @@
         "when": "the app renders /projects/7",
         "then": [
           "side-nav contains exactly one nav element with aria-label=\"Main\"",
-          "that nav holds, in order, nav-projects, nav-cases and nav-admin-users, each an <a> element with an href (/projects, /projects/7, /admin/users)",
+          "that nav holds, in order and with no other item, nav-projects, nav-cases, nav-runs and nav-admin-users, each an <a> element with an href (/projects, /projects/7, /projects/7/runs, /admin/users)",
           "data-testid=\"side-nav-user\" is the last element child of side-nav and is not inside the Main nav",
           "no element with data-testid=\"nav-home\" is in the document"
         ]
@@ -416,8 +416,8 @@
       "key": "REQ-041-TC-014",
       "section": "Look and feel/App shell",
       "layer": "L1",
-      "automation": "apps/web/src/shell/AppShell.test.tsx::REQ-041-TC-014 Tab visits Projects, Cases, Sign out, then the content on a project page",
-      "title": "Tab visits skip link, Projects, Cases, Sign out, then the content (Viewer on a project page)",
+      "automation": "apps/web/src/shell/AppShell.test.tsx::REQ-041-TC-014 Tab visits Projects, Cases, Runs, Sign out, then the content on a project page",
+      "title": "Tab visits skip link, Projects, Cases, Runs, Sign out, then the content (Viewer on a project page)",
       "persona": "PER-004",
       "risk": "Standard",
       "refs": [
@@ -432,9 +432,9 @@
         "given": [
           "PER-004 Viewer is the known user on /projects/7 (loaded), focus on the document body"
         ],
-        "when": "the Viewer presses Tab five times",
+        "when": "the Viewer presses Tab six times",
         "then": [
-          "the focused elements are, in order: skip-to-content, nav-projects, nav-cases, sign-out, then the first focusable element inside app-content (the breadcrumb link \"Projects\")"
+          "the focused elements are, in order: skip-to-content, nav-projects, nav-cases, nav-runs, sign-out, then the first focusable element inside app-content (the breadcrumb link \"Projects\")"
         ]
       },
       "status": "automated",
