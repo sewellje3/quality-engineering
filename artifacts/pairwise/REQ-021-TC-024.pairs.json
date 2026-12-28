@@ -1,0 +1,478 @@
+{
+  "feature": "REQ-021 add_run by role, project state, case selection and assignee",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "4028b3e2ae417b87",
+  "strength": 3,
+  "parameters": [
+    "role",
+    "project",
+    "selection",
+    "assignee"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "role": "Admin",
+        "project": "open",
+        "selection": "all",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "role": "Admin",
+        "project": "open",
+        "selection": "one",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "role": "Admin",
+        "project": "open",
+        "selection": "many",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "role": "Admin",
+        "project": "completed",
+        "selection": "all",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_read_only_400"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "role": "Admin",
+        "project": "completed",
+        "selection": "one",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_read_only_400"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "role": "Lead",
+        "project": "open",
+        "selection": "all",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "role": "Lead",
+        "project": "open",
+        "selection": "one",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "role": "Lead",
+        "project": "open",
+        "selection": "many",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "role": "Lead",
+        "project": "completed",
+        "selection": "all",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_read_only_400"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "role": "Lead",
+        "project": "completed",
+        "selection": "one",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_read_only_400"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "role": "Tester",
+        "project": "open",
+        "selection": "all",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "role": "Tester",
+        "project": "open",
+        "selection": "one",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 13,
+      "values": {
+        "role": "Tester",
+        "project": "open",
+        "selection": "many",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 14,
+      "values": {
+        "role": "Tester",
+        "project": "completed",
+        "selection": "all",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 15,
+      "values": {
+        "role": "Tester",
+        "project": "completed",
+        "selection": "one",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 16,
+      "values": {
+        "role": "Viewer",
+        "project": "completed",
+        "selection": "many",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 17,
+      "values": {
+        "role": "Admin",
+        "project": "completed",
+        "selection": "many",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_read_only_400"
+      ]
+    },
+    {
+      "id": 18,
+      "values": {
+        "role": "Lead",
+        "project": "completed",
+        "selection": "many",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_read_only_400"
+      ]
+    },
+    {
+      "id": 19,
+      "values": {
+        "role": "Viewer",
+        "project": "open",
+        "selection": "all",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 20,
+      "values": {
+        "role": "Viewer",
+        "project": "open",
+        "selection": "one",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 21,
+      "values": {
+        "role": "Viewer",
+        "project": "completed",
+        "selection": "all",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 22,
+      "values": {
+        "role": "Viewer",
+        "project": "completed",
+        "selection": "one",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 23,
+      "values": {
+        "role": "Tester",
+        "project": "completed",
+        "selection": "many",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 24,
+      "values": {
+        "role": "Viewer",
+        "project": "open",
+        "selection": "many",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 25,
+      "values": {
+        "role": "Admin",
+        "project": "completed",
+        "selection": "all",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_read_only_400"
+      ]
+    },
+    {
+      "id": 26,
+      "values": {
+        "role": "Lead",
+        "project": "completed",
+        "selection": "one",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_read_only_400"
+      ]
+    },
+    {
+      "id": 27,
+      "values": {
+        "role": "Admin",
+        "project": "open",
+        "selection": "one",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 28,
+      "values": {
+        "role": "Admin",
+        "project": "open",
+        "selection": "many",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 29,
+      "values": {
+        "role": "Lead",
+        "project": "open",
+        "selection": "all",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 30,
+      "values": {
+        "role": "Lead",
+        "project": "open",
+        "selection": "many",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_created_200"
+      ]
+    },
+    {
+      "id": 31,
+      "values": {
+        "role": "Tester",
+        "project": "open",
+        "selection": "all",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 32,
+      "values": {
+        "role": "Tester",
+        "project": "open",
+        "selection": "one",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 33,
+      "values": {
+        "role": "Tester",
+        "project": "open",
+        "selection": "many",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 34,
+      "values": {
+        "role": "Tester",
+        "project": "open",
+        "selection": "many",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 35,
+      "values": {
+        "role": "Viewer",
+        "project": "open",
+        "selection": "all",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 36,
+      "values": {
+        "role": "Viewer",
+        "project": "open",
+        "selection": "one",
+        "assignee": "none"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 37,
+      "values": {
+        "role": "Viewer",
+        "project": "open",
+        "selection": "many",
+        "assignee": "self"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    },
+    {
+      "id": 38,
+      "values": {
+        "role": "Viewer",
+        "project": "open",
+        "selection": "many",
+        "assignee": "other"
+      },
+      "expect": [
+        "expect_forbidden_403"
+      ]
+    }
+  ],
+  "coverage": {
+    "tuples_total": 102,
+    "tuples_covered": 102,
+    "percent": 100,
+    "excluded_by_constraints": 0,
+    "exhaustive": 72
+  },
+  "warnings": []
+}

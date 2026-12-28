@@ -4,9 +4,9 @@ title: Page title pattern
 status: done
 round: 3
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-22T20:37:39.142Z
-req_hash: 1fa79566abcae769
-cases_hash: 142dd186d099b77c
+signoff_at: 2026-12-28T16:29:00.302Z
+req_hash: 82ad3f1dedb2550a
+cases_hash: ce02972a817fbd10
 ---
 
 ## Source

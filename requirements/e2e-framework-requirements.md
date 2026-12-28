@@ -79,7 +79,7 @@ test-case-repo/e2e/
 
 ### REQ-110 Page Object Model
 - AC1 There is one class per app page: SignIn, ProjectsDashboard, ProjectOverview, Cases, CaseEditor,
-  CaseView, Milestones, AddRun, RunView, TestExecution, AdminUsers. Shared components live in
+  CaseView, Runs, AddRun, RunView, TestExecution, AdminUsers. Shared components live in
   `pages/components/`: Nav, SectionTree, Toast, ConfirmDialog, CasePicker.
 - AC2 The constructor takes `Page`. Locators are `readonly Locator` fields. Methods are user-level actions
   (`createRun({...})`, `recordResult({...})`) and return `Promise<void>` or another page object.
@@ -116,11 +116,11 @@ test-case-repo/e2e/
 
 ### REQ-114 Test data
 - AC1 All preconditions are seeded through the API, never through the UI. Builders cover project, section, case
-  (Text/Steps), milestone, run, user, and result.
+  (Text/Steps), run, user, and result.
 - AC2 Names are unique per run: `<prefix>-w<workerIndex>-<runId>`.
 - AC3 Teardown deletes what the test created, in reverse order. A leftover-data sweep runs in `setup`.
 - AC4 `npm run e2e:reset-db` resets the SQLite DB and seeds it again for full runs.
-- AC5 Date-dependent behaviour uses `page.clock`: milestone due dates and the 8 h session expiry
+- AC5 Date-dependent behaviour uses `page.clock`: the 8 h session expiry
   (REQ-005.AC1). `setFixedTime` is preferred.
 
 ## Epic H — Generated specs (contract with `qa-playwright-gen`)
@@ -185,7 +185,8 @@ test-case-repo/e2e/
 - AC2 Status mapping: passed → 1 Passed; failed/timedOut/interrupted → 5 Failed; skipped/fixme →
   2 Blocked; flaky (passed on retry) → 1 Passed with the comment "flaky: passed on retry N".
 - AC3 Each result carries `elapsed` (TCM format such as `1m 5s`), a comment with the first error message and the
-  trace path, `version` (app version or commit), and per-step results from `test.step` (REQ-022.AC2).
+  trace path (a Failed or Blocked result with no message gets "No message in the Playwright run.",
+  because the comment is required, REQ-022.AC4), `version` (app version or commit), and per-step results from `test.step` (REQ-022.AC2).
 - AC4 Results are buffered and sent in batches with `add_results_for_cases` from `onEnd`. One result is sent for each test
   (the final retry outcome).
 - AC5 Network or API errors never fail the test run. The reporter logs a warning and writes the payload to disk for

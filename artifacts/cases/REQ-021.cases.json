@@ -1,0 +1,1698 @@
+{
+  "req": "REQ-021",
+  "generated": "2026-12-28",
+  "cases": [
+    {
+      "key": "REQ-021-TC-001",
+      "title": "Run name is trimmed and must be 1 to 250 characters",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC1",
+        "REQ-021.AC9"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_run body validator",
+          "rows: \"a\" · 250 × \"a\" · \"  \" + 250 × \"a\" + \"  \" · 251 × \"a\" · \"\" · \"   \" · name absent · null · 5"
+        ],
+        "when": "the validator is called with the row's name and no other field",
+        "then": [
+          "\"a\" and the two 250-character rows are accepted; the padded one is returned trimmed to 250 characters",
+          "251 characters: \"Name must be at most 250 characters.\"",
+          "\"\", \"   \", absent, null and 5: \"Name is required.\""
+        ]
+      },
+      "automation": "packages/core/src/runs.test.ts::REQ-021-TC-001 accepts a name of %s, trimmed ; packages/core/src/runs.test.ts::REQ-021-TC-001 refuses %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-002",
+      "title": "Each invalid add_run body shape gives its exact message",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC3",
+        "REQ-021.AC9"
+      ],
+      "technique": [
+        "Equivalence",
+        "Decision table"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_run body validator; every row has the valid name \"R\" unless it says otherwise"
+        ],
+        "when": "the validator is called with each row: [] · \"x\" · null · { name, foo: 1 } · { name, include_all: \"true\" } · { name, include_all: null } · { name, include_all: true, case_ids: [1] } · { name, case_ids: [1] } · { name, include_all: false } · { name, include_all: false, case_ids: null } · { name, include_all: false, case_ids: [] } · { name, include_all: false, case_ids: \"5\" }",
+        "then": [
+          "[], \"x\" and null: \"Request body must be a JSON object.\"",
+          "foo: \"Field foo is not accepted.\"",
+          "include_all \"true\" and null: \"Field :include_all must be true or false.\"",
+          "case_ids with include_all true, and case_ids with include_all absent (default true): \"Field :case_ids is only accepted when include_all is false.\"",
+          "include_all false with case_ids absent, null or []: \"Select at least one test case\"",
+          "case_ids \"5\": \"Field :case_ids must be a list of case IDs.\""
+        ]
+      },
+      "automation": "packages/core/src/runs.test.ts::REQ-021-TC-002 gives the message for %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-003",
+      "title": "With two faults in the add_run body the first check in the AC9 order decides",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC9"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_run body validator"
+        ],
+        "when": "the validator is called with each row: { foo: 1, bar: 1, name: \"\" } · { name: \"\", include_all: \"x\" } · { name: \"R\", include_all: \"x\", case_ids: [] }",
+        "then": [
+          "in row order: \"Field foo is not accepted.\", \"Name is required.\", \"Field :include_all must be true or false.\""
+        ]
+      },
+      "automation": "packages/core/src/runs.test.ts::REQ-021-TC-003 reports the first failing check for %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-004",
+      "title": "The Add run form opens with its defaults and does not fetch the case list",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC10",
+        "REQ-021.AC14"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead opens /projects/7/runs/new; get_assignable_users stubbed to return Ann, Bob in that order"
+        ],
+        "when": "the form has loaded",
+        "then": [
+          "run-form has a field labelled \"Name\" (run-name-input, empty) and a select labelled \"Assignee\" (run-assignee-input) with the options \"Unassigned\" (selected), \"Ann\", \"Bob\" in that order",
+          "run-selection-all is checked and run-selection-specific is not; no run-case-checkbox is in the DOM",
+          "run-save reads \"Add run\" and has class btn-primary",
+          "no get_cases request was sent"
+        ]
+      },
+      "automation": "apps/web/src/AddRunPage.test.tsx::REQ-021-TC-004 opens with its defaults and does not fetch the case list",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-005",
+      "title": "Choosing \"Selected cases\" loads every page, then lists each case once under its section",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC10"
+      ],
+      "technique": [
+        "Boundary",
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the loaded Add run form of project 7 with sections A, its child A1, and B",
+          "get_cases stubbed with 251 cases in two pages (250 and 1); the second page is held back"
+        ],
+        "when": "the Lead selects \"Selected cases\", then the second page is released",
+        "then": [
+          "before the release cases-loading is shown and run-save is disabled",
+          "after it cases-loading is gone, run-save is enabled and 251 run-case-checkbox are shown, all unticked",
+          "sections are in the order A, A1, B with A1 indented one level deeper than A, and each case reads \"C<id> <title>\" under its own section",
+          "run-selected-count reads \"0 selected\""
+        ]
+      },
+      "automation": "apps/web/src/AddRunPage.test.tsx::REQ-021-TC-005 loads every page, then lists each case once under its section",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-006",
+      "title": "Ticks are counted and survive switching the radios",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC10"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the Add run form with \"Selected cases\" chosen and cases C1, C2, C3 listed",
+          "C1 and C3 ticked; run-selected-count reads \"2 selected\""
+        ],
+        "when": "the Lead selects \"All cases\" and then \"Selected cases\" again",
+        "then": [
+          "C1 and C3 are ticked, C2 is not, and run-selected-count reads \"2 selected\""
+        ]
+      },
+      "automation": "apps/web/src/AddRunPage.test.tsx::REQ-021-TC-006 keeps the ticks and their count when the radios are switched",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-007",
+      "title": "Add run sends the chosen name, assignee and selection, then opens the new run",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC1",
+        "REQ-021.AC10"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the loaded Add run form of project 7; add_run stubbed to return 200 with run 12",
+          "rows: name \"R\", defaults kept · name \"R\", assignee Bob (id 3), \"Selected cases\" with C1 and C3 ticked · name \"R\", C1 ticked, then \"All cases\" chosen again"
+        ],
+        "when": "the Lead clicks \"Add run\"",
+        "then": [
+          "rows 1 and 3 send name \"R\" with include_all true (or absent), no case_ids and no assignee (assignedto_id null or absent)",
+          "row 2 sends { name: \"R\", include_all: false, case_ids: [1, 3], assignedto_id: 3 }",
+          "each row then shows /runs/12"
+        ]
+      },
+      "automation": "apps/web/src/AddRunPage.test.tsx::REQ-021-TC-007 sends %s and opens the new run",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-008",
+      "title": "A double click on Add run sends one request",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC10"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the loaded Add run form with name \"R\"; the add_run response is held back"
+        ],
+        "when": "the Lead double-clicks \"Add run\"",
+        "then": [
+          "exactly one add_run request was sent",
+          "run-save is disabled while it is pending"
+        ]
+      },
+      "automation": "apps/web/src/AddRunPage.test.tsx::REQ-021-TC-008 sends one request for a double click",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-009",
+      "title": "A failed Add run save shows its message in the right place and keeps the values",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC7",
+        "REQ-021.AC10",
+        "REQ-021.AC14"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the Add run form with name \"R\", \"Selected cases\" chosen and C1 ticked",
+          "rows, by stubbed add_run answer: 400 \"Name is required.\" · 400 \"This project is completed and is read-only.\" · 400 \"Field :case_ids is not a valid ID.\" · 403 · 500 · network error"
+        ],
+        "when": "the Lead clicks \"Add run\"",
+        "then": [
+          "row 1: the text in run-name-error, which has class field-error",
+          "row 2: the text in readonly-alert; row 3: in run-form-alert",
+          "row 4: \"You do not have permission to do this.\" in forbidden-alert",
+          "rows 5 and 6: \"Could not add the run.\" in run-form-alert",
+          "every row: the page stays on the form with name \"R\", \"Selected cases\" and C1 still ticked"
+        ]
+      },
+      "automation": "apps/web/src/AddRunPage.test.tsx::REQ-021-TC-009 shows %s in its place and keeps the values",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-010",
+      "title": "A failed load blocks Add run only when the form needs the data",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC10"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the Add run page of project 7",
+          "rows: get_assignable_users returns 500, \"All cases\" chosen · get_cases returns 500, \"Selected cases\" chosen · get_cases returned 500, then \"All cases\" chosen again · get_cases page 1 returns 250 cases and page 2 returns 500, \"Selected cases\" chosen"
+        ],
+        "when": "the row's state is reached",
+        "then": [
+          "rows 1, 2 and 4: \"Could not load the form.\" in run-load-error (role=\"alert\") and run-save is disabled",
+          "row 3: run-save is enabled"
+        ]
+      },
+      "automation": "apps/web/src/AddRunPage.test.tsx::REQ-021-TC-010 when %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-011",
+      "title": "Cancel stores nothing and returns to the Runs page",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC10"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the Add run form of project 7 with name \"R\""
+        ],
+        "when": "the Lead clicks \"Cancel\"",
+        "then": [
+          "the pathname is /projects/7/runs",
+          "no add_run request was sent"
+        ]
+      },
+      "automation": "apps/web/src/AddRunPage.test.tsx::REQ-021-TC-011 returns to the Runs page on Cancel and stores nothing",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-012",
+      "title": "The Add run URL shows the forbidden page to Tester and Viewer, and only the read-only alert in a completed project",
+      "section": "Execution/Test runs",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC6",
+        "REQ-021.AC7"
+      ],
+      "technique": [
+        "Permission matrix"
+      ],
+      "why_layer": "The page decides from the role and the project state before it renders the form; the API side is TC-024 and TC-026.",
+      "scenario": {
+        "given": [
+          "rows: PER-003 Tester and PER-004 Viewer on /projects/7/runs/new · both on /projects/999999/runs/new · PER-002 Lead and PER-001 Admin on /projects/8/runs/new, project 8 completed"
+        ],
+        "when": "the row's user opens the URL",
+        "then": [
+          "Tester and Viewer rows: the forbidden page (data-testid=\"forbidden\") and none of the page's data requests sent",
+          "Lead and Admin rows: readonly-alert reads \"This project is completed and is read-only.\" and no run-form is in the DOM"
+        ]
+      },
+      "automation": "apps/web/src/AddRunPage.test.tsx::REQ-021-TC-012 shows a %s the forbidden page for project %i ; apps/web/src/AddRunPage.test.tsx::REQ-021-TC-012 shows a %s only the read-only alert in a completed project",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-013",
+      "title": "Add run and Close run are rendered only for Lead and Admin, in an open project, and Close run only on an open run",
+      "section": "Execution/Test runs",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC4",
+        "REQ-021.AC6",
+        "REQ-021.AC7",
+        "REQ-021.AC14"
+      ],
+      "technique": [
+        "Pairwise",
+        "Permission matrix"
+      ],
+      "why_layer": "Which controls render is component logic over can(role, action) and the loaded state; the API side is TC-024 and TC-025.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-021-TC-013.model.json",
+        "strength": "full",
+        "rows": "artifacts/pairwise/REQ-021-TC-013.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "a run in project 7 in the row's state; the Runs page /projects/7/runs and the Run page /runs/12 rendered with stubbed data for the row's role"
+        ],
+        "when": "both pages have loaded for each generated row (12 rows, all valid combinations)",
+        "then": [
+          "expect_add_and_close: run-add is on the Runs page and run-close on the Run page",
+          "expect_add_only: run-add is on the Runs page; run-close is not in the DOM",
+          "expect_add_and_close and expect_add_only: run-add has class btn-primary",
+          "expect_no_controls: neither is in the DOM",
+          "every row: the run is still listed and its page still shows its tests"
+        ]
+      },
+      "automation": "apps/web/src/RunPages.test.tsx::REQ-021-TC-013 row %i: %s, %s project, %s run",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-014",
+      "title": "The Runs page lists every run in API order with its assignee and Closed badge",
+      "section": "Execution/Test runs",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC11",
+        "REQ-021.AC14"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "get_runs of project 7 stubbed with 251 runs in two pages (250 and 1): the first is open and assigned to \"Bob\", the last is closed and unassigned"
+        ],
+        "when": "PER-004 Viewer opens /projects/7/runs",
+        "then": [
+          "251 run-row are shown in the API order",
+          "the first row has run-link with the run's name and an href to its /runs/<id>, run-assignee \"Bob\" and no run-closed-badge",
+          "the last row has run-assignee \"Unassigned\" and run-closed-badge \"Closed\" with class badge-warning"
+        ]
+      },
+      "automation": "apps/web/src/RunPages.test.tsx::REQ-021-TC-014 lists every run in API order with its assignee and Closed badge",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-015",
+      "title": "The Runs page shows its empty and failed states",
+      "section": "Execution/Test runs",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC11"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows, by stubbed get_runs answer for project 7: 200 with no runs · 500"
+        ],
+        "when": "PER-004 Viewer opens /projects/7/runs",
+        "then": [
+          "no runs: runs-empty reads \"No runs yet.\"",
+          "500: runs-error (role=\"alert\") reads \"Could not load the runs.\" and runs-empty is not in the DOM"
+        ]
+      },
+      "automation": "apps/web/src/RunPages.test.tsx::REQ-021-TC-015 shows \"No runs yet.\" when there are none ; apps/web/src/RunPages.test.tsx::REQ-021-TC-015 shows an alert when the list fails to load",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-016",
+      "title": "The Run page lists every test in API order with ID, snapshot title and status",
+      "section": "Execution/Test runs",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC12",
+        "REQ-021.AC14"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "closed run 12 assigned to \"Bob\"; get_tests stubbed with 251 Untested tests in two pages (250 and 1)"
+        ],
+        "when": "PER-004 Viewer opens /runs/12",
+        "then": [
+          "run-assignee reads \"Bob\" and run-closed-badge \"Closed\" has class badge-warning",
+          "251 test-row are shown in the API order, each with test-case-id \"C<case_id>\", test-title equal to the test's title and test-status \"Untested\""
+        ]
+      },
+      "automation": "apps/web/src/RunPages.test.tsx::REQ-021-TC-016 lists every test in API order with ID, snapshot title and status",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-017",
+      "title": "Unknown, malformed and failed runs show the right page",
+      "section": "Execution/Test runs",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC11",
+        "REQ-021.AC12"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows: /runs/999 with get_run 400 \"Field :run_id is not a valid ID.\" · /projects/999/runs with 400 \"Field :project_id is not a valid ID.\" · /runs/abc · /runs/007 · /runs/12 with get_run 500 · /runs/12 \"Sprint 12\" with get_tests 500"
+        ],
+        "when": "PER-003 Tester opens the row's URL",
+        "then": [
+          "rows 1 to 4: page-title \"Page not found\"; rows 3 and 4 send no data request",
+          "row 5: run-error (role=\"alert\") reads \"Could not load the run.\" and page-title \"Something went wrong\"",
+          "row 6: run-error reads \"Could not load the run.\" and page-title \"Sprint 12\""
+        ]
+      },
+      "automation": "apps/web/src/RunPages.test.tsx::REQ-021-TC-017 shows \"Page not found\" for %s ; apps/web/src/RunPages.test.tsx::REQ-021-TC-017 shows \"Page not found\" for %s with no data request ; apps/web/src/RunPages.test.tsx::REQ-021-TC-017 shows an alert when %s fails to load",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-018",
+      "title": "Close run asks first; Cancel sends nothing and Confirm closes the run",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on the Run page of open run 12 \"Sprint 12\"; close_run stubbed to return 200 with the closed run",
+          "rows: run-close-cancel · run-close-confirm"
+        ],
+        "when": "the Lead clicks run-close and then the row's button",
+        "then": [
+          "the dialog reads \"Close run Sprint 12? It becomes read-only and can not be reopened.\"",
+          "Cancel: the dialog closes, no close_run request was sent and run-close is still shown",
+          "Confirm: one close_run/12 request was sent, run-closed-badge \"Closed\" is shown and run-close is gone"
+        ]
+      },
+      "automation": "apps/web/src/RunPages.test.tsx::REQ-021-TC-018 asks first, and Cancel sends nothing ; apps/web/src/RunPages.test.tsx::REQ-021-TC-018 closes the run on Confirm",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-019",
+      "title": "A close that fails shows its message on the Run page",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC4",
+        "REQ-021.AC6",
+        "REQ-021.AC7"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on the Run page /runs/12 of open run 12, with the close dialog shown",
+          "rows, by stubbed close_run answer: 400 \"This run is closed and is read-only.\" · 400 \"This project is completed and is read-only.\" · 403 \"You are not allowed to perform this action.\" · 500 · network error"
+        ],
+        "when": "the Lead clicks run-close-confirm",
+        "then": [
+          "400 rows: the dialog is closed and readonly-alert (role=\"alert\") shows the row's message",
+          "403 row: forbidden-alert (role=\"alert\") reads \"You do not have permission to do this.\", the page stays on /runs/12 and run-closed-badge is not in the DOM",
+          "500 and network rows: the dialog is closed, run-close-alert (role=\"alert\") reads \"Could not close the run.\", the page stays on /runs/12 with no run-closed-badge, and run-close is enabled"
+        ]
+      },
+      "automation": "apps/web/src/RunPages.test.tsx::REQ-021-TC-019 shows %s in readonly-alert ; apps/web/src/RunPages.test.tsx::REQ-021-TC-019 shows the forbidden alert for a 403 ; apps/web/src/RunPages.test.tsx::REQ-021-TC-019 shows \"Could not close the run.\" for %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-020",
+      "title": "Run pages have their breadcrumb and \"Runs\" as the active nav item, with \"Loading\" until names arrive",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC13"
+      ],
+      "technique": [
+        "Equivalence",
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "project 7 \"Demo\" with run 12 \"Sprint 12\"",
+          "rows: /projects/7/runs · /projects/7/runs/new · /runs/12 while get_run is pending · /runs/12 with the run loaded and get_project pending · /runs/12 fully loaded"
+        ],
+        "when": "PER-002 Lead opens the row's page",
+        "then": [
+          "breadcrumbs: \"Projects / Demo / Runs\" · \"Projects / Demo / Runs / Add run\" · \"Projects / Loading / Runs / Loading\" · \"Projects / Loading / Runs / Sprint 12\" · \"Projects / Demo / Runs / Sprint 12\"",
+          "page-title and the tab title equal the last breadcrumb item in every row",
+          "nav-runs has aria-current=\"page\" and no other nav item has it, in every row but the third"
+        ]
+      },
+      "automation": "apps/web/src/RunPages.test.tsx::REQ-021-TC-020 %s shows its breadcrumb (%#)",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-021",
+      "title": "A failure while the tests are stored leaves no run behind",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC2"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Atomicity belongs to the repository transaction on SQLite; the fault can be injected only there.",
+      "scenario": {
+        "given": [
+          "the run repository on SQLite; open project \"Demo\" with cases C1, C2, C3 and last_activity_on 1000",
+          "a fault injected on the third test insert"
+        ],
+        "when": "a run with all three cases is created",
+        "then": [
+          "it fails",
+          "no run and no test is stored, and last_activity_on is still 1000"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-021 stores no run and no test when the third test insert fails",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-022",
+      "title": "add_run with only a name, or with the defaults sent explicitly, makes an Untested test for every case, in section-tree order",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC1",
+        "REQ-021.AC2",
+        "REQ-021.AC9",
+        "REQ-021.AC12"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The run, its tests and the read routes meet only in the wired app.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in; clock at 1000",
+          "open project \"Demo\" with sections A, its child A1, and B (tree order A, A1, B); C1 in B, C2 in A1, C3 in A, C4 in A",
+          "rows, body: { \"name\": \"  Sprint 12  \" } · { \"name\": \"  Sprint 12  \", \"include_all\": true, \"assignedto_id\": null }; a fresh database per row"
+        ],
+        "when": "POST /api/v2/add_run/{Demo} is sent with the row's body",
+        "then": [
+          "both rows: 200 with exactly id, project_id Demo, name \"Sprint 12\", assignedto_id null, assignedto_name null, include_all true, is_completed false, completed_on null, created_on 1000",
+          "get_run returns the same run",
+          "get_tests returns 4 tests in the order C3, C4, C2, C1, each with run_id of the run and status_id 3"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-022 with %s makes an Untested test for every case in section-tree order",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-023",
+      "title": "Each test holds the full snapshot of its case",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC2",
+        "REQ-021.AC12"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The snapshot is copied between stored records; only the wired app shows it through get_tests.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in",
+          "section \"Login\" with a Text case and a Steps case with 2 steps, every REQ-012 field filled in",
+          "a third case with only a title"
+        ],
+        "when": "a run is created with all cases and get_tests is read",
+        "then": [
+          "each test has exactly id, run_id, case_id, status_id, section_name \"Login\" and title, template_id, priority_id, type_id, refs, estimate, custom_preconds, custom_automation_type, custom_steps, custom_expected, custom_steps_separated",
+          "the 11 field values equal those get_case returns for its case (the steps in order; null where the case has null)"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-023 gives each test the full snapshot of its case",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-024",
+      "title": "add_run follows role, project state, selection and assignee",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC1",
+        "REQ-021.AC2",
+        "REQ-021.AC6",
+        "REQ-021.AC7",
+        "REQ-021.AC9"
+      ],
+      "technique": [
+        "Pairwise",
+        "Permission matrix"
+      ],
+      "why_layer": "The outcome combines the guard, the validator, the assignee lookup and the project state in the wired app.",
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-021-TC-024.model.json",
+        "strength": 3,
+        "rows": "artifacts/pairwise/REQ-021-TC-024.pairs.json"
+      },
+      "scenario": {
+        "given": [
+          "the row's user signed in; project \"Demo\" with cases C1, C2, C3, open or completed per row; a fresh database per row",
+          "selection: all = no include_all; one = include_all false, [C2]; many = include_all false, [C3, C1]",
+          "assignee: none = absent; self = the caller; other = another user (PER-003 Tester, or PER-002 Lead when the caller is the Tester)"
+        ],
+        "when": "POST /api/v2/add_run/{Demo} is sent for each generated row",
+        "then": [
+          "expect_created_200: 200 with include_all and assignedto_id as sent and assignedto_name the assignee's name (null for none); get_tests holds exactly the selected cases, in case ID order",
+          "expect_read_only_400: 400 { \"error\": \"This project is completed and is read-only.\" }",
+          "expect_forbidden_403: 403 { \"error\": \"You are not allowed to perform this action.\" }",
+          "refused rows: get_runs for Demo is empty"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-024 row %i: %s, %s project, %s selected, assignee %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-025",
+      "title": "close_run follows role and state",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC4",
+        "REQ-021.AC6",
+        "REQ-021.AC7"
+      ],
+      "technique": [
+        "State transition",
+        "Permission matrix"
+      ],
+      "why_layer": "Guard, run state and project state meet only in the wired app. Two parameters, 12 rows: exhaustive.",
+      "scenario": {
+        "given": [
+          "all 12 rows of role (PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer) × run (open · closed · closed, in a completed project); a fresh database per row; clock at 2000"
+        ],
+        "when": "POST /api/v2/close_run/{run_id} is sent as the row's user",
+        "then": [
+          "Admin and Lead: open → 200 with the run, is_completed true and completed_on 2000; closed → 400 { \"error\": \"This run is closed and is read-only.\" }; closed in a completed project → 400 { \"error\": \"This project is completed and is read-only.\" }",
+          "Tester and Viewer: 403 { \"error\": \"You are not allowed to perform this action.\" } in every state",
+          "refused rows: get_run returns the run as it was before"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-025 by %s on a run that is %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-026",
+      "title": "Tester and Viewer get 403 whatever the body or ID is",
+      "section": "Execution/Test runs",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC6"
+      ],
+      "technique": [
+        "Permission matrix",
+        "Error guessing"
+      ],
+      "why_layer": "The order of guard, body parser and ID lookup exists only in the wired app. The valid-ID 403 is the registry sweep REQ-002-TC-026.",
+      "scenario": {
+        "given": [
+          "rows for each of PER-003 Tester and PER-004 Viewer: add_run/999999 with { } · add_run/{Demo} with the invalid JSON body \"{\" · close_run/999999 · GET get_assignable_users"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "every row: 403 { \"error\": \"You are not allowed to perform this action.\" }",
+          "get_assignable_users rows: the body holds no user"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-026 %s gets 403 for %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-027",
+      "title": "Every role reads runs and tests",
+      "section": "Execution/Test runs",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC6"
+      ],
+      "technique": [
+        "Permission matrix"
+      ],
+      "why_layer": "The view permission is applied by the guard of each route; the UI side is TC-013.",
+      "scenario": {
+        "given": [
+          "project \"Demo\" with one run of one case",
+          "rows: PER-001 Admin, PER-002 Lead, PER-003 Tester, PER-004 Viewer × get_runs/{Demo}, get_run/{run}, get_tests/{run}"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "every row: 200 with the run or its test"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-027 %s reads with %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-028",
+      "title": "get_assignable_users returns only ID and name of users who can record results, sorted by name",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC9",
+        "REQ-021.AC10"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The role filter and the sort run over stored users behind the guard.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in (name \"dana\")",
+          "users added in this order: \"bob\" (Tester), \"Alice\" (Admin), \"BOB\" (Tester), \"Carl\" (Viewer)",
+          "rows: called by the Lead · called by the Admin Alice"
+        ],
+        "when": "GET /api/v2/get_assignable_users",
+        "then": [
+          "200 { \"users\": [...] } with, in order, Alice, bob, BOB, dana (bob before BOB: equal names, lower ID first)",
+          "each entry has exactly the keys id and name; Carl is not in the list"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-028 called by %s returns ID and name of those who can record results, by name",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-029",
+      "title": "An assignee who can not be assigned is refused",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC9"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The check needs the stored users and roles.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in; open project \"Demo\" with one case",
+          "rows, assignedto_id: PER-004 Viewer's ID · 999999 · \"2\" · 1.5"
+        ],
+        "when": "add_run is sent with name \"R\" and the row's assignedto_id",
+        "then": [
+          "every row: 400 { \"error\": \"Field :assignedto_id is not a valid ID.\" }",
+          "get_runs for Demo is empty"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-029 refuses the assignee %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-030",
+      "title": "A run with no case is refused",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC3",
+        "REQ-021.AC9"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "\"All cases\" in an empty project depends on the stored cases; the selected row checks the wiring of TC-002.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in",
+          "rows: project \"Empty\" with a section and no case, { \"name\": \"R\" } · project \"Demo\" with one case, { \"name\": \"R\", \"include_all\": false, \"case_ids\": [] }"
+        ],
+        "when": "add_run is sent",
+        "then": [
+          "both: 400 { \"error\": \"Select at least one test case\" }",
+          "get_runs for the project is empty"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-030 refuses %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-031",
+      "title": "One invalid case ID refuses the whole run, and the first bad entry decides",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC9"
+      ],
+      "technique": [
+        "Equivalence",
+        "Decision table"
+      ],
+      "why_layer": "Unknown, deleted and foreign cases are known only from the database.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in; open project \"Demo\" with C1, C2; C8 deleted; C9 in another project",
+          "rows, case_ids: [C1, 999999] · [C1, C8] · [C1, C9] · [C1, \"2\"] · [C1, 1.5] · [C1, C1] · [C1, C1, 999999] · [999999, C1, C1]"
+        ],
+        "when": "add_run is sent with name \"R\", include_all false and the row's case_ids",
+        "then": [
+          "rows 1 to 5 and 8: 400 { \"error\": \"Field :case_ids is not a valid ID.\" }",
+          "rows 6 and 7: 400 { \"error\": \"Field :case_ids must not contain the same ID twice.\" }",
+          "get_runs for Demo is empty after every row"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-031 row %i: refuses the run for the first bad case ID",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-032",
+      "title": "add_run checks project ID, body, name, cases, assignee and project state in that order",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC7",
+        "REQ-021.AC9"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The order across the ID lookup, validator and state check exists only in the wired app; the order inside the body is TC-003.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in; open project \"Demo\" and completed project \"Done\", each with one case; open project \"Empty\" with no case",
+          "rows: add_run/999999 with [] · Demo with [] · Demo with { \"name\": \"\", \"include_all\": false, \"case_ids\": [999999] } · Demo with { \"name\": \"R\", \"include_all\": false, \"case_ids\": [999999], \"assignedto_id\": 999999 } · Done with { \"name\": \"R\", \"assignedto_id\": 999999 } · Empty with { \"name\": \"R\", \"assignedto_id\": 999999 }"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "in row order, 400 with: \"Field :project_id is not a valid ID.\" · \"Request body must be a JSON object.\" · \"Name is required.\" · \"Field :case_ids is not a valid ID.\" · \"Field :assignedto_id is not a valid ID.\" · \"Select at least one test case\"",
+          "no run is stored"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-032 with %s gives the first error",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-033",
+      "title": "A selected case deleted before add_run commits refuses the run",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC2",
+        "REQ-021.AC9"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Two interleaved requests need the server and shared database; the test-only beforeCommit hook (as REQ-015-TC-033) fixes the order.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in; PER-003 Tester signed in; open project \"Demo\" with C1, C2",
+          "add_run with [C1, C2] is paused at the hook, after its checks and before its commit; the Tester's delete_case C2 has returned 200"
+        ],
+        "when": "the hook is released",
+        "then": [
+          "add_run returns 400 { \"error\": \"Field :case_ids is not a valid ID.\" }",
+          "get_runs for Demo is empty"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-033 refuses the run when a selected case is deleted before it commits",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-034",
+      "title": "Later changes to cases and sections leave the run and its tests unchanged",
+      "section": "Execution/Test runs",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC5",
+        "REQ-012.AC12",
+        "REQ-014.AC5",
+        "REQ-011.AC2"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Cases and snapshots are stored apart; only the API shows that a write to one leaves the other alone.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in; project \"Demo\" with sections S1, S2 in that order; C1 in S2, Steps case C2 in S1; open run R of all cases; get_run and get_tests of R recorded (order C2, C1); a fresh database per row"
+        ],
+        "when": "the row's request is sent: update_case C2 with a new title and steps · update_case C2 with template_id 1 (switch to Text) · delete_case C2 · update_section S1 with a new name · move_section S1 after S2 · delete_section S1 · move_cases_to_section S2 with [C2] · add_case to S1",
+        "then": [
+          "every row: the request returns 200, and get_run and get_tests of R return exactly what was recorded, in the same order"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-034 is unchanged after %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-035",
+      "title": "Two runs in one project may have the same name",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC1",
+        "REQ-021.AC9"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Uniqueness would be a database rule; only a second stored run shows that there is none.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in; project \"Demo\" with one case and run \"Nightly\""
+        ],
+        "when": "add_run is sent with name \"Nightly\"",
+        "then": [
+          "200 with a new ID",
+          "get_runs lists two runs named \"Nightly\""
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-035 allows two runs of the same name",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-036",
+      "title": "A later role change leaves the run assigned",
+      "section": "Execution/Test runs",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC1",
+        "REQ-021.AC12"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The assignee's role and the run are separate records read together by get_run.",
+      "scenario": {
+        "given": [
+          "run R assigned to PER-003 Tester \"Tess\"; Tess's role is then changed to Viewer"
+        ],
+        "when": "PER-004 Viewer calls get_run/{R}",
+        "then": [
+          "200 with assignedto_id Tess's ID and assignedto_name \"Tess\""
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-036 stays assigned after the assignee loses the role",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-037",
+      "title": "add_run and close_run update the active run count and last activity; refused ones do not",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC8",
+        "REQ-010.AC2",
+        "REQ-010.AC6"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Both project fields are side effects of the run handlers; only the wired app shows them.",
+      "scenario": {
+        "given": [
+          "a fresh database per row; at clock 1000 project \"Demo\" has one case, open run R1 and closed run R2 (active_run_count 1, last_activity_on 1000)"
+        ],
+        "when": "at clock 2000 the row's request is sent, then get_project: Lead add_run { \"name\": \"R\" } · Lead close_run/{R1} · Lead add_run { \"name\": \"\" } (400) · Lead close_run/{R2} (400) · PER-003 Tester add_run (403)",
+        "then": [
+          "add_run: active_run_count 2, last_activity_on 2000",
+          "close_run: active_run_count 0, last_activity_on 2000",
+          "the three refused rows: active_run_count 1, last_activity_on 1000"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-037 %s leaves the run count and last activity right",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-038",
+      "title": "get_runs lists open runs first, then closed, newest first, across pages",
+      "section": "Execution/Test runs",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC11"
+      ],
+      "technique": [
+        "Boundary",
+        "Decision table"
+      ],
+      "why_layer": "The order and the page cut are a query result seen through the route.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; project \"Demo\" with runs R1 (clock 1000), R2 and R3 (both clock 2000), R4 (clock 3000); R1 and R4 closed; a run in another project"
+        ],
+        "when": "get_runs/{Demo}?limit=3 is sent and _links.next is followed",
+        "then": [
+          "page 1: { offset 0, limit 3, size 3, _links, runs } with R3, R2, R4",
+          "page 2: R1 only, with _links.next null",
+          "the other project's run is on no page"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-038 lists open runs first, then closed, newest first, across pages",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-039",
+      "title": "get_tests pages through a run of 251 tests",
+      "section": "Execution/Test runs",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC12"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The page cut is a query result seen through the route.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; a run of 251 cases over sections S1, S2 (in that order), created alternately in S1 and S2"
+        ],
+        "when": "get_tests/{run_id} is sent and _links.next is followed",
+        "then": [
+          "page 1: { offset 0, limit 250, size 250, _links, tests }; page 2: size 1 and _links.next null",
+          "the two pages together are all S1 tests by case ID, then all S2 tests by case ID, 251 in total"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-039 pages through a run of 251 tests",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-040",
+      "title": "Unknown run and project IDs are refused on the run routes",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC4",
+        "REQ-021.AC11",
+        "REQ-021.AC12"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The ID lookup needs the database and the routes.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in",
+          "rows: get_run/999999 · get_tests/999999 · close_run/999999 · get_runs/999999"
+        ],
+        "when": "the row's request is sent",
+        "then": [
+          "rows 1 to 3: 400 { \"error\": \"Field :run_id is not a valid ID.\" }",
+          "row 4: 400 { \"error\": \"Field :project_id is not a valid ID.\" }"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-040 %s %s refuses an unknown ID",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-041",
+      "title": "With 5,000 cases the checklist and Run page data are answered within 1 s (NFR-1)",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC10",
+        "REQ-021.AC12"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Query cost at volume shows only with the real database and routes (as REQ-013-TC-035). Browser drawing time is an accepted risk.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in; project \"Demo\" with 5,000 cases over 50 sections and a run of all of them (seed builder)",
+          "rows: get_cases/{Demo} · get_tests/{run}"
+        ],
+        "when": "all pages are fetched with limit 250 by following _links.next",
+        "then": [
+          "each row: 20 pages, 5,000 items in total, all pages together answered in under 1 s"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-041 answers all %s pages of 5,000 within 1 s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-042",
+      "title": "Lead creates a run from two selected cases (journey J3)",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L4",
+      "journey": "J3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC1",
+        "REQ-021.AC2",
+        "REQ-021.AC10",
+        "REQ-021.AC12"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "J3 is a critical journey (bindings §2); L1 and L3 cover the rules, this proves the UI path end to end.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in",
+          "open project \"Demo\" with cases \"Sign in\", \"Sign out\" and \"Reset password\", and no runs"
+        ],
+        "when": "the Lead creates run \"Sprint 12\" with only \"Sign in\" and \"Sign out\" selected",
+        "then": [
+          "the Run page of \"Sprint 12\" lists 2 tests, \"Sign in\" and \"Sign out\""
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Runs page of project \"Demo\"",
+          "expected": "The page shows \"No runs yet.\"",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/projects/{{projectId}}/runs"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "runs-empty"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click \"Add run\"",
+          "expected": "The Add run form is shown with \"All cases\" chosen",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "run-add"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "run-form"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter the name \"Sprint 12\"",
+          "expected": "The Name field reads \"Sprint 12\"",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "run-name-input"
+              },
+              "value": "Sprint 12"
+            }
+          ]
+        },
+        {
+          "action": "Choose \"Selected cases\"",
+          "expected": "Three unticked cases are listed and \"0 selected\" is shown",
+          "do": [
+            {
+              "op": "check",
+              "target": {
+                "testid": "run-selection-specific"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "count",
+              "target": {
+                "testid": "run-case-checkbox"
+              },
+              "value": 3
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "run-selected-count"
+              },
+              "value": "0 selected"
+            }
+          ]
+        },
+        {
+          "action": "Tick the case \"Sign in\"",
+          "expected": "\"1 selected\" is shown",
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "run-selected-count"
+              },
+              "value": "1 selected"
+            }
+          ]
+        },
+        {
+          "action": "Tick the case \"Sign out\"",
+          "expected": "\"2 selected\" is shown",
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "run-selected-count"
+              },
+              "value": "2 selected"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Add run\"",
+          "expected": "The Run page titled \"Sprint 12\" opens and lists 2 tests, \"Sign in\" and \"Sign out\"",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "run-save"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "page-title"
+              },
+              "value": "Sprint 12"
+            },
+            {
+              "op": "count",
+              "target": {
+                "testid": "test-row"
+              },
+              "value": 2
+            }
+          ]
+        }
+      ],
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-043",
+      "title": "add_run stores a run of 5,000 cases, for all cases and for 5,000 case_ids",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC2",
+        "REQ-021.AC9"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Statement limits of the real database show only when add_run writes at volume.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in; open project \"Demo\" with 5,000 cases (seed builder); a fresh database per row",
+          "rows: { \"name\": \"R\" } · { \"name\": \"R\", \"include_all\": false, \"case_ids\": [all 5,000 IDs] }"
+        ],
+        "when": "add_run is sent with the row's body",
+        "then": [
+          "200 with the run",
+          "the get_tests pages hold 5,000 tests, one per case, all with status_id 3"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-021-TC-043 stores a run of 5,000 cases for %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-044",
+      "title": "Add run with \"Selected cases\" and nothing ticked shows the selection error and creates no run",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC3",
+        "REQ-021.AC10",
+        "REQ-021.AC14"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the Add run form with name \"R\", \"Selected cases\" chosen, its cases listed and none ticked",
+          "add_run stubbed to return 400 \"Select at least one test case\" for include_all false with no case_ids (absent, null or []), and 200 otherwise"
+        ],
+        "when": "the Lead clicks \"Add run\"",
+        "then": [
+          "run-selection-error reads \"Select at least one test case\" and has class field-error",
+          "no add_run request had include_all true or absent",
+          "the page stays on the form with name \"R\" and \"Selected cases\" chosen"
+        ]
+      },
+      "automation": "apps/web/src/AddRunPage.test.tsx::REQ-021-TC-044 shows the selection error when nothing is ticked",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-021-TC-045",
+      "title": "The Add run page of an unknown project shows Not found to a Lead",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-021",
+        "REQ-021.AC10",
+        "REQ-021.AC13"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "get_project/999999 stubbed with 400 \"Field :project_id is not a valid ID.\"; get_assignable_users stubbed with 200"
+        ],
+        "when": "PER-002 Lead opens /projects/999999/runs/new",
+        "then": [
+          "not-found is shown and page-title reads \"Page not found\"",
+          "run-form, breadcrumb and nav-runs are not in the DOM"
+        ]
+      },
+      "automation": "apps/web/src/AddRunPage.test.tsx::REQ-021-TC-045 shows a Lead \"Page not found\" for an unknown project",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-026",
+      "title": "Completing a project that has an open run is refused and changes nothing",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC5",
+        "REQ-010.AC2",
+        "REQ-021",
+        "REQ-021.AC8"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The rule reads the runs of the project through the service and database; only the wired app shows it. Runs only exist once REQ-021 ships, so this case is automated then.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in",
+          "project 'Demo' with one open run (created with add_run; REQ-021 must have shipped)"
+        ],
+        "when": "POST /api/v2/update_project/{Demo id} with { \"is_completed\": true }",
+        "then": [
+          "400 { \"error\": \"Close all runs before completing the project.\" }",
+          "get_project returns is_completed false and completed_on null",
+          "get_projects shows active_run_count 1 for Demo (the open run counts, REQ-010.AC2)"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-010-TC-026 refuses to complete a project with an open run",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-027",
+      "title": "A project whose runs are all closed can be completed",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC5",
+        "REQ-010.AC3",
+        "REQ-010.AC2",
+        "REQ-021",
+        "REQ-021.AC8"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Boundary of the AC5 rule (open vs closed run) needs real runs in the database. Pending until REQ-021 ships.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in",
+          "project 'Demo' with one run that has been closed (add_run then close_run; REQ-021 must have shipped)"
+        ],
+        "when": "POST /api/v2/update_project/{Demo id} with { \"is_completed\": true }",
+        "then": [
+          "200 with is_completed true",
+          "before the update, get_projects shows active_run_count 0 for Demo (a closed run does not count, REQ-010.AC2)"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-010-TC-027 completes a project whose runs are all closed",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-028",
+      "title": "Completing a project and adding a run at the same time never leave a completed project with an open run",
+      "section": "Repository/Projects",
+      "persona": "PER-001",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC5",
+        "REQ-021",
+        "REQ-021.AC8"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "A race between two requests exists only in the running API. PENDING: add_run ships in REQ-021, so this case stays draft and is automated when REQ-021 ships (review-2 test-design note).",
+      "scenario": {
+        "given": [
+          "PER-001 Admin and PER-002 Lead signed in",
+          "open project 'Demo' with no runs and one case (REQ-021 must have shipped)"
+        ],
+        "when": "the Admin's update_project { \"is_completed\": true } and the Lead's add_run for 'Demo' are sent in parallel, repeated 20 times on fresh projects",
+        "then": [
+          "each time exactly one of: (a) add_run 200 and update_project 400 \"Close all runs before completing the project.\"; or (b) update_project 200 and add_run 400 \"This project is completed and is read-only.\"",
+          "never a project with is_completed true and an open run"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-010-TC-028 never leaves a completed project with an open run when both arrive together",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-010-TC-032",
+      "title": "A Lead completing a project that has an open run gets the 403, not the open-run 400",
+      "section": "Repository/Projects",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-010",
+        "REQ-010.AC4",
+        "REQ-010.AC5",
+        "REQ-021",
+        "REQ-021.AC8"
+      ],
+      "technique": [
+        "Permission matrix"
+      ],
+      "why_layer": "Role before state needs the guard and a real open run in the wired app; runs exist only once REQ-021 ships (review-cases-1 M1).",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in",
+          "project 'Demo' with one open run (created with add_run; REQ-021 must have shipped)"
+        ],
+        "when": "POST /api/v2/update_project/{Demo id} with { \"is_completed\": true }",
+        "then": [
+          "403 { \"error\": \"You are not allowed to perform this action.\" }, not 400 \"Close all runs before completing the project.\"",
+          "get_project returns is_completed false"
+        ]
+      },
+      "automation": "apps/api/src/runs.int.test.ts::REQ-010-TC-032 gives a Lead the 403, not the open-run 400",
+      "status": "automated",
+      "tcm_id": null
+    }
+  ]
+}

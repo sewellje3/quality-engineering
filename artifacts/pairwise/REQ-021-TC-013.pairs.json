@@ -1,0 +1,151 @@
+{
+  "feature": "REQ-021 which of Add run and Close run are rendered, by role, project state and run state",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "fd451f4a5562b08a",
+  "strength": "full",
+  "parameters": [
+    "role",
+    "project",
+    "run"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "role": "Admin",
+        "project": "open",
+        "run": "open"
+      },
+      "expect": [
+        "expect_add_and_close"
+      ]
+    },
+    {
+      "id": 2,
+      "values": {
+        "role": "Admin",
+        "project": "open",
+        "run": "closed"
+      },
+      "expect": [
+        "expect_add_only"
+      ]
+    },
+    {
+      "id": 3,
+      "values": {
+        "role": "Admin",
+        "project": "completed",
+        "run": "closed"
+      },
+      "expect": [
+        "expect_no_controls"
+      ]
+    },
+    {
+      "id": 4,
+      "values": {
+        "role": "Lead",
+        "project": "open",
+        "run": "open"
+      },
+      "expect": [
+        "expect_add_and_close"
+      ]
+    },
+    {
+      "id": 5,
+      "values": {
+        "role": "Lead",
+        "project": "open",
+        "run": "closed"
+      },
+      "expect": [
+        "expect_add_only"
+      ]
+    },
+    {
+      "id": 6,
+      "values": {
+        "role": "Lead",
+        "project": "completed",
+        "run": "closed"
+      },
+      "expect": [
+        "expect_no_controls"
+      ]
+    },
+    {
+      "id": 7,
+      "values": {
+        "role": "Tester",
+        "project": "open",
+        "run": "open"
+      },
+      "expect": [
+        "expect_no_controls"
+      ]
+    },
+    {
+      "id": 8,
+      "values": {
+        "role": "Tester",
+        "project": "open",
+        "run": "closed"
+      },
+      "expect": [
+        "expect_no_controls"
+      ]
+    },
+    {
+      "id": 9,
+      "values": {
+        "role": "Tester",
+        "project": "completed",
+        "run": "closed"
+      },
+      "expect": [
+        "expect_no_controls"
+      ]
+    },
+    {
+      "id": 10,
+      "values": {
+        "role": "Viewer",
+        "project": "open",
+        "run": "open"
+      },
+      "expect": [
+        "expect_no_controls"
+      ]
+    },
+    {
+      "id": 11,
+      "values": {
+        "role": "Viewer",
+        "project": "open",
+        "run": "closed"
+      },
+      "expect": [
+        "expect_no_controls"
+      ]
+    },
+    {
+      "id": 12,
+      "values": {
+        "role": "Viewer",
+        "project": "completed",
+        "run": "closed"
+      },
+      "expect": [
+        "expect_no_controls"
+      ]
+    }
+  ],
+  "coverage": {
+    "exhaustive": 16,
+    "valid_rows": 12,
+    "excluded_by_constraints": 4
+  },
+  "warnings": []
+}

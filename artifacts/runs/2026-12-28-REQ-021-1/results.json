@@ -1,0 +1,56 @@
+{
+  "run_id": "2026-12-28-REQ-021-1",
+  "executor": "claude-in-chrome",
+  "base_url": "http://localhost:5173",
+  "started": null,
+  "finished": "2026-12-28T17:01:51.528Z",
+  "results": [
+    {
+      "case_key": "REQ-021-TC-042",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "\"No runs yet.\" (runs-empty) shown; title \"Runs\"; nav has nav-runs, no nav-milestones",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "run-form shown; \"All cases\" checked",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Name field value \"Sprint 12\"",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "C20 Sign in, C21 Sign out, C22 Reset password, all unticked; \"0 selected\"",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "\"1 selected\"",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "\"2 selected\"",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "/runs/1, page-title \"Sprint 12\"; 2 test-rows: C20 Sign in Untested, C21 Sign out Untested",
+          "evidence": "evidence/REQ-021-TC-042/step-07-passed.jpg"
+        }
+      ],
+      "comment": "No console errors.",
+      "elapsed": null,
+      "evidence": [
+        "evidence/REQ-021-TC-042/step-07-passed.jpg"
+      ]
+    }
+  ]
+}

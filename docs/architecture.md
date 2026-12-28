@@ -172,16 +172,16 @@ journey cases and any case the browser agent runs.
     "when": "the Lead creates run 'Sprint 12' with only C1 and C2 selected",
     "then": ["run 'Sprint 12' shows 2 tests, both Untested"] },
   "steps": [
-    { "action": "Open project 'Demo' and click 'Add Test Run'",
-      "expected": "Add Test Run form is shown",
-      "do": [ {"op":"goto","path":"/projects/{{projectId}}"},
-              {"op":"click","target":{"testid":"add-run"}} ],
+    { "action": "Open the Runs page of project 'Demo' and click 'Add run'",
+      "expected": "Add run form is shown",
+      "do": [ {"op":"goto","path":"/projects/{{projectId}}/runs"},
+              {"op":"click","target":{"testid":"run-add"}} ],
       "check": [ {"op":"visible","target":{"testid":"run-form"}} ] },
-    { "action": "Enter name 'Sprint 12', choose 'Select specific cases', tick C1 and C2, click 'Add Run'",
+    { "action": "Enter name 'Sprint 12', choose 'Selected cases', tick C1 and C2, click 'Add run'",
       "expected": "Run 'Sprint 12' lists 2 tests, both Untested",
       "do": [ {"op":"fill","target":{"label":"Name"},"value":"Sprint 12"},
               {"op":"check","target":{"testid":"run-selection-specific"}},
-              {"op":"click","target":{"role":"button","name":"Add Run"}} ],
+              {"op":"click","target":{"role":"button","name":"Add run"}} ],
       "check": [ {"op":"count","target":{"testid":"test-row"},"value":2} ] }
   ],
   "automation": "planned",
@@ -202,15 +202,14 @@ then `label`.
   "parameters": {
     "role":       ["Admin","Lead","Tester","Viewer"],
     "selection":  ["all","specific-1","specific-many","specific-0"],
-    "milestone":  ["none","open","completed"],
     "assignee":   ["none","self","other"],
     "projectState": ["active","completed"] },
   "constraints": [
     { "if": {"role":["Tester","Viewer"]}, "then": "expect_forbidden" },
-    { "if": {"milestone":"completed"}, "then": "expect_error" } ],
-  "seeds": [ {"role":"Lead","selection":"all","milestone":"open","assignee":"self","projectState":"active"} ] }
+    { "if": {"projectState":"completed"}, "then": "expect_error" } ],
+  "seeds": [ {"role":"Lead","selection":"all","assignee":"self","projectState":"active"} ] }
 ```
-4×4×3×3×2 = 288 exhaustive combos → 16 pairwise rows. A `then` that is an object (`{"os":"macOS"}`) or
+4×4×3×2 = 96 exhaustive combos → 16 pairwise rows. A `then` that is an object (`{"os":"macOS"}`) or
 `"exclude"` removes combinations; an `expect_*` string only labels matching rows with their expected
 outcome, and the generator warns when a row carries two outcomes (TP §4.4.5). Planned models: sign-in (REQ-001),
 permissions (role × action × resource state, REQ-002), case form (template × priority × type ×
@@ -232,14 +231,14 @@ JUnit to the app's own `import_junit`). Pipeline contract:
 
 **Domain (single-repository mode):** `users(role, api_key_hash)`, `projects`, `sections(parent_id,
 display_order)`, `cases(template, priority, type, refs, estimate, preconditions, steps_json,
-text_steps, text_expected, automation_status)`, `case_history`, `milestones`, `runs(milestone_id,
+text_steps, text_expected, automation_status)`, `case_history`, `runs(
 assignedto_id, include_all, is_completed)`, `tests(run_id, case_id, case_snapshot_json,
 status_id)`, `results(test_id, status_id, comment, elapsed, defects, version, step_results_json,
 created_by)`, `statuses` (1 Passed, 2 Blocked, 3 Untested, 4 Retest, 5 Failed).
 
-**Pages:** Sign in · Projects dashboard · Project overview (runs, milestones, progress) · Test
+**Pages:** Sign in · Projects dashboard · Project overview (runs, progress) · Test
 cases (section tree + list + filters) · Case editor (Text/Steps) · Case view + history ·
-Milestones · Add run (case picker) · Run view (status chart, tests list) · Test execution panel
+Runs · Add run (case picker) · Run view (status chart, tests list) · Test execution panel
 (per-step status, Pass & Next) · Users (Admin) · My API key (every role).
 
 **API:** TestRail-compatible subset per REQ-030 plus `import_junit` (REQ-031).
@@ -284,7 +283,7 @@ named critical journeys, and an inverted pyramid is a defect in the suite (TP §
 2. **M1 QA core** — schemas, `pairwise.mjs` (+ its own unit tests), refinement skills (req-author, adversarial-review, test-design, sdlc-refine-ticket, ready-check;
    done 2026-12-02), strategy skill.
 3. **M2 App walking skeleton** — auth, projects, sections, cases (Steps), API keys, CI.
-4. **M3 Execution** — milestones, runs, results, reporting, import_junit.
+4. **M3 Execution** — runs, results, reporting, import_junit.
 5. **M4 Automation** — Playwright framework per [e2e-framework-requirements.md](../requirements/e2e-framework-requirements.md)
    (fixtures, POM, HTML/JUnit/Allure/TCM reporters, CI), gen-playwright, browser-execution skill, tcm-sync.
 6. **M5 Demo** — run the §9 script, record GIFs, write-up.

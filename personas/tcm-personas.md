@@ -23,7 +23,7 @@ role: Lead (REQ-002)
 context:
   auth: ui-session
   permissions: [manage_milestones_runs, edit_cases_sections, record_results, view, own_api_key]
-goal: Plan milestones and runs and track progress
+goal: Plan test runs and track progress
 ---
 persona: PER-003
 name: Tester
@@ -57,6 +57,9 @@ context:
   ui: false
 goal: Sync cases and post results through /api/v2 (qa-tcm-sync, Playwright TCM reporter, CI import)
 ```
+
+`manage_milestones_runs` covers test runs only: milestones were removed from the plan (owner decision
+2026-12-28) and the identifier keeps its name because built code uses it.
 
 Test accounts for PER-001 to PER-004 are the seeded users admin, lead, tester and viewer in
 `test-case-repo`. Their credentials come from the seed or `.env` and are never written into cases.
