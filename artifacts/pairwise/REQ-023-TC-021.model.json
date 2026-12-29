@@ -1,0 +1,42 @@
+{
+  "feature": "REQ-023 export of a run, by role, state and format",
+  "refs": [
+    "REQ-023",
+    "REQ-023.AC6",
+    "REQ-023.AC8"
+  ],
+  "strength": "full",
+  "parameters": {
+    "role": [
+      "Admin",
+      "Lead",
+      "Tester",
+      "Viewer"
+    ],
+    "state": [
+      "open_run",
+      "closed_run",
+      "completed_project"
+    ],
+    "format": [
+      "csv",
+      "junit"
+    ]
+  },
+  "constraints": [
+    {
+      "if": {
+        "format": "csv"
+      },
+      "then": "expect_csv",
+      "why": "AC6, AC8: every role, every state."
+    },
+    {
+      "if": {
+        "format": "junit"
+      },
+      "then": "expect_junit",
+      "why": "AC6, AC8: every role, every state."
+    }
+  ]
+}

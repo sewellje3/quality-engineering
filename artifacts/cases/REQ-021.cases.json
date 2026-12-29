@@ -692,7 +692,7 @@
         ],
         "when": "POST /api/v2/add_run/{Demo} is sent with the row's body",
         "then": [
-          "both rows: 200 with exactly id, project_id Demo, name \"Sprint 12\", assignedto_id null, assignedto_name null, include_all true, is_completed false, completed_on null, created_on 1000",
+          "both rows: 200 with exactly id, project_id Demo, name \"Sprint 12\", assignedto_id null, assignedto_name null, include_all true, is_completed false, completed_on null, created_on 1000, passed_count 0, blocked_count 0, untested_count 4, retest_count 0, failed_count 0",
           "get_run returns the same run",
           "get_tests returns 4 tests in the order C3, C4, C2, C1, each with run_id of the run and status_id 3"
         ]

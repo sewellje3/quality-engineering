@@ -1342,7 +1342,10 @@ rules not yet confirmed). The EPIC-B intro rules *Read-only*, *Identity and not 
   decision 2026-12-28). `include_all` records how the cases were chosen; the set of tests is fixed
   when the run is created, so a case added to the project later does not join the run. A run is
   `{ id, project_id, name, assignedto_id (integer or null), assignedto_name (string or null),
-  include_all, is_completed, completed_on (unix seconds or null), created_on (unix seconds) }`.
+  include_all, is_completed, completed_on (unix seconds or null), created_on (unix seconds),
+  passed_count, blocked_count, untested_count, retest_count, failed_count }`. Each count is the number
+  of the run's tests with that latest status (an integer, 0 or more); the five add up to the number of
+  tests (REQ-023.AC9; owner decision 2026-12-29).
 - *Run names*: per EPIC-B *Names* (trimmed, length counted after trimming), 1–250 characters, not
   unique. Errors: blank, missing or a non-string name → "Name is required."; over 250 characters →
   "Name must be at most 250 characters.".
@@ -1386,8 +1389,11 @@ rules not yet confirmed). The EPIC-B intro rules *Read-only*, *Identity and not 
 - *Figures*: computed from each test's latest status. Status percentage = tests with that status /
   all tests. Pass rate = Passed / all tests. % complete = (Passed + Failed + Blocked) / all tests;
   Retest and Untested are not complete (owner decision 2026-12-28). Each figure is a whole percent,
-  rounded half up on its own, so the status percentages can add up to other than 100. With no tests
-  every figure is 0%. An *active run* is a run that is not closed. One pure function in
+  rounded half up on its own, so the status percentages can add up to other than 100, except that a
+  figure is 100% only when it is exactly all the tests and 0% only when it is exactly none: from 99.5%
+  to under 100% shows 99%, and above 0% but under 0.5% shows 1% (owner decision 2026-12-29). A run
+  always has a test (REQ-021.AC3); given no tests the function returns 0% for every figure (a guard,
+  proven at L1 only). An *active run* is a run that is not closed. One pure function in
   `packages/core` computes them.
 - *Last activity*: a successful `add_run`, `close_run`, `add_result_for_case`,
   `add_results_for_cases` or `import_junit` that records at least one result sets the project's
@@ -1399,7 +1405,7 @@ rules not yet confirmed). The EPIC-B intro rules *Read-only*, *Identity and not 
   |---|---|---|
   | REQ-021 | `get_runs/{project_id}`, `get_run/{run_id}`, `get_tests/{run_id}` (`view`); `get_assignable_users`, `add_run/{project_id}`, `close_run/{run_id}` (`manage_milestones_runs`) | Runs `/projects/:project_id/runs` (`view`); Add run `/projects/:project_id/runs/new` (`manage_milestones_runs`); Run `/runs/:run_id` (`view`) |
   | REQ-022 | `get_statuses`, `get_test/{test_id}`, `get_results_for_case/{run_id}/{case_id}` (`view`); `add_result_for_case/{run_id}/{case_id}`, `add_results_for_cases/{run_id}` (`record_results`) | Test `/tests/:test_id` (`view`: snapshot and history); Test execution panel `/tests/:test_id/execute` (`record_results`) |
-  | REQ-023 | `export_run/{run_id}?format=csv` or `junit` (`view`) | figures on Run and Runs |
+  | REQ-023 | `export_run/{run_id}?format=csv` or `junit` (`view`) | figures on Run and Runs; export buttons on Run |
 
 - *Page titles and navigation*: the run and test pages have a project context (EPIC-E *Project
   context*) and follow EPIC-E *Page pattern*; "Runs" (`nav-runs`, to `/projects/:project_id/runs`)
@@ -1654,10 +1660,71 @@ text is plain text (never HTML, Markdown or links).
   or deleting a result, restoring the panel form after a new sign-in (REQ-008 ships and proves it).
 
 ### REQ-023 Run reporting
-- AC1 Run page shows counts and percentages per status and a progress bar (EPIC-C *Figures*).
-- AC2 Project overview shows active runs with pass rate and % complete (EPIC-C *Figures*).
-- AC3 Export run results as CSV and JUnit XML.
-- Depends on: REQ-021, REQ-022.
+Every role (PER-001 to PER-004) reads a run's progress and exports its results, to report on the run.
+Shared rules: EPIC-C intro *Run*, *Test*, *Run and test IDs*, *Statuses*, *Figures* and *Routes and
+pages*.
+- AC1 Above the tests, the Run page shows `run-figures`: for each status, in the order Passed, Failed,
+  Blocked, Retest, Untested, the text "<label> <count> (<n>%)" (`run-count-passed`,
+  `run-count-failed`, `run-count-blocked`, `run-count-retest`, `run-count-untested`; a status with no
+  test is shown with 0), then "Pass rate <n>%" (`run-pass-rate`), "<n>% complete" (`run-complete`) and
+  one single-colour progress bar (`run-progress`, `role="progressbar"`, `aria-label="Run progress"`,
+  `aria-valuemin` 0, `aria-valuemax` 100, `aria-valuenow` = % complete). Its fill
+  (`run-progress-fill`, `--color-accent` on a `--color-nav-bg` track) is % complete wide. The figures
+  are plain text, not the badges of REQ-022.AC16. They are computed from the tests the page has
+  loaded, so they match its rows. While the run or its tests are loading, or after either fails to
+  load (REQ-021.AC12), no figure and no bar is shown.
+- AC2 On the Runs page every `run-row`, open or closed, also shows "Pass rate <n>%" (`run-pass-rate`)
+  and "<n>% complete" (`run-complete`), computed from the run's status counts (*Run*). Where the rows are a
+  table, the two new columns have the headers "Pass rate" and "Complete". Order, badge and empty state
+  stay as in REQ-021.AC11.
+- AC3 The CSV export has this header row and then one row per test of the run, Untested tests
+  included, in *Test* order:
+  `case_id,title,section,status,comment,elapsed,defects,version,tested_by,tested_on`. `case_id` is
+  "C<id>"; `title` and `section` are the snapshot's `title` and `section_name`; `status` is the status
+  label. The other six columns come from the test's latest result (highest `id`) and are empty for a
+  test with none, and where the result has none: `comment`, `elapsed` (as stored, for example
+  `1h 30m`), `defects`, `version`, `tested_by` (the author's name) and `tested_on` (UTC,
+  `YYYY-MM-DDTHH:mm:ssZ`). Earlier results and step results are not exported.
+- AC4 The CSV file is UTF-8 with a byte order mark, comma separated, and every row, the last
+  included, ends with CRLF. A cell is quoted only when it contains a comma, a double quote, CR or LF,
+  and a double quote inside it is doubled (RFC 4180). A cell whose text starts with `=`, `+`, `-`, `@`,
+  tab or CR gets a leading apostrophe (`'`) before quoting.
+- AC5 The JUnit export is one `<testsuites>` holding one `<testsuite name="<run name>">`, with one
+  `<testcase name="C<case_id> <title>" classname="<section_name>" time="<seconds>">` per test in *Test*
+  order. `time` is the latest result's `elapsed` in whole seconds (`1m 30s` → 90), 0 when there is none.
+  By latest status a testcase has: Passed, no child; Failed, `<failure message="<comment>"/>`; Blocked,
+  `<skipped message="<comment>"/>`; Retest, `<skipped message="Retest"/>`; Untested,
+  `<skipped message="Untested"/>`. The `testsuite` also has `tests` (the number of testcases),
+  `failures` (Failed), `errors="0"`, `skipped` (Blocked, Retest and Untested together) and `time` (the
+  sum of the testcase times). The file is UTF-8 with an XML declaration; markup characters are
+  escaped; a tab, LF or CR in an attribute is written as `&#9;`, `&#10;` or `&#13;`; a character that XML
+  1.0 does not allow is replaced by U+FFFD.
+- AC6 `GET /api/v2/export_run/{run_id}?format=csv` or `junit` returns **200** with the whole file (no
+  paging), `Content-Type` `text/csv; charset=utf-8` or `application/xml; charset=utf-8`, and
+  `Content-Disposition: attachment; filename="run-<run_id>.csv"` or `filename="run-<run_id>.xml"`. The
+  file shows the run's tests and their results as of one moment. After the REQ-002 authentication and
+  role checks, errors are **400** `{ "error": "<message>" }`, in this order: the run ID (*Run and test
+  IDs*); `format` missing, sent more than once or any other value (case-sensitive) → "Field :format
+  must be csv or junit.". Other query parameters are ignored.
+- AC7 Once the run has loaded, the Run page has the buttons "Export CSV" (`run-export-csv`) and
+  "Export JUnit" (`run-export-junit`), class `btn`. A click fetches the AC6 file as a data request (a
+  **401** follows REQ-009.AC7) and saves it under the AC6 filename; both buttons are disabled while an
+  export is pending. A **403** shows `forbidden-alert`; any status other than 200, 401 or 403, or a
+  network error, saves no file and shows "Could not export the run." (`role="alert"`,
+  `run-export-alert`). Starting another export removes the alert.
+- AC8 Every role, Viewer included, sees the figures and both export buttons and calls `export_run`
+  (REQ-002 `view`), on an open run, on a closed run and in a completed project. An export changes
+  nothing, `last_activity_on` included.
+- AC9 Every response that returns a run also has its status counts (*Run*), which include every
+  result recorded before the request. The Run and Runs pages request their data again each time they
+  are opened.
+- AC10 In a project with one run of 5,000 tests, each test with two results whose comments are 100
+  characters long, `get_runs`, `get_run` and `export_run` (each format) are each answered in under 1 s
+  (NFR-1, server time only; the browser's drawing time is not measured).
+- Depends on: REQ-021, REQ-022, REQ-009 (401 on a data request) · Out of scope: an Overview page,
+  charts, a summary across runs or projects, scheduled or PDF export, step results and result history
+  in an export, importing an exported file back (`import_junit` would record its skipped tests as
+  Blocked).
 
 ### REQ-024 Run case picker filters
 A Lead or Admin (PER-002, PER-001) narrows the "Selected cases" checklist of the Add run page
@@ -1693,7 +1760,8 @@ Base path `/api/v2`. Endpoints: the Epic B routes listed in EPIC-B intro *Routes
 `get_run/{run_id}`, `get_assignable_users`, `add_run/{project_id}`, `close_run/{run_id}`,
 `get_tests/{run_id}`, `get_test/{test_id}`, `export_run/{run_id}`, `add_result_for_case/{run_id}/{case_id}`,
 `add_results_for_cases/{run_id}`, `get_results_for_case/{run_id}/{case_id}`, `get_statuses`.
-- AC1 JSON in/out; validation errors → **400** `{ "error": "<message>" }`.
+- AC1 JSON in/out, except the **200** body of `export_run` (a CSV or XML file, REQ-023.AC6); validation
+  errors → **400** `{ "error": "<message>" }`.
 - AC2 Unknown IDs → **400** with `"Field :<name> is not a valid ID."` (TestRail style).
 - AC3 `get_*` list endpoints, except `get_assignable_users` and `get_statuses` (REQ-022.AC11), support `limit` (≤250) and `offset`, return `{ offset, limit, size, _links, <items> }`.
 - AC4 Bulk result endpoint is atomic: any invalid entry rejects the whole request.
