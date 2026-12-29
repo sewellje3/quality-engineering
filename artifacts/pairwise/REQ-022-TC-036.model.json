@@ -1,0 +1,56 @@
+{
+  "feature": "REQ-022 valid result fields",
+  "refs": [
+    "REQ-022",
+    "REQ-022.AC1",
+    "REQ-022.AC2",
+    "REQ-022.AC3",
+    "REQ-022.AC11"
+  ],
+  "strength": 2,
+  "parameters": {
+    "status": [
+      "Passed",
+      "Blocked",
+      "Retest",
+      "Failed"
+    ],
+    "comment": [
+      "none",
+      "text"
+    ],
+    "elapsed": [
+      "none",
+      "one_unit",
+      "several_units"
+    ],
+    "defects": [
+      "none",
+      "one",
+      "several"
+    ],
+    "version": [
+      "none",
+      "text"
+    ],
+    "steps": [
+      "text_test_absent",
+      "steps_test_absent",
+      "steps_test_partial",
+      "steps_test_full"
+    ]
+  },
+  "constraints": [
+    {
+      "if": {
+        "status": [
+          "Blocked",
+          "Failed"
+        ],
+        "comment": "none"
+      },
+      "then": "exclude",
+      "why": "AC4: these need a comment; the refusal is a negative case outside the rows."
+    }
+  ]
+}

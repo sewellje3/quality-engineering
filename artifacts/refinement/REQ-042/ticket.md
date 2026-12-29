@@ -1,12 +1,12 @@
 ---
 req: REQ-042
 title: Page title pattern
-status: done
+status: ready
 round: 3
 signoff_by: Jeff Sewell
-signoff_at: 2026-12-28T16:29:00.302Z
+signoff_at: 2026-12-28T17:46:38.617Z
 req_hash: 82ad3f1dedb2550a
-cases_hash: ce02972a817fbd10
+cases_hash: 5e549db74cc1ee92
 ---
 
 ## Source

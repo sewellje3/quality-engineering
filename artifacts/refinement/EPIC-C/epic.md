@@ -16,7 +16,7 @@ REQ-021, REQ-022, REQ-023. REQ-024 (case picker filters) any time after REQ-021.
 
 ## Open questions
 - [ ] **Major** Q: Where do active runs appear, given there is no "Project overview" page? (A: project Runs page, recommended; B: new Overview page; C: projects dashboard) Ask with REQ-023.
-- [ ] **Major** Q: Where do Viewers read a test's history? (A: read-only Test page, recommended; B: expandable rows on the Run page) Ask with REQ-022.
+- [x] **Major** Q: Where do Viewers read a test's history? (A: read-only Test page, recommended; B: expandable rows on the Run page) Ask with REQ-022. (answered 2026-12-28: read-only Test page)
 
 ## Assumptions
 - [x] **Major** Assumption: run names are 1–250 characters, not unique.

@@ -1,0 +1,200 @@
+{
+  "feature": "REQ-022 valid result fields",
+  "generator": "pairwise.mjs/1",
+  "model_hash": "2d837d73adcadef6",
+  "strength": 2,
+  "parameters": [
+    "status",
+    "comment",
+    "elapsed",
+    "defects",
+    "version",
+    "steps"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "values": {
+        "status": "Passed",
+        "comment": "none",
+        "elapsed": "none",
+        "defects": "none",
+        "version": "none",
+        "steps": "text_test_absent"
+      }
+    },
+    {
+      "id": 2,
+      "values": {
+        "status": "Passed",
+        "comment": "text",
+        "elapsed": "one_unit",
+        "defects": "one",
+        "version": "text",
+        "steps": "steps_test_absent"
+      }
+    },
+    {
+      "id": 3,
+      "values": {
+        "status": "Blocked",
+        "comment": "text",
+        "elapsed": "several_units",
+        "defects": "several",
+        "version": "none",
+        "steps": "steps_test_partial"
+      }
+    },
+    {
+      "id": 4,
+      "values": {
+        "status": "Retest",
+        "comment": "none",
+        "elapsed": "several_units",
+        "defects": "none",
+        "version": "text",
+        "steps": "steps_test_full"
+      }
+    },
+    {
+      "id": 5,
+      "values": {
+        "status": "Failed",
+        "comment": "text",
+        "elapsed": "none",
+        "defects": "one",
+        "version": "none",
+        "steps": "steps_test_full"
+      }
+    },
+    {
+      "id": 6,
+      "values": {
+        "status": "Retest",
+        "comment": "text",
+        "elapsed": "one_unit",
+        "defects": "several",
+        "version": "text",
+        "steps": "text_test_absent"
+      }
+    },
+    {
+      "id": 7,
+      "values": {
+        "status": "Retest",
+        "comment": "none",
+        "elapsed": "none",
+        "defects": "several",
+        "version": "none",
+        "steps": "steps_test_absent"
+      }
+    },
+    {
+      "id": 8,
+      "values": {
+        "status": "Failed",
+        "comment": "text",
+        "elapsed": "one_unit",
+        "defects": "none",
+        "version": "text",
+        "steps": "steps_test_partial"
+      }
+    },
+    {
+      "id": 9,
+      "values": {
+        "status": "Passed",
+        "comment": "none",
+        "elapsed": "several_units",
+        "defects": "one",
+        "version": "text",
+        "steps": "steps_test_partial"
+      }
+    },
+    {
+      "id": 10,
+      "values": {
+        "status": "Blocked",
+        "comment": "text",
+        "elapsed": "none",
+        "defects": "one",
+        "version": "text",
+        "steps": "text_test_absent"
+      }
+    },
+    {
+      "id": 11,
+      "values": {
+        "status": "Passed",
+        "comment": "none",
+        "elapsed": "one_unit",
+        "defects": "several",
+        "version": "none",
+        "steps": "steps_test_full"
+      }
+    },
+    {
+      "id": 12,
+      "values": {
+        "status": "Blocked",
+        "comment": "text",
+        "elapsed": "one_unit",
+        "defects": "none",
+        "version": "none",
+        "steps": "steps_test_absent"
+      }
+    },
+    {
+      "id": 13,
+      "values": {
+        "status": "Failed",
+        "comment": "text",
+        "elapsed": "several_units",
+        "defects": "several",
+        "version": "none",
+        "steps": "text_test_absent"
+      }
+    },
+    {
+      "id": 14,
+      "values": {
+        "status": "Retest",
+        "comment": "none",
+        "elapsed": "none",
+        "defects": "one",
+        "version": "none",
+        "steps": "steps_test_partial"
+      }
+    },
+    {
+      "id": 15,
+      "values": {
+        "status": "Failed",
+        "comment": "text",
+        "elapsed": "several_units",
+        "defects": "none",
+        "version": "none",
+        "steps": "steps_test_absent"
+      }
+    },
+    {
+      "id": 16,
+      "values": {
+        "status": "Blocked",
+        "comment": "text",
+        "elapsed": "none",
+        "defects": "none",
+        "version": "none",
+        "steps": "steps_test_full"
+      }
+    }
+  ],
+  "coverage": {
+    "tuples_total": 131,
+    "tuples_covered": 131,
+    "percent": 100,
+    "excluded_by_constraints": 2,
+    "exhaustive": 576
+  },
+  "warnings": []
+}

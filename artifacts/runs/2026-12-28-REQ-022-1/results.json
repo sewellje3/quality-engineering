@@ -1,0 +1,85 @@
+{
+  "run_id": "2026-12-28-REQ-022-1",
+  "executor": "claude-in-chrome",
+  "base_url": "http://127.0.0.1:5273",
+  "started": "2026-12-28T13:15",
+  "finished": "2026-12-28T13:17",
+  "results": [
+    {
+      "case_key": "REQ-022-TC-048",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "At /runs/1 (\"Sprint 12\"): one test row, \"Checkout\", status \"Untested\".",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Test page /tests/1 opened and shows \"No results yet.\".",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Panel /tests/1/execute opened with \"Step 1 status\" and \"Step 2 status\" selects and an empty \"Status\".",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Step 1 status \"Passed\"; \"Status\" still empty.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Step 2 status \"Failed\"; \"Status\" changed to \"Failed\"; \"Pass & Next\" disabled.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Comment field value \"Total is wrong\".",
+          "evidence": "evidence/REQ-022-TC-048/step-06-passed.jpg"
+        },
+        {
+          "status_id": 1,
+          "actual": "Back at /tests/1: status \"Failed\"; exactly one result: \"Failed\", Tess Tester, comment \"Total is wrong\", steps \"1. Passed\", \"2. Failed\".",
+          "evidence": "evidence/REQ-022-TC-048/step-07-passed-results.jpg"
+        }
+      ],
+      "comment": "All steps passed. Steps 4 and 5 have no do ops; step statuses were set by position. Console error tracking started only after this case, so its console was not captured.",
+      "elapsed": "1m",
+      "evidence": [
+        "evidence/REQ-022-TC-048/step-06-passed.jpg",
+        "evidence/REQ-022-TC-048/step-07-passed-status.jpg",
+        "evidence/REQ-022-TC-048/step-07-passed-results.jpg"
+      ]
+    },
+    {
+      "case_key": "REQ-022-TC-049",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "At /tests/3/execute: title \"Sign out\", form shown with Status, Comment, Elapsed, Defects and Version all empty.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "Panel /tests/2/execute opened, title \"Sign in\" (wrapped to the start of the run), form empty.",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "At /runs/2, title \"Sprint 13\": \"No untested tests left.\"; \"Sign in\" Passed, \"Sign out\" Passed (2 rows).",
+          "evidence": "evidence/REQ-022-TC-049/step-03-passed.jpg"
+        }
+      ],
+      "comment": "All steps passed. No console errors captured.",
+      "elapsed": "30s",
+      "evidence": [
+        "evidence/REQ-022-TC-049/step-03-passed.jpg"
+      ]
+    }
+  ]
+}

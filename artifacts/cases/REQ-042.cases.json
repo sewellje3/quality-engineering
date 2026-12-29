@@ -644,7 +644,7 @@
       "scenario": {
         "given": [
           "PAGE_ROUTES from packages/core and PAGE_TITLES from apps/web",
-          "the AC2 table with the REQ-021 rows of EPIC-C intro *Page titles and navigation* as the test's parameter table (route · title · breadcrumb parents): /signin · Sign in · none | /projects · Projects · none | /projects/:project_id · project name · Projects | /projects/:project_id/cases/new · Add case · Projects, project | /cases/:case_id · Case C<id> · Projects, project | /cases/:case_id/edit · Edit case C<id> · Projects, project | /projects/:project_id/runs · Runs · Projects, project | /projects/:project_id/runs/new · Add run · Projects, project, Runs | /runs/:run_id · the run's name · Projects, project, Runs | /admin/users · Users · none"
+          "the AC2 table with the REQ-021 and REQ-022 rows of EPIC-C intro *Page titles and navigation* as the test's parameter table (route · title · breadcrumb parents): /signin · Sign in · none | /projects · Projects · none | /projects/:project_id · project name · Projects | /projects/:project_id/cases/new · Add case · Projects, project | /cases/:case_id · Case C<id> · Projects, project | /cases/:case_id/edit · Edit case C<id> · Projects, project | /projects/:project_id/runs · Runs · Projects, project | /projects/:project_id/runs/new · Add run · Projects, project, Runs | /runs/:run_id · the run's name · Projects, project, Runs | /tests/:test_id · Test T<test id> · Projects, project, Runs, run | /tests/:test_id/execute · Add result T<test id> · Projects, project, Runs, run, test | /admin/users · Users · none"
         ],
         "when": "the registry check runs",
         "then": [

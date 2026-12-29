@@ -184,11 +184,14 @@ test-case-repo/e2e/
   if set; otherwise it creates a run in `onBegin`.
 - AC2 Status mapping: passed → 1 Passed; failed/timedOut/interrupted → 5 Failed; skipped/fixme →
   2 Blocked; flaky (passed on retry) → 1 Passed with the comment "flaky: passed on retry N".
-- AC3 Each result carries `elapsed` (TCM format such as `1m 5s`), a comment with the first error message and the
-  trace path (a Failed or Blocked result with no message gets "No message in the Playwright run.",
-  because the comment is required, REQ-022.AC4), `version` (app version or commit), and per-step results from `test.step` (REQ-022.AC2).
-- AC4 Results are buffered and sent in batches with `add_results_for_cases` from `onEnd`. One result is sent for each test
-  (the final retry outcome).
+- AC3 Each result carries `elapsed` (TCM format such as `1m 5s`, rounded up to whole seconds, at least `1s`), a comment with the
+  first error message and the trace path (a Failed or Blocked result with no message gets "No message in the Playwright run.",
+  because the comment is required, REQ-022.AC4), and `version` (app version or commit). Step results from `test.step` are sent
+  as `custom_step_results` (REQ-022.AC11) only when the test uses the Steps template and the step counts match; otherwise the
+  steps go into the comment. The comment is cut to 10,000 characters and `version` to 250.
+- AC4 Results are buffered and sent in batches with `add_results_for_cases` from `onEnd`, each batch under the 1 MB request body limit (REQ-002). One result is sent for each case of
+  the run (REQ-022.AC12 refuses a repeated or unknown `case_id`): per test the final retry outcome, and when several tests map
+  to one case (for example one per browser project) the worst status (Failed > Blocked > Passed).
 - AC5 Network or API errors never fail the test run. The reporter logs a warning and writes the payload to disk for
   a later resend (`npm run e2e:tcm-resend`).
 - AC6 It writes `artifacts/runs/<date>-<run>.results.json` in the design's §6.3 shape with
