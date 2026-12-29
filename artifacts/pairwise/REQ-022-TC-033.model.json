@@ -1,0 +1,72 @@
+{
+  "feature": "REQ-022 recording a result, by role, state and route",
+  "refs": [
+    "REQ-022",
+    "REQ-022.AC6",
+    "REQ-022.AC7",
+    "REQ-022.AC8"
+  ],
+  "strength": "full",
+  "parameters": {
+    "role": [
+      "Admin",
+      "Lead",
+      "Tester",
+      "Viewer"
+    ],
+    "state": [
+      "open_run",
+      "closed_run",
+      "completed_project"
+    ],
+    "route": [
+      "add_result_for_case",
+      "add_results_for_cases"
+    ]
+  },
+  "constraints": [
+    {
+      "if": {
+        "role": "Viewer"
+      },
+      "then": "expect_forbidden",
+      "why": "AC6 to AC8: role before state."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead",
+          "Tester"
+        ],
+        "state": "open_run"
+      },
+      "then": "expect_ok",
+      "why": "AC1, AC6."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead",
+          "Tester"
+        ],
+        "state": "closed_run"
+      },
+      "then": "expect_closed",
+      "why": "AC7."
+    },
+    {
+      "if": {
+        "role": [
+          "Admin",
+          "Lead",
+          "Tester"
+        ],
+        "state": "completed_project"
+      },
+      "then": "expect_completed",
+      "why": "AC8: project state is checked first."
+    }
+  ]
+}

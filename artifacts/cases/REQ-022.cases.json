@@ -1,0 +1,1809 @@
+{
+  "req": "REQ-022",
+  "generated": "2026-12-28",
+  "cases": [
+    {
+      "key": "REQ-022-TC-001",
+      "title": "Result status must be 1, 2, 4 or 5",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC1",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_result_for_case body validator, given a Text test",
+          "rows: 1 · 2 · 4 · 5 · 3 · 0 · 6 · 1.5 · \"1\" · null · absent; every row has comment \"c\""
+        ],
+        "when": "the validator is called with the row's status_id",
+        "then": [
+          "1, 2, 4 and 5 are accepted",
+          "every other row: \"Status must be one of 1, 2, 4, 5.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-002",
+      "title": "Comment is kept untrimmed up to 10,000 characters, and blank means none",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC1",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_result_for_case body validator, given a Text test",
+          "rows: 10,000 × \"a\" · 10,001 × \"a\" · \"  x  \" · \"\" · \"  \\n \" · null · absent · 5"
+        ],
+        "when": "the validator is called with status_id 1 and the row's comment",
+        "then": [
+          "10,000 characters and \"  x  \" are accepted unchanged",
+          "\"\", \"  \\n \", null and absent give comment null",
+          "10,001 characters: \"Comment must be at most 10,000 characters.\"",
+          "5: \"Comment must be text.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-003",
+      "title": "A Failed or Blocked result needs a comment that is not blank",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC4",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_result_for_case body validator, given a Text test",
+          "rows: status_id 5 and 2, each with comment absent, null, \"\" and \"  \\n \" · 5 with \"x\" · 2 with \"x\" · 1 and 4 with no comment · 5 with 10,001 spaces"
+        ],
+        "when": "the validator is called with the row",
+        "then": [
+          "the eight rows with status 5 or 2 and no comment: \"Comment is required for Failed and Blocked.\"",
+          "5 with \"x\", 2 with \"x\", and 1 and 4 with no comment are accepted",
+          "10,001 spaces: \"Comment must be at most 10,000 characters.\" (length is checked before AC4)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-004",
+      "title": "Elapsed follows the estimate format, is normalised and is at most 1000h",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC1",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_result_for_case body validator, given a Text test",
+          "valid rows: \"30s\" · \" 5m \" · \"90m\" · \"1h 30m\" · \"1000h\" · \"\" · null · absent",
+          "invalid rows: \"1000h 1s\" · \"0s\" · \"1h30m\" · \"30m 1h\" · \"30\" · 90"
+        ],
+        "when": "the validator is called with status_id 1 and the row's elapsed",
+        "then": [
+          "valid rows give \"30s\", \"5m\", \"1h 30m\", \"1h 30m\", \"1000h\", null, null, null",
+          "\"1000h 1s\": \"Elapsed must be at most 1000h.\"",
+          "the other invalid rows: \"Elapsed must look like 30s, 5m or 1h 30m\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-005",
+      "title": "Defects are cleaned as a comma list of at most 250 characters",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC1",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_result_for_case body validator, given a Text test",
+          "rows: \" BUG-1 , BUG-2,,BUG-1 \" · \" , \" · \"\" · null · absent · 250 × \"a\" · 250 × \"a\" + \" , \" · 251 × \"a\" · 5"
+        ],
+        "when": "the validator is called with status_id 1 and the row's defects",
+        "then": [
+          "the first row gives \"BUG-1, BUG-2\"",
+          "\" , \", \"\", null and absent give null",
+          "both rows of 250 are accepted as 250 × \"a\"",
+          "251: \"Defects must be at most 250 characters.\"",
+          "5: \"Defects must be text.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-006",
+      "title": "Version is trimmed and at most 250 characters",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC1",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_result_for_case body validator, given a Text test",
+          "rows: \" 1.2.0 \" · \"   \" · \"\" · null · absent · \"  \" + 250 × \"a\" + \"  \" · 251 × \"a\" · 5"
+        ],
+        "when": "the validator is called with status_id 1 and the row's version",
+        "then": [
+          "the first row gives \"1.2.0\"",
+          "\"   \", \"\", null and absent give null",
+          "the padded row is accepted, trimmed to 250 characters",
+          "251: \"Version must be at most 250 characters.\"",
+          "5: \"Version must be text.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-007",
+      "title": "Step results need one valid entry per snapshot step, and none on a Text test",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC2",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_result_for_case body validator, with status_id 1",
+          "Steps test with 2 steps: absent · null · [{1},{null}] · [{5},{4}] · [] · 1 entry · 3 entries · \"x\" · [{1},{3}] · [{1},{}] · [{1},null] · [{1},{ status_id: 1, actual: \"x\" }] ({n} = { status_id: n })",
+          "Steps test with 0 steps: [] · 1 entry",
+          "Text test: absent · null · [] · 1 entry"
+        ],
+        "when": "the validator is called with the row's test and custom_step_results",
+        "then": [
+          "2 steps: absent and null give null; [{1},{null}] and [{5},{4}] are accepted unchanged, although the result's status_id is 1",
+          "2 steps: [], 1 entry, 3 entries and \"x\": \"Step results must have one entry per step.\"",
+          "2 steps: the other four rows: \"Step status must be one of 1, 2, 4, 5.\"",
+          "0 steps: [] is accepted; 1 entry: \"Step results must have one entry per step.\"",
+          "Text: absent and null give null; [] and 1 entry: \"custom_step_results is not used by the Text template.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-008",
+      "title": "With two faults in a result body the first check in the AC11 order decides",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_result_for_case body validator, given a Steps test with 1 step",
+          "rows, each with two faults: { foo: 1, bar: 1, status_id: 3 } · { status_id: 3, comment: 5 } · { status_id: 5, elapsed: \"x\" } · { status_id: 1, elapsed: \"x\", defects: 5 } · { status_id: 1, defects: 5, version: 5 } · { status_id: 1, version: 5, custom_step_results: [] }",
+          "not an object: [] · null · \"x\""
+        ],
+        "when": "the validator is called with the row",
+        "then": [
+          "in row order: \"Field foo is not accepted.\", \"Status must be one of 1, 2, 4, 5.\", \"Comment is required for Failed and Blocked.\", \"Elapsed must look like 30s, 5m or 1h 30m\", \"Defects must be text.\", \"Version must be text.\"",
+          "[], null and \"x\": \"Request body must be a JSON object.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-009",
+      "title": "The bulk body needs only a non-empty results list",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC12"
+      ],
+      "technique": [
+        "Equivalence",
+        "Decision table"
+      ],
+      "why_layer": "The body rules that need no database are a pure validator in packages/core; no I/O is needed to see them.",
+      "scenario": {
+        "given": [
+          "the add_results_for_cases body validator",
+          "rows: [] · { foo: 1 } · {} · { results: null } · { results: {} } · { results: [] }"
+        ],
+        "when": "the validator is called with the row",
+        "then": [
+          "[]: \"Request body must be a JSON object.\"",
+          "{ foo: 1 }: \"Field foo is not accepted.\"",
+          "the other four rows: \"Field :results must be a list with at least one result.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-010",
+      "title": "The default overall status is the worst step status, and Passed only when every step is Passed",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC2"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "A pure function in packages/core (AC2).",
+      "scenario": {
+        "given": [
+          "the default-status function in packages/core; - = a step with no status",
+          "rows: (no steps) · - - · Passed - · Passed Passed · Retest - · Passed Retest · Retest Blocked - · Passed Blocked Retest · Blocked Failed · Passed - Failed"
+        ],
+        "when": "the function is called with the row's step statuses",
+        "then": [
+          "in row order: none, none, none, Passed, Retest, Retest, Blocked, Blocked, Failed, Failed"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-011",
+      "title": "The only result and test routes are the six of the Epic C table, and none edits or deletes a result",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: permissions and read-only state",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC3",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The routes exist only once the app is built and registers them (REQ-002.AC10 test, registry.int.test.ts).",
+      "scenario": {
+        "given": [
+          "the built API app and its route registry"
+        ],
+        "when": "its routes whose name contains \"result\", \"test/\", \"tests/\" or \"statuses\" are listed",
+        "then": [
+          "exactly: GET get_tests, get_test, get_results_for_case and get_statuses with action view; POST add_result_for_case and add_results_for_cases with action record_results",
+          "no route updates or deletes a result"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-012",
+      "title": "The Test page shows the snapshot of a Steps test and of a Text test",
+      "section": "Execution/Recording results",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC13"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "get_test stubbed with row (1) Steps test 41 of case 7, \"Checkout\", section \"Cart\", Untested, priority 3, type 3, refs null, estimate \"1h 30m\", preconditions \"Cart has one item\", automation 1, steps \"Open the cart\" (expected \"Cart opens\") and \"Pay\" (no expected result)",
+          "row (2) Text test 42 of case 8, \"Sign in\", section \"Account\", Untested, steps \"Enter the password\", expected \"Dashboard opens\""
+        ],
+        "when": "PER-004 Viewer opens /tests/<id>",
+        "then": [
+          "(1) test-page shows test-case-id \"C7\", test-title \"Checkout\", test-section \"Cart\" and test-status \"Untested\"",
+          "(1) case-template reads \"Steps\", case-priority \"High\", case-type \"Smoke\", case-refs \"-\", case-estimate \"1h 30m\", case-preconditions \"Cart has one item\" and case-automation \"Planned\"",
+          "(1) two case-step-row are shown: case-step-content \"Open the cart\" with case-step-expected \"Cart opens\", then \"Pay\" with \"-\"",
+          "(2) test-case-id reads \"C8\", test-title \"Sign in\", test-section \"Account\", case-template \"Text\", case-steps \"Enter the password\" and case-expected \"Dashboard opens\", and there is no case-step-row"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-013",
+      "title": "The Test page lists every result, newest first, as plain text",
+      "section": "Execution/Recording results",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC13",
+        "REQ-022.AC3"
+      ],
+      "technique": [
+        "Boundary",
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "get_results_for_case stubbed with 251 results in two pages (250 and 1)",
+          "the first: Failed by \"Tess\", created_on 1798468200, comment \"<b>x</b>\", elapsed \"1h 30m\", defects \"BUG-1, BUG-2\", version \"1.2.0\", steps [Passed, none]",
+          "the last: Passed with every optional field null",
+          "the browser time zone is America/New_York"
+        ],
+        "when": "PER-004 Viewer opens the Test page",
+        "then": [
+          "251 result-row are shown in API order",
+          "the first row shows result-row-status \"Failed\", result-author \"Tess\", result-time \"2026-12-28 09:30\", \"1h 30m\", \"BUG-1, BUG-2\", \"1.2.0\", and result-row-step \"1. Passed\" and \"2. -\"",
+          "its result-row-comment shows the characters <b>x</b> and adds no b element",
+          "the last row shows \"-\" for comment, elapsed, defects and version, and has no result-row-step"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-014",
+      "title": "A test with no results shows \"No results yet.\"",
+      "section": "Execution/Recording results",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC13"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "get_results_for_case stubbed with an empty list"
+        ],
+        "when": "PER-004 Viewer opens the Test page",
+        "then": [
+          "results-empty reads \"No results yet.\" and there is no result-row"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-015",
+      "title": "Both test pages show an alert and no way to record when data fails to load",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC13",
+        "REQ-022.AC14"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows: on the Test page and on the panel, one request answers 500: get_test · get_run · get_project; on the Test page also get_results_for_case"
+        ],
+        "when": "PER-003 Tester opens the row's page",
+        "then": [
+          "test-error (role=\"alert\") reads \"Could not load the test.\"",
+          "there is no result-add on the Test page and no result-form on the panel"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-016",
+      "title": "Unknown and malformed test IDs show the right page",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC6",
+        "REQ-022.AC13",
+        "REQ-022.AC14",
+        "REQ-022.AC17"
+      ],
+      "technique": [
+        "Equivalence",
+        "Permission matrix"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows: /tests/999 and /tests/999/execute as PER-003 with get_test stubbed 400 \"Field :test_id is not a valid ID.\" · /tests/abc and /tests/abc/execute as PER-003 · /tests/abc/execute and /tests/999/execute as PER-004"
+        ],
+        "when": "the page is opened",
+        "then": [
+          "the first two rows show not-found",
+          "the /tests/abc rows as PER-003 show \"Page not found\" and send no data request",
+          "both PER-004 rows show the REQ-002.AC3 forbidden page and send no data request"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-017",
+      "title": "Add result is rendered only for roles that record, on a run that takes results",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: permissions and read-only state",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC6",
+        "REQ-022.AC13",
+        "REQ-022.AC15",
+        "REQ-022.AC16"
+      ],
+      "technique": [
+        "Decision table",
+        "Permission matrix"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the Test page for each of Admin, Lead, Tester and Viewer × open run · closed run · completed project, whose run is closed too (12 rows, all)"
+        ],
+        "when": "the page is shown",
+        "then": [
+          "Admin, Lead and Tester on an open run: result-add is shown, has class btn-primary and links to /tests/<id>/execute",
+          "the other nine rows: no result-add",
+          "run-closed-badge is shown in every closed-run and completed-project row"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-018",
+      "title": "The panel URL shows the form, the read-only alert or the forbidden page, by role and state",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "High: permissions and read-only state",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC6",
+        "REQ-022.AC15"
+      ],
+      "technique": [
+        "Decision table",
+        "Permission matrix"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "/tests/41/execute for each of Admin, Lead, Tester and Viewer × open run · closed run · completed project, whose run is closed too (12 rows, all)"
+        ],
+        "when": "the URL is opened",
+        "then": [
+          "Admin, Lead and Tester: open run shows result-form; closed run shows no form, only readonly-alert \"This run is closed and is read-only.\"; completed project shows no form, only readonly-alert \"This project is completed and is read-only.\"",
+          "Viewer, in all three states: the REQ-002.AC3 forbidden page, no result-save, no result-pass-next, and no data request is sent"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-019",
+      "title": "Each status shows its label, with its colour class, wherever it appears",
+      "section": "Execution/Recording results",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC13",
+        "REQ-022.AC16"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows: the Run page and the Test page (latest status) with Passed, Failed, Blocked, Retest and Untested; a result row with the first four"
+        ],
+        "when": "PER-004 Viewer opens the page",
+        "then": [
+          "the label is shown in every row, with class badge-success for Passed, badge-danger for Failed, badge-warning for Blocked and Retest",
+          "Untested has no badge class",
+          "on the Run page each test's title is a test-link to /tests/<test id>"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-020",
+      "title": "The test pages have their titles, breadcrumbs and active nav item, with \"Loading\" until names arrive",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC17"
+      ],
+      "technique": [
+        "Equivalence",
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "test 41 in run \"Sprint 12\" of project \"Demo\"",
+          "rows: /tests/41 and /tests/41/execute, each before and after get_run and get_project answer"
+        ],
+        "when": "PER-003 Tester opens the page",
+        "then": [
+          "page-title reads \"Test T41\" and \"Add result T41\"",
+          "after loading, the breadcrumbs read Projects / Demo / Runs / Sprint 12 / Test T41, and the same followed by / Add result T41 on the panel",
+          "before, a name that has not arrived reads \"Loading\"",
+          "after loading, nav-runs is the active item"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-021",
+      "title": "The panel opens with an empty form, and with step selects only for a Steps test",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC14",
+        "REQ-022.AC16"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows: Steps test 41 of TC-012 (2 steps) · Text test 42 of TC-012"
+        ],
+        "when": "PER-003 Tester opens the panel",
+        "then": [
+          "the snapshot fields are shown with the TC-012 values of the row's test",
+          "fields labelled Status, Comment, Elapsed, Defects and Version are empty; Status offers Passed, Blocked, Retest and Failed, and not Untested",
+          "two step-status selects, both with no status, for the Steps test; none for the Text test",
+          "result-save \"Add result\" has class btn-primary and result-pass-next \"Pass & Next\" has class btn"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-022",
+      "title": "Status follows the steps until the tester picks one, then stays",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC2"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the panel of a Steps test with 2 steps, nothing set"
+        ],
+        "when": "the tester sets step 1 Passed, step 2 Passed, step 2 Blocked, then picks Status Retest, then sets step 2 Failed",
+        "then": [
+          "Status after each change: empty, Passed, Blocked, Retest, Retest"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-023",
+      "title": "Add result sends the form and opens the Test page",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC1",
+        "REQ-022.AC2",
+        "REQ-022.AC11",
+        "REQ-022.AC14"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows: Steps test with 2 steps, step 1 Failed, step 2 not set, comment \"Broken\", elapsed \"5m\", defects \"BUG-1\", version \"1.2\" · Text test with Status Passed only"
+        ],
+        "when": "the tester clicks \"Add result\"",
+        "then": [
+          "one add_result_for_case request is sent, for the test's run and case",
+          "row 1 sends status_id 5, the four texts and custom_step_results [ { status_id: 5 }, { status_id: null } ]",
+          "row 2 sends status_id 1 and custom_step_results absent or null",
+          "the Test page opens and shows the new result"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-024",
+      "title": "Cancel stores nothing and opens the Test page",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC14"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the panel with Status Passed and comment \"x\""
+        ],
+        "when": "the tester clicks \"Cancel\"",
+        "then": [
+          "no add_result_for_case request is sent",
+          "the Test page opens"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-025",
+      "title": "A double click stores one result",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC14"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows: result-save · result-pass-next",
+          "add_result_for_case and the requests of the next page held open by the stub"
+        ],
+        "when": "the tester double-clicks the button",
+        "then": [
+          "one add_result_for_case request is sent",
+          "both buttons are disabled until the next page has loaded, also after the save has answered"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-026",
+      "title": "A failed save shows its message in the right place and keeps the values",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC4",
+        "REQ-022.AC7",
+        "REQ-022.AC8",
+        "REQ-022.AC14",
+        "REQ-022.AC16"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the panel with every field filled; rows are the stubbed answer to Add result",
+          "400 \"Status must be one of 1, 2, 4, 5.\" · \"Comment is required for Failed and Blocked.\" · \"Elapsed must look like 30s, 5m or 1h 30m\" · \"Defects must be at most 250 characters.\" · \"Version must be at most 250 characters.\"",
+          "400 \"This run is closed and is read-only.\" · \"This project is completed and is read-only.\" · \"Step results must have one entry per step.\"",
+          "403 · 500 · network error"
+        ],
+        "when": "the tester clicks \"Add result\"",
+        "then": [
+          "field rows: the message is in result-status-error, result-comment-error, result-elapsed-error, result-defects-error and result-version-error, each with class field-error",
+          "closed and completed: the message is in readonly-alert",
+          "step results: the message is in result-form-alert",
+          "403: forbidden-alert; 500 and network error: result-form-alert \"Could not save the result.\"",
+          "in every row the panel stays open with its values, and both buttons are enabled again"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-027",
+      "title": "Pass & Next is disabled while a step or the picked status is not Passed",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC5"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "a Steps test with 2 steps; Status not picked · picked Passed · picked Failed, each with steps: none set · one Passed · one Retest (9 rows, all)"
+        ],
+        "when": "the panel shows the row's values",
+        "then": [
+          "enabled in four rows: Status not picked or Passed, with no step set or one Passed",
+          "disabled in the other five"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-028",
+      "title": "Pass & Next records Passed with the typed values and every unset step Passed",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC5",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows: 2 steps, one Passed, comment \"ok\", elapsed \"5m\", defects \"BUG-1\", version \"1.2\" · 0 steps · Text test"
+        ],
+        "when": "the tester clicks \"Pass & Next\"",
+        "then": [
+          "one request is sent with status_id 1",
+          "row 1 sends the four typed texts and custom_step_results [ { status_id: 1 }, { status_id: 1 } ]",
+          "row 2 sends custom_step_results []; row 3 sends it absent or null"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-029",
+      "title": "Pass & Next opens the next Untested test in run order, wrapping to the start",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC5"
+      ],
+      "technique": [
+        "State transition",
+        "Boundary"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "tests in run order T1, T2, T3, T4; statuses as get_tests answers after the save (U = Untested, P = Passed, R = Retest)",
+          "rows: on T2, U P U U · on T2, U P R U · on T3, U P P P · on T2, P P P U where T3 was Untested when the panel opened · on T1 of 251 tests, only the last is U",
+          "rows: on T2, P P R P · on T2, get_tests answers 500"
+        ],
+        "when": "the tester clicks \"Pass & Next\" and the save succeeds",
+        "then": [
+          "the panel opens for T3, T4, T1, T4 and the 251st test, in row order",
+          "P P R P: the Run page opens with run-no-untested (role=\"status\") \"No untested tests left.\"",
+          "get_tests 500: the Run page opens without run-no-untested"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-030",
+      "title": "The panel that Pass & Next opens has an empty form",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "two Untested Steps tests with 2 steps each; on the first, comment \"ok\", version \"1.2\", Status picked Passed and step 1 Passed"
+        ],
+        "when": "the tester clicks \"Pass & Next\"",
+        "then": [
+          "the second test's panel shows its own title, empty Status, Comment, Elapsed, Defects and Version, and no step status"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-031",
+      "title": "A Pass & Next save that fails stays on the panel",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC5",
+        "REQ-022.AC14"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the panel with comment \"ok\"; rows: 400 \"This run is closed and is read-only.\" · 500"
+        ],
+        "when": "the tester clicks \"Pass & Next\"",
+        "then": [
+          "the panel of the same test stays open with comment \"ok\"",
+          "the message is in readonly-alert, and \"Could not save the result.\" in result-form-alert",
+          "no other test and no Run page is opened"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-032",
+      "title": "A failure while a result or a bulk is stored leaves nothing behind",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC3",
+        "REQ-022.AC9",
+        "REQ-022.AC12"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The risk is the database transaction; the fault must be injected at the write.",
+      "scenario": {
+        "given": [
+          "two Untested tests; last_activity_on noted",
+          "rows: one result, the write of the test's status fails · one result, the write of last_activity_on fails · a bulk of two, the write of the second result fails (each fault injected in the database)"
+        ],
+        "when": "the row's result or bulk is stored",
+        "then": [
+          "the store reports the failure",
+          "there is no result row, both tests are still Untested and last_activity_on is unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-033",
+      "title": "Recording follows role first, then project state, then run state, on both routes",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "High: permissions and read-only state",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC6",
+        "REQ-022.AC7",
+        "REQ-022.AC8"
+      ],
+      "technique": [
+        "Pairwise",
+        "Permission matrix"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "a run with one Untested test, in the row's state (a completed project's run is closed too); the caller has the row's role; Tester rows also with the run assigned to someone else"
+        ],
+        "when": "a Passed result is sent with the row's route",
+        "then": [
+          "expect_ok: 200 and the test is Passed",
+          "expect_forbidden: 403 (REQ-002.AC2)",
+          "expect_closed: 400 \"This run is closed and is read-only.\"",
+          "expect_completed: 400 \"This project is completed and is read-only.\"",
+          "in every refused row the test stays Untested with no results"
+        ]
+      },
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-022-TC-033.model.json",
+        "strength": "full",
+        "rows": "artifacts/pairwise/REQ-022-TC-033.pairs.json"
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-034",
+      "title": "A Viewer gets 403 whatever the IDs or the body are",
+      "section": "Execution/Recording results",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions and read-only state",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC6",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Permission matrix",
+        "Error guessing"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "rows, on both routes: run 999999 · body {} · body [] · an invalid status_id"
+        ],
+        "when": "PER-004 Viewer sends the request",
+        "then": [
+          "403 (REQ-002.AC2) in every row, and nothing is stored"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-035",
+      "title": "Every role reads a test, its results and the statuses",
+      "section": "Execution/Recording results",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions and read-only state",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC6",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Permission matrix"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "a closed run with one test that has one result"
+        ],
+        "when": "each of Admin, Lead, Tester and Viewer calls get_test, get_results_for_case and get_statuses",
+        "then": [
+          "200 in all twelve calls",
+          "get_statuses returns { \"statuses\": [ { id: 1, label: \"Passed\" }, { id: 2, label: \"Blocked\" }, { id: 3, label: \"Untested\" }, { id: 4, label: \"Retest\" }, { id: 5, label: \"Failed\" } ] }"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-036",
+      "title": "Every valid combination of result fields is stored and returned in its normalised form",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC1",
+        "REQ-022.AC2",
+        "REQ-022.AC3",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Pairwise"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "an Untested Text test, or Steps test with 2 steps, per row",
+          "values: comment \"Line 1\\nLine 2\"; elapsed one unit \"90m\", several \"1h 60m\"; defects one \" BUG-1 \", several \" BUG-1 ,BUG-2\"; version \" 1.2.0 \"; steps partial [5, null], full [1, 4]"
+        ],
+        "when": "PER-003 Tester sends add_result_for_case with the row's values",
+        "then": [
+          "200 with id, test_id, the row's values in stored form (elapsed \"1h 30m\" and \"2h\"; defects \"BUG-1\" and \"BUG-1, BUG-2\"; version \"1.2.0\"; comment and steps as sent), null for each value the row leaves out, created_by and created_by_name of the Tester, and created_on",
+          "get_results_for_case returns the same result",
+          "get_test returns the row's status as status_id"
+        ]
+      },
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-022-TC-036.model.json",
+        "strength": 2,
+        "rows": "artifacts/pairwise/REQ-022-TC-036.pairs.json"
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-037",
+      "title": "The test takes the status of its highest result ID, and earlier results stay as they were",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC1",
+        "REQ-022.AC3",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "an Untested test; a fixed clock, so every result has the same created_on"
+        ],
+        "when": "PER-003 records Failed with comment \"x\", PER-002 records Retest, then PER-003 records Passed",
+        "then": [
+          "get_test returns status_id 5, 4 and 1 after each",
+          "get_results_for_case returns Passed, Retest, Failed in that order, each with its own author",
+          "the first two results are unchanged by the third"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-038",
+      "title": "get_results_for_case pages through 251 results, newest first",
+      "section": "Execution/Recording results",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "a test with 251 results"
+        ],
+        "when": "the first page and its _links.next are read",
+        "then": [
+          "the first page has offset 0, limit 250, size 250 and the 250 highest IDs, descending",
+          "the second has the one lowest ID, and _links.next null"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-039",
+      "title": "get_test returns the test exactly as get_tests does",
+      "section": "Execution/Recording results",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "a run with a Steps test and a Text test, one with a result"
+        ],
+        "when": "get_test is called for each test",
+        "then": [
+          "each answer equals that test's item in get_tests"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-040",
+      "title": "Unknown run, case and test IDs are refused",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "runs R1 and R2 of one project; case C1 only in R1, case C2 only in R2",
+          "rows: add_result_for_case and get_results_for_case with run 999999, and with R1 and C2 · add_results_for_cases with run 999999, and to R1 with case_id C2, absent and \"1\" · get_test 999999"
+        ],
+        "when": "PER-003 sends the request",
+        "then": [
+          "run rows: 400 \"Field :run_id is not a valid ID.\"",
+          "case rows: 400 \"Field :case_id is not a valid ID.\"",
+          "test row: 400 \"Field :test_id is not a valid ID.\"",
+          "nothing is stored"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-041",
+      "title": "IDs and body are checked before the state",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC7",
+        "REQ-022.AC8",
+        "REQ-022.AC11",
+        "REQ-022.AC12"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "rows: run 999999 with an unknown case · an open run with an unknown case and body [] · a closed run with status_id 3 · a completed project with status_id 3 · a closed run with bulk body { \"results\": [] }"
+        ],
+        "when": "PER-003 sends the request",
+        "then": [
+          "in row order, 400: \"Field :run_id is not a valid ID.\" · \"Field :case_id is not a valid ID.\" · \"Status must be one of 1, 2, 4, 5.\" twice · \"Field :results must be a list with at least one result.\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-042",
+      "title": "Results are recorded from the snapshot after the case is changed or deleted",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC10",
+        "REQ-022.AC11"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "an open run with a Steps test of 2 steps; rows: the case is deleted · switched to Text · given a third step",
+          "each row with add_result_for_case and with add_results_for_cases"
+        ],
+        "when": "PER-003 sends status_id 1 with two step results",
+        "then": [
+          "200, and the test is Passed",
+          "get_results_for_case returns the result, also for the deleted case"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-043",
+      "title": "A bulk request stores one result per entry, in body order",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC12"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "a run with Untested tests of C1, C2 and C3"
+        ],
+        "when": "PER-003 sends results for C3 (Passed), then C1 (Failed, comment \"x\")",
+        "then": [
+          "200 with { \"results\": [C3's result, C1's result] }, each in the AC11 shape",
+          "C3 is Passed, C1 Failed and C2 still Untested"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-044",
+      "title": "One bad entry refuses the whole bulk request, and the first bad entry decides",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC4",
+        "REQ-022.AC9",
+        "REQ-022.AC12"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "a run with Untested tests of C1, C2 and C3; entry 1 is always C1 Passed",
+          "rows, entries 2 and 3: 5, then a valid C3 · C2 with field foo, then a valid C3 · an unknown case, then C2 with status 3 · C2 with status 3, then an unknown case · C1 again with status 3, then a valid C3 · C2 Failed with no comment, then a valid C3"
+        ],
+        "when": "PER-003 sends the request",
+        "then": [
+          "in row order, 400: \"Each result must be a JSON object.\" · \"Field foo is not accepted.\" · \"Field :case_id is not a valid ID.\" · \"Status must be one of 1, 2, 4, 5.\" · \"Field :case_id must not contain the same ID twice.\" · \"Comment is required for Failed and Blocked.\"",
+          "no result is stored, all three tests stay Untested and last_activity_on is unchanged"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-045",
+      "title": "A bulk request stores 5,000 results",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC12"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Statement limits of the real database show only when the route writes at volume.",
+      "scenario": {
+        "given": [
+          "an open run with 5,000 Untested tests (seed builder)"
+        ],
+        "when": "PER-003 sends one Passed result per test, a body under 1 MB",
+        "then": [
+          "200 with 5,000 results",
+          "every test of the run is Passed"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-046",
+      "title": "A recorded result sets the project's last activity, and a refused one does not",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC9"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "last_activity_on is T0 and the clock reads T1, later",
+          "rows: single, valid · bulk of two, valid · single with status_id 3 · single by PER-004 Viewer · single on a closed run"
+        ],
+        "when": "the request is sent",
+        "then": [
+          "the two valid rows: last_activity_on is T1",
+          "the other three: it stays T0"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-047",
+      "title": "Results that race with each other or with a state change end in a consistent state",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC3",
+        "REQ-022.AC15",
+        "REQ-022.AC12"
+      ],
+      "technique": [
+        "Error guessing",
+        "State transition"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "an open run with two Untested tests; the other request commits after this request's checks and before its write (test hook)",
+          "rows: close_run, against a single result · close_run, against a bulk of two · close_run and then completing the project, against a single result · another tester's Failed result with comment \"x\" for the same test, against a single result"
+        ],
+        "when": "PER-003 sends the row's single Passed result or bulk of two Passed results",
+        "then": [
+          "both close_run rows: 400 \"This run is closed and is read-only.\", nothing stored",
+          "completed: 400 \"This project is completed and is read-only.\", nothing stored",
+          "the other result: 200, both results are kept and the test has the status of the higher ID"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-048",
+      "title": "Tester records a failed step and sees it in the test's history (journey J4)",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L4",
+      "journey": "J4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC1",
+        "REQ-022.AC2",
+        "REQ-022.AC3",
+        "REQ-022.AC13",
+        "REQ-022.AC14"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "J4 is a critical journey (bindings §2); L1 and L3 cover the rules, this proves the UI path end to end.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in",
+          "open run \"Sprint 12\" with one test, \"Checkout\", from a Steps case with 2 steps"
+        ],
+        "when": "the Tester records step 1 Passed and step 2 Failed with the comment \"Total is wrong\"",
+        "then": [
+          "the Test page shows status Failed and one result with the comment and both step statuses"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Run page of \"Sprint 12\"",
+          "expected": "One test is listed, \"Checkout\", with status Untested",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/runs/{{runId}}"
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "test-title"
+              },
+              "value": "Checkout"
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "test-status"
+              },
+              "value": "Untested"
+            }
+          ]
+        },
+        {
+          "action": "Click the title \"Checkout\"",
+          "expected": "The Test page shows \"No results yet.\"",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "test-link"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "results-empty"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click \"Add result\"",
+          "expected": "The panel opens with two step status selects and an empty Status",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "result-add"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "result-form"
+              }
+            },
+            {
+              "op": "count",
+              "target": {
+                "testid": "step-status"
+              },
+              "value": 2
+            }
+          ]
+        },
+        {
+          "action": "Set the status of step 1 to \"Passed\"",
+          "expected": "Status is still empty"
+        },
+        {
+          "action": "Set the status of step 2 to \"Failed\"",
+          "expected": "Status changes to \"Failed\" and \"Pass & Next\" is disabled"
+        },
+        {
+          "action": "Enter the comment \"Total is wrong\"",
+          "expected": "The Comment field reads \"Total is wrong\"",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "result-comment"
+              },
+              "value": "Total is wrong"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Add result\"",
+          "expected": "The Test page shows status \"Failed\" and one result: Failed, \"Total is wrong\", \"1. Passed\", \"2. Failed\"",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "result-save"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "test-status"
+              },
+              "value": "Failed"
+            },
+            {
+              "op": "count",
+              "target": {
+                "testid": "result-row"
+              },
+              "value": 1
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "result-row-status"
+              },
+              "value": "Failed"
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "result-row-comment"
+              },
+              "value": "Total is wrong"
+            },
+            {
+              "op": "count",
+              "target": {
+                "testid": "result-row-step"
+              },
+              "value": 2
+            }
+          ]
+        }
+      ],
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-022-TC-049",
+      "title": "Tester works through a run with Pass & Next (journey J4)",
+      "section": "Execution/Recording results",
+      "persona": "PER-003",
+      "layer": "L4",
+      "journey": "J4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-022",
+        "REQ-022.AC5",
+        "REQ-022.AC14",
+        "REQ-022.AC16"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "J4 is a critical journey (bindings §2); L1 and L3 cover the rules, this proves the UI path end to end.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in",
+          "open run \"Sprint 13\" with two Untested tests from Text cases, \"Sign in\" then \"Sign out\""
+        ],
+        "when": "the Tester passes both tests with Pass & Next, starting from \"Sign out\"",
+        "then": [
+          "the Run page opens with \"No untested tests left.\" and both tests Passed"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the panel of \"Sign out\"",
+          "expected": "The panel shows \"Sign out\" and an empty form",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/tests/{{signOutTestId}}/execute"
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "test-title"
+              },
+              "value": "Sign out"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "result-form"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click \"Pass & Next\"",
+          "expected": "The panel of \"Sign in\" opens (the run wraps to its start)",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "result-pass-next"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "test-title"
+              },
+              "value": "Sign in"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Pass & Next\"",
+          "expected": "The Run page \"Sprint 13\" shows \"No untested tests left.\" and both tests with status \"Passed\"",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "result-pass-next"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "page-title"
+              },
+              "value": "Sprint 13"
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "run-no-untested"
+              },
+              "value": "No untested tests left."
+            },
+            {
+              "op": "count",
+              "target": {
+                "testid": "test-row"
+              },
+              "value": 2
+            },
+            {
+              "op": "count",
+              "target": {
+                "role": "row",
+                "name": "Passed"
+              },
+              "value": 2
+            }
+          ]
+        }
+      ],
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

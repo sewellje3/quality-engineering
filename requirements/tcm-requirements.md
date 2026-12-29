@@ -1539,16 +1539,40 @@ and pages* and *Page titles and navigation*. The picker's filters are REQ-024.
   the Add run form after a new sign-in (REQ-008 ships and proves it).
 
 ### REQ-022 Recording results
-A Tester, Lead or Admin (PER-003, PER-002, PER-001) records the outcome of a test; every role reads
-the history. Shared rules: EPIC-C intro *Test*, *Run and test IDs*, *Statuses*, *Closed run*, *Result
-comment*, *Last activity*, *Routes and pages* and *Page titles and navigation*.
-- AC1 A Tester, Lead or Admin records a result with status (required, not Untested), comment, elapsed, defects
-  (comma list), version.
-- AC2 For Steps-template tests, each step can get its own status; overall status defaults to
-  the worst step status (Failed > Blocked > Retest > Passed).
-- AC3 Results are append-only; the test shows the latest status and full history.
-- AC4 A result with status Failed or Blocked and no comment is refused (EPIC-C *Result comment*).
-- AC5 "Pass & Next" records Passed and opens the next untested test in the run.
+A Tester, Lead or Admin (PER-003, PER-002, PER-001) records the outcome of a test; every role
+(PER-004 too) reads the history. Shared rules: EPIC-C intro *Test*, *Run and test IDs*, *Statuses*,
+*Closed run*, *Result comment*, *Last activity*, *Routes and pages* and *Page titles and navigation*.
+Fields of a result. Absent, null or empty means none and is stored as null, except `status_id`. All
+text is plain text (never HTML, Markdown or links).
+
+| Field | Rule | Errors (**400**) |
+|---|---|---|
+| `status_id` | required: 1, 2, 4 or 5 | absent or any other value → "Status must be one of 1, 2, 4, 5." |
+| `comment` | not trimmed; at most 10,000 characters; blank after trimming = none | "Comment must be text.", "Comment must be at most 10,000 characters.", AC4 |
+| `elapsed` | the `estimate` format, normalisation and 1000h maximum of REQ-012.AC5 (`90m` → `1h 30m`) | "Elapsed must look like 30s, 5m or 1h 30m", "Elapsed must be at most 1000h." |
+| `defects` | comma list, cleaned as `refs` in REQ-012.AC5; at most 250 characters after that | "Defects must be text.", "Defects must be at most 250 characters." |
+| `version` | trimmed; at most 250 characters | "Version must be text.", "Version must be at most 250 characters." |
+
+- AC1 A Tester, Lead or Admin records a result for a test with the fields above, on the Test execution
+  panel (AC14) or with the API (AC11, AC12). A test can take any number of results; no result sets it
+  back to Untested.
+- AC2 For Steps-template tests the panel gives each step its own status: none, Passed, Blocked, Retest
+  or Failed. Until the tester picks the overall status, it is the worst status among the steps that have
+  one (Failed > Blocked > Retest > Passed), except that it is Passed only when every step is Passed;
+  otherwise none is chosen. The tester can pick any overall status, and later step changes do not alter
+  it. With 0 steps there is no default. One pure function in `packages/core` computes the default.
+- AC3 Results are append-only: no route or control edits or deletes one. Each stores its author and
+  time. The test's status is that of its result with the highest `id`. The result, the test's status
+  and *Last activity* are written in one transaction. Simultaneous results for one test are all kept.
+- AC4 A Failed or Blocked result whose comment is none is refused with "Comment is required for Failed
+  and Blocked." (EPIC-C *Result comment*).
+- AC5 "Pass & Next" (on the panel) records Passed with the typed comment, elapsed, defects and version,
+  and every step with no status as Passed. It is disabled while any step, or the overall status, is set
+  to something other than Passed. It then opens the panel, with an empty form, of the next Untested test
+  after this one in run order (EPIC-C *Test*), wrapping to the start of the run, using statuses read
+  after the save. If none is left it opens the Run page with "No untested tests left."
+  (`role="status"`, `run-no-untested`); if that read fails, it opens the Run page. A refused or failed
+  save (AC14) stays on the panel, keeps the values and opens nothing.
 - AC6 Permissions: Add result and Pass & Next are not rendered for Viewer, the Test execution panel
   shows the REQ-002.AC3 forbidden page to Viewer, and `add_result_for_case` and
   `add_results_for_cases` return 403 for Viewer, per REQ-002 `record_results`, whoever the test is
@@ -1564,7 +1588,70 @@ comment*, *Last activity*, *Routes and pages* and *Page titles and navigation*.
   request; a refused request does not.
 - AC10 A test whose case has been deleted takes a result like any other, from its snapshot (EPIC-C
   *Run and test IDs*).
-- Depends on: REQ-021 (runs, closing a run), REQ-010 (completed project, for AC8).
+- AC11 API. `add_result_for_case/{run_id}/{case_id}` takes `status_id` and optional `comment`,
+  `elapsed`, `defects`, `version`, `custom_step_results`, and returns **200** with the result `{ id,
+  test_id, status_id, comment, elapsed, defects, version, custom_step_results, created_by,
+  created_by_name, created_on (unix seconds) }`; a field with none is null.
+  `custom_step_results` is `[ { "status_id": 1, 2, 4, 5 or null } ]`, one entry per snapshot step in
+  step order (null = no status); `status_id` of the result is not compared with it. An absent or null
+  `custom_step_results` means none, on any template, and is stored as null; any other value is refused
+  on a Text test, and `[]` is valid only for a Steps test with 0 steps. For a Steps test the panel
+  always sends the full list, with null for a step with no status. Errors are **400**
+  `{ "error": "<message>" }`, the first failing check deciding, and nothing is stored: run ID; case ID
+  (EPIC-C *Run and test IDs*); "Request body must be a JSON object."; "Field <name> is not accepted."
+  (first such field in body order); then the fields table from `status_id` to `version` (for comment:
+  type, length, AC4); `custom_step_results` on a Text test → "custom_step_results is not used by the
+  Text template."; not a list of the snapshot's step count → "Step results must have one entry per
+  step."; an entry that is not exactly of the shape above → "Step status must be one of 1, 2, 4, 5.".
+  The role check (AC6) comes before all of these, the state checks (AC8, then AC7) after them.
+  `get_results_for_case/{run_id}/{case_id}` returns `{ offset, limit, size, _links, results }`
+  (REQ-030.AC3), newest first (`id` descending). `get_test/{test_id}` returns one test as in
+  `get_tests`. `get_statuses` returns `{ "statuses": [ { "id", "label" } ] }` with the five of EPIC-C
+  *Statuses*, by `id`.
+- AC12 Bulk. `add_results_for_cases/{run_id}` takes `{ "results": [ { "case_id", ...AC11 fields } ] }`
+  and returns **200** `{ "results": [ ... ] }` in body order. It is all or nothing (REQ-030.AC4).
+  After the run ID, a body that is not an object and an unknown body field (as in AC11): `results`
+  absent, not a list or empty → "Field :results must be a list with at least one result.". Entries are
+  then checked in list order, the first failure deciding: not an object → "Each result must be a JSON
+  object."; unknown field; `case_id` (EPIC-C *Run and test IDs*); a `case_id` already in an earlier
+  entry → "Field :case_id must not contain the same ID twice."; the AC11 field checks. There is no
+  count limit below the 1 MB body limit (REQ-002).
+- AC13 Test page `/tests/:test_id` (`view`, `test-page`), opened from the test's title on the Run page
+  (`test-link`). It shows `test-case-id`, `test-title`, `test-section`, the latest status
+  (`test-status`), the other snapshot fields as the case page shows them (REQ-012.AC11, same
+  data-testids), and every result (all pages), newest first, one `result-row` each with
+  `result-row-status`, `result-author`, `result-time` (`YYYY-MM-DD HH:mm`, browser time zone),
+  `result-row-comment`, `result-row-elapsed`, `result-row-defects`, `result-row-version` ("-" when none)
+  and one `result-row-step` "<n>. <status label or ->" per stored step result. With no results: "No
+  results yet." (`results-empty`). If the test, its run, its project or its results fail to load:
+  "Could not load the test." (`role="alert"`, `test-error`) and no `result-add`. "Add result" (`result-add`) opens the panel; it is rendered only for
+  `record_results` on a run that takes results (AC7, AC8). A closed run shows `run-closed-badge`.
+- AC14 Test execution panel `/tests/:test_id/execute` (`record_results`). It shows the snapshot as the
+  Test page does and one form (`result-form`): "Status" (`result-status`, empty until AC2 or the tester
+  chooses), "Comment" (`result-comment`), "Elapsed" (`result-elapsed`), "Defects" (`result-defects`),
+  "Version" (`result-version`), for Steps tests one `step-status` select per step, "Add result"
+  (`result-save`), "Pass & Next" (`result-pass-next`) and "Cancel" (`result-cancel`). Add result saves
+  and opens the Test page; Cancel opens it and stores nothing. Both save buttons are disabled from a
+  click until the save fails or the next page has loaded, so a double click stores one result. A save
+  that gets a **400** for a field of the table shows its message inline (`result-<field>-error`, field
+  name as in the table, `status` for `status_id`); the *Closed run* and *Read-only* errors show in
+  `readonly-alert`; any other 400 shows its message, and any status other than 200, 400, 401 or 403 or a
+  network error shows "Could not save the result.", in `result-form-alert`; a **403** shows
+  `forbidden-alert`. The values are kept. A load failure shows the AC13 `test-error` and no form.
+- AC15 On a closed run or in a completed project, the panel URL shows a Tester, Lead or Admin no form,
+  only `readonly-alert` with the AC7 or AC8 message, and no role gets `result-add` or
+  `result-pass-next`. A result that arrives together with `close_run` or with completing the project is
+  either stored before it or refused with that state's error (EPIC-C *Closed run*). Viewer still gets
+  the forbidden page (AC6).
+- AC16 A status on the Run page, the Test page and in result rows is a REQ-040.AC6 badge with its label:
+  Passed `success`, Failed `danger`, Blocked and Retest `warning`; Untested is plain text. `result-add`
+  and `result-save` are `btn-primary`, `result-pass-next` is `btn`, and `result-<field>-error` is
+  `field-error` (REQ-043.AC4).
+- AC17 `PAGE_ROUTES` holds `/tests/:test_id` and `/tests/:test_id/execute`, and both pages have the
+  titles, breadcrumbs and active item of EPIC-C *Page titles and navigation*.
+- Depends on: REQ-021 (runs, closing a run), REQ-010 (completed project, for AC8), REQ-012 (field
+  rules), REQ-040 (badges) · Out of scope: per-step comments or actual results, defect links, editing
+  or deleting a result, restoring the panel form after a new sign-in (REQ-008 ships and proves it).
 
 ### REQ-023 Run reporting
 - AC1 Run page shows counts and percentages per status and a progress bar (EPIC-C *Figures*).
@@ -1608,10 +1695,10 @@ Base path `/api/v2`. Endpoints: the Epic B routes listed in EPIC-B intro *Routes
 `add_results_for_cases/{run_id}`, `get_results_for_case/{run_id}/{case_id}`, `get_statuses`.
 - AC1 JSON in/out; validation errors → **400** `{ "error": "<message>" }`.
 - AC2 Unknown IDs → **400** with `"Field :<name> is not a valid ID."` (TestRail style).
-- AC3 `get_*` list endpoints, except `get_assignable_users`, support `limit` (≤250) and `offset`, return `{ offset, limit, size, _links, <items> }`.
+- AC3 `get_*` list endpoints, except `get_assignable_users` and `get_statuses` (REQ-022.AC11), support `limit` (≤250) and `offset`, return `{ offset, limit, size, _links, <items> }`.
 - AC4 Bulk result endpoint is atomic: any invalid entry rejects the whole request.
-- AC5 Permissions: each endpoint needs the REQ-002 action of its catalogue row (`get_*` except
-  `get_assignable_users`, `get_statuses` and `export_run`: `view`; `add_project`, `update_project`: `manage_projects_users`; `get_assignable_users`,
+- AC5 Permissions: each endpoint needs the REQ-002 action of its catalogue row (every `get_*` but
+  `get_assignable_users`, `get_statuses` included, and `export_run`: `view`; `add_project`, `update_project`: `manage_projects_users`; `get_assignable_users`,
   `add_run`, `close_run`: `manage_milestones_runs`; `add_section`, `update_section`, `move_section`, `delete_section`, `add_case`,
   `update_case`, `delete_case`, `copy_cases_to_section`, `move_cases_to_section`:
   `edit_cases_sections`; `add_result_for_case`, `add_results_for_cases`: `record_results`); a caller
