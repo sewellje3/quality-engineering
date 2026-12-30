@@ -1,0 +1,5 @@
+﻿case_id,title,section,status,comment,elapsed,defects,version,tested_by,tested_on
+C27,Sign in works,Reporting,Passed,,1m 30s,,,Lee Lead,2026-12-29T22:56:22Z
+C28,Dashboard lists projects,Reporting,Passed,,1m 30s,,,Lee Lead,2026-12-29T22:56:22Z
+C29,Run is created,Reporting,Failed,Failed in setup,1m 30s,,,Lee Lead,2026-12-29T22:56:22Z
+C30,Report is exported,Reporting,Untested,,,,,,

@@ -236,9 +236,9 @@ assignedto_id, include_all, is_completed)`, `tests(run_id, case_id, case_snapsho
 status_id)`, `results(test_id, status_id, comment, elapsed, defects, version, step_results_json,
 created_by)`, `statuses` (1 Passed, 2 Blocked, 3 Untested, 4 Retest, 5 Failed).
 
-**Pages:** Sign in · Projects dashboard · Project overview (runs, progress) · Test
+**Pages:** Sign in · Projects dashboard · Test
 cases (section tree + list + filters) · Case editor (Text/Steps) · Case view + history ·
-Runs · Add run (case picker) · Run view (status chart, tests list) · Test execution panel
+Runs (pass rate, % complete) · Add run (case picker) · Run view (figures, progress bar, export, tests list) · Test execution panel
 (per-step status, Pass & Next) · Users (Admin) · My API key (every role).
 
 **API:** TestRail-compatible subset per REQ-030 plus `import_junit` (REQ-031).

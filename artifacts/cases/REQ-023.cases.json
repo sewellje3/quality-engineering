@@ -1,0 +1,1036 @@
+{
+  "req": "REQ-023",
+  "generated": "2026-12-29",
+  "cases": [
+    {
+      "key": "REQ-023-TC-001",
+      "title": "A percentage is whole, rounded half up, and never a false 100% or 0%",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC1",
+        "REQ-023.AC2"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "A pure function with no I/O decides this; a unit test sees every row.",
+      "scenario": {
+        "given": [
+          "the EPIC-C Figures function",
+          "rows, Passed tests of all tests (the rest Untested): 0/3 · 1/201 · 1/200 · 1/100 · 1/8 · 3/200 · 1/3 · 2/3 · 197/200 · 199/200 · 4,999/5,000 · 200/200 · 0/0",
+          "one more row, mixed: Passed 100, Failed 50, Blocked 49, Untested 1"
+        ],
+        "when": "the function is called with the row's counts",
+        "then": [
+          "rows of Passed and Untested: the Passed percentage is, in order: 0, 1, 1, 1, 13, 2, 33, 67, 99, 99, 99, 100, 0",
+          "every other figure of the 0/0 row is 0 too",
+          "in each of those rows, pass rate and % complete equal the Passed percentage",
+          "mixed row: Passed 50, Failed 25, Blocked 25, Retest 0, Untested 1, pass rate 50, % complete 99"
+        ]
+      },
+      "automation": "packages/core/src/run-reporting.test.ts::REQ-023-TC-001 %i Passed of %i tests is %i%%",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-002",
+      "title": "Pass rate counts Passed only; % complete counts Passed, Failed and Blocked",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC1",
+        "REQ-023.AC2"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "A pure function with no I/O decides this; a unit test sees every row.",
+      "scenario": {
+        "given": [
+          "the EPIC-C Figures function",
+          "rows 1 to 5: one test, with status Passed · Failed · Blocked · Retest · Untested",
+          "row 6: Passed 3, Failed 1, Blocked 1, Retest 1, Untested 2"
+        ],
+        "when": "the function is called with the row's counts",
+        "then": [
+          "pass rate / % complete are, in order: 100/100, 0/100, 0/100, 0/0, 0/0, 38/63",
+          "row 6 status percentages: Passed 38, Failed 13, Blocked 13, Retest 13, Untested 25 (they add up to 102)"
+        ]
+      },
+      "automation": "packages/core/src/run-reporting.test.ts::REQ-023-TC-002 %s: pass rate and %% complete",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-003",
+      "title": "The CSV has the ten columns, one row per test, and empty cells where there is no value",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC3",
+        "REQ-023.AC4"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "A pure function with no I/O decides this; a unit test sees every row.",
+      "scenario": {
+        "given": [
+          "the CSV writer, given two tests in this order: C7 \"Sign in\", section \"Login\", Failed, with comment \"Broken\", elapsed \"1h 30m\", defects \"BUG-1\", version \"2.1\", author \"Bob\", time 1767225600; C3 \"Sign out\", section \"Login\", Untested, no result"
+        ],
+        "when": "the writer is called",
+        "then": [
+          "the output is a byte order mark (U+FEFF), then exactly these lines, each ended by CRLF, the last included:",
+          "case_id,title,section,status,comment,elapsed,defects,version,tested_by,tested_on",
+          "C7,Sign in,Login,Failed,Broken,1h 30m,BUG-1,2.1,Bob,2026-01-01T00:00:00Z",
+          "C3,Sign out,Login,Untested,,,,,,"
+        ]
+      },
+      "automation": "packages/core/src/run-reporting.test.ts::REQ-023-TC-003 writes the ten columns, one row per test, empty where there is no value",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-004",
+      "title": "CSV cells are quoted only when needed, and a formula start gets an apostrophe",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC4"
+      ],
+      "technique": [
+        "Equivalence",
+        "Error guessing"
+      ],
+      "why_layer": "A pure function with no I/O decides this; a unit test sees every row.",
+      "scenario": {
+        "given": [
+          "the CSV writer; \\t, \\r and \\n stand for tab, CR and LF",
+          "rows, comment: plain · a,b · say \"hi\" · a\\nb · a\\rb · =1+1 · +1 · -1 · @x · \\tx · \\rx · =1,2 · a=1 · \" =1\" (leading space) · 日本 é",
+          "further rows: \"=1+1\" as the title, section, defects, version and author"
+        ],
+        "when": "a test with the row's value is written",
+        "then": [
+          "the comment cell is, in order: plain · \"a,b\" · \"say \"\"hi\"\"\" · \"a\\nb\" · \"a\\rb\" · '=1+1 · '+1 · '-1 · '@x · '\\tx · \"'\\rx\" · \"'=1,2\" · a=1 · the text unchanged with its leading space and no quotes · 日本 é",
+          "each further row: the cell is '=1+1"
+        ]
+      },
+      "automation": "packages/core/src/run-reporting.test.ts::REQ-023-TC-004 writes the comment %j as %j",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-005",
+      "title": "Each status has its JUnit form",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC5"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "A pure function with no I/O decides this; a unit test sees every row.",
+      "scenario": {
+        "given": [
+          "the JUnit writer, given a test of case 7 \"Sign in\" in section \"Login\"",
+          "rows, latest status (comment, elapsed): Passed (\"ok\", \"1m 30s\") · Failed (\"Broken\", \"1h\") · Blocked (\"No server\", \"2m\") · Retest (\"again\", \"5s\") · Untested (no result)"
+        ],
+        "when": "the row's test is written",
+        "then": [
+          "every row: one testcase with name \"C7 Sign in\" and classname \"Login\"; time is, in order, 90, 3600, 120, 5, 0",
+          "Passed: no child, and \"ok\" is not in the file",
+          "Failed: only <failure message=\"Broken\"/>",
+          "Blocked: only <skipped message=\"No server\"/>",
+          "Retest: only <skipped message=\"Retest\"/>, and \"again\" is not in the file",
+          "Untested: only <skipped message=\"Untested\"/>"
+        ]
+      },
+      "automation": "packages/core/src/run-reporting.test.ts::REQ-023-TC-005 writes a %s test in its form",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-006",
+      "title": "The JUnit suite carries the run name and the totals",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC5"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "A pure function with no I/O decides this; a unit test sees every row.",
+      "scenario": {
+        "given": [
+          "the JUnit writer, given run \"Sprint 12\" with six tests in this order: Passed (elapsed \"1m 30s\"), Passed (none), Failed (\"30s\"), Blocked, Retest, Untested"
+        ],
+        "when": "the writer is called",
+        "then": [
+          "an XML declaration with encoding UTF-8, then one testsuites with one testsuite named \"Sprint 12\"",
+          "the testsuite has tests 6, failures 1, errors 0, skipped 3 and time 120",
+          "its six testcases are in the given order"
+        ]
+      },
+      "automation": "packages/core/src/run-reporting.test.ts::REQ-023-TC-006 writes one suite with the run name and the totals, in test order",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-007",
+      "title": "Line breaks, tabs and characters XML forbids are made safe in the JUnit file",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC5"
+      ],
+      "technique": [
+        "Error guessing",
+        "Equivalence"
+      ],
+      "why_layer": "A pure function with no I/O decides this; a unit test sees every row.",
+      "scenario": {
+        "given": [
+          "the JUnit writer, given a Failed test",
+          "rows, comment: a TAB b · a LF b · a CR b · a U+0008 b · a U+0000 b · a U+FFFE b · a lone surrogate U+D800 b · a 😀 b (no spaces around the character)"
+        ],
+        "when": "the row's test is written",
+        "then": [
+          "the failure message holds, between a and b, in order: &#9; · &#10; · &#13; · U+FFFD · U+FFFD · U+FFFD · U+FFFD · 😀 (as itself or as a character reference)"
+        ]
+      },
+      "automation": "packages/core/src/run-reporting.test.ts::REQ-023-TC-007 makes %s safe in the failure message",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-008",
+      "title": "An XML parser reads back the exact names and comments of a JUnit export",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L2",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The risk is the contract with outside XML readers; only a real parser, not our own writer, proves the file is well formed.",
+      "scenario": {
+        "given": [
+          "a JUnit file written for run <b>\"R&D\"</b> with one Failed test: title a<b & \"c\" > 'd', section x&y, comment: line 1, LF, ]]> &amp; é 日本"
+        ],
+        "when": "the file is parsed as UTF-8 by a standard XML parser",
+        "then": [
+          "parsing succeeds",
+          "the suite name, testcase name (after \"C<id> \"), classname and failure message equal the given texts exactly, the line break included"
+        ]
+      },
+      "automation": "apps/web/src/junit-export.int.test.ts::REQ-023-TC-008 reads back the exact names and comment",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-009",
+      "title": "The Run page shows the count and percentage of each status, the pass rate and the progress bar",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC1"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows, get_tests stubbed with: Passed 3, Failed 1, Blocked 1, Retest 1, Untested 2 · Untested 1 only · 251 tests over two pages (250 Passed, then 1 Failed)"
+        ],
+        "when": "PER-004 Viewer opens the Run page",
+        "then": [
+          "row 1, in this order inside run-figures, above the tests: \"Passed 3 (38%)\", \"Failed 1 (13%)\", \"Blocked 1 (13%)\", \"Retest 1 (13%)\", \"Untested 2 (25%)\", \"Pass rate 38%\", \"63% complete\"",
+          "row 2: \"Passed 0 (0%)\", \"Failed 0 (0%)\", \"Blocked 0 (0%)\", \"Retest 0 (0%)\", \"Untested 1 (100%)\", \"Pass rate 0%\", \"0% complete\"",
+          "row 3: \"Passed 250 (99%)\", \"Failed 1 (1%)\", \"Pass rate 99%\", \"100% complete\"",
+          "run-progress has role progressbar, name \"Run progress\", aria-valuemin 0, aria-valuemax 100 and aria-valuenow 63, 0 and 100; the width of run-progress-fill is 63%, 0% and 100%",
+          "no element in run-figures has a badge-* class"
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-009 %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-010",
+      "title": "The progress bar is one accent fill on a nav-background track",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Stylesheet-text test as in REQ-040; no browser is needed. The contrast of the pair is proven by the REQ-040.AC3 test.",
+      "scenario": {
+        "given": [
+          "the stylesheets of apps/web/src"
+        ],
+        "when": "the rules for the bar and its fill are read",
+        "then": [
+          "the track rule declares background var(--color-nav-bg)",
+          "the fill rule declares background var(--color-accent)"
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-010 fills the bar with the accent on a nav-background track",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-011",
+      "title": "No figure or bar is shown while the run or its tests load, or after either fails",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC1"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows: get_run pending · get_tests pending · get_tests page 2 pending · get_run 500 · get_tests 500 · get_tests page 1 answered 200 with 250 tests, page 2 500"
+        ],
+        "when": "PER-004 Viewer opens the Run page",
+        "then": [
+          "every row: no run-figures, run-pass-rate, run-complete or run-progress",
+          "the three rows with a 500 show \"Could not load the run.\" (run-error)"
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-011 shows no figure or bar: %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-012",
+      "title": "Every row of the Runs page, open or closed, shows its pass rate and % complete",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC2"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "get_runs stubbed with, in order (counts passed/blocked/untested/retest/failed): open run A 3/1/2/1/1 · open run B 0/0/4/0/0 · closed run C 199/0/0/0/1"
+        ],
+        "when": "PER-004 Viewer opens the Runs page",
+        "then": [
+          "the rows stay in the order A, B, C and show: A \"Pass rate 38%\" and \"63% complete\"; B \"Pass rate 0%\" and \"0% complete\"; C \"Pass rate 99%\", \"100% complete\" and the Closed badge",
+          "the table has the column headers \"Pass rate\" and \"Complete\"",
+          "no get_tests request is sent"
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-012 shows pass rate and % complete on every row, open or closed",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-013",
+      "title": "An export button fetches the file and saves it under its name",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the Run page of run 12 is shown; export_run stubbed with 200 and a file body",
+          "rows: \"Export CSV\" (run-export-csv) · \"Export JUnit\" (run-export-junit); both have class btn"
+        ],
+        "when": "PER-004 Viewer clicks the row's button",
+        "then": [
+          "one GET is sent, to /api/v2/export_run/12?format=csv or ?format=junit",
+          "the response body is saved unchanged, the byte order mark included, as \"run-12.csv\" or \"run-12.xml\"",
+          "the user stays on the Run page and no alert is shown"
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-013 %s fetches the file and saves it",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-014",
+      "title": "Both export buttons are disabled while an export is pending",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC7"
+      ],
+      "technique": [
+        "State transition",
+        "Error guessing"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the Run page of run 12; export_run is held pending"
+        ],
+        "when": "PER-004 Viewer double-clicks \"Export CSV\"",
+        "then": [
+          "one export_run request is sent",
+          "run-export-csv and run-export-junit are both disabled until the response arrives, then both are enabled"
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-014 disables both buttons while an export is pending",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-015",
+      "title": "A failed export saves no file and says why",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC7"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the Run page of run 12",
+          "rows, export_run answers: 400 · 404 · 500 · network error · 403"
+        ],
+        "when": "PER-004 Viewer clicks \"Export CSV\"",
+        "then": [
+          "rows 1 to 4: \"Could not export the run.\" (run-export-alert, role alert, class alert)",
+          "403: \"You do not have permission to do this.\" (forbidden-alert) and no run-export-alert",
+          "every row: no file is saved, the figures and tests stay, and both buttons are enabled"
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-015 saves no file on %s and says why",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-016",
+      "title": "Starting another export removes the alert of the last one",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC7"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the Run page shows run-export-alert after a failed CSV export; the next export_run is held pending"
+        ],
+        "when": "PER-004 Viewer clicks \"Export JUnit\"",
+        "then": [
+          "run-export-alert is gone while the request is pending"
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-016 removes the last alert when another export starts",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-017",
+      "title": "An export refused with 401 goes to Sign in",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC7",
+        "REQ-009.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "the Run page of run 12; export_run answers 401 { \"error\": \"Session expired\" }"
+        ],
+        "when": "PER-004 Viewer clicks \"Export CSV\"",
+        "then": [
+          "the Sign in page opens with returnTo /runs/12 and reason=expired",
+          "no file is saved and no run-export-alert is shown"
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-017 goes to Sign in when the export answers 401",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-018",
+      "title": "Every role sees the figures and both export buttons in every run state",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC8"
+      ],
+      "technique": [
+        "Permission matrix",
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "a run with one Passed test",
+          "rows, all 12: role Admin, Lead, Tester, Viewer (PER-001 to PER-004) × open run, closed run, closed run in a completed project"
+        ],
+        "when": "the row's user opens the Run page",
+        "then": [
+          "every row: run-figures, run-progress, run-export-csv and run-export-junit are shown, and both buttons are enabled"
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-018 %s, %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-019",
+      "title": "The export buttons appear once the run has loaded",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC7"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows: get_run pending · get_run 500 · get_run answered, get_tests pending"
+        ],
+        "when": "PER-004 Viewer opens the Run page",
+        "then": [
+          "rows 1 and 2: no run-export-csv and no run-export-junit",
+          "row 3: both buttons are shown and enabled"
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-019 shows the buttons once the run has loaded: %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-020",
+      "title": "The Run and Runs pages read their data again each time they are opened",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC9"
+      ],
+      "technique": [
+        "State transition",
+        "Error guessing"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "rows: Run page · Runs page; it was shown with one Untested test (\"0% complete\"), the user went to another page of the app, and the stubs now return that test as Passed"
+        ],
+        "when": "PER-003 Tester opens the page again by an in-app link",
+        "then": [
+          "the page sends its data requests again",
+          "it ends up showing \"Pass rate 100%\" and \"100% complete\""
+        ]
+      },
+      "automation": "apps/web/src/RunReporting.test.tsx::REQ-023-TC-020 the %s reads its data again",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-021",
+      "title": "Every role exports a run in both formats, in every state",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "High: permissions",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC6",
+        "REQ-023.AC8"
+      ],
+      "technique": [
+        "Pairwise",
+        "Permission matrix"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "run 'Sprint 12' with one Passed test, in the row's state (a completed project's run is closed too); the caller has the row's role"
+        ],
+        "when": "GET /api/v2/export_run/{run_id} is sent with the row's format",
+        "then": [
+          "expect_csv: 200, Content-Type \"text/csv; charset=utf-8\", Content-Disposition attachment; filename=\"run-<run_id>.csv\"",
+          "expect_junit: 200, Content-Type \"application/xml; charset=utf-8\", Content-Disposition attachment; filename=\"run-<run_id>.xml\"",
+          "no row is refused"
+        ]
+      },
+      "pairwise": {
+        "model": "artifacts/pairwise/REQ-023-TC-021.model.json",
+        "strength": "full",
+        "rows": "artifacts/pairwise/REQ-023-TC-021.pairs.json"
+      },
+      "automation": "apps/api/src/export.int.test.ts::REQ-023-TC-021 row $row: $role, $state, $format",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-022",
+      "title": "An export has the snapshot and the latest result of each test, in run order",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC3",
+        "REQ-023.AC5"
+      ],
+      "technique": [
+        "Equivalence",
+        "State transition"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "run 'Sprint 12' with tests, in run order, of cases A \"Sign in\", B \"Sign out\" and C \"Reset\", all in section \"Login\"",
+          "at clock 1767225600 Bob recorded, in this order: A Failed (comment \"Broken\", elapsed \"90m\"); A Passed (elapsed \"90s\", version \"2.1\"); B Blocked (comment \"No server\", defects \"BUG-1\"); C has no result",
+          "after that, case A was renamed \"Log in\", section \"Login\" was renamed \"Access\" and case B was deleted",
+          "rows: format=csv · format=junit"
+        ],
+        "when": "PER-004 Viewer sends export_run with the row's format",
+        "then": [
+          "csv: a byte order mark, the AC3 header, then the rows (with the real case IDs) C<A>,Sign in,Login,Passed,,1m 30s,,2.1,Bob,2026-01-01T00:00:00Z · C<B>,Sign out,Login,Blocked,No server,,BUG-1,,Bob,2026-01-01T00:00:00Z · C<C>,Reset,Login,Untested,,,,,,",
+          "junit: suite \"Sprint 12\" with tests 3, failures 0, errors 0, skipped 2, time 90; testcases \"C<A> Sign in\" (time 90, no child), \"C<B> Sign out\" (time 0, skipped \"No server\"), \"C<C> Reset\" (time 0, skipped \"Untested\"), all with classname \"Login\"",
+          "\"Broken\" is in neither file"
+        ]
+      },
+      "automation": "apps/api/src/export.int.test.ts::REQ-023-TC-022 csv has the snapshot and latest result of each test, in run order",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-023",
+      "title": "export_run checks the run ID, then the format",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC6",
+        "REQ-030.AC2"
+      ],
+      "technique": [
+        "Equivalence",
+        "Decision table"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in; run R exists",
+          "rows: R with no format · format= (empty) · format=xml · format=CSV · format=csv&format=csv · format=csv&format=junit",
+          "further rows: run 999999 with format=csv · run abc with format=csv · run 999999 with format=xml"
+        ],
+        "when": "the row's export_run request is sent",
+        "then": [
+          "rows with R: 400 { \"error\": \"Field :format must be csv or junit.\" }",
+          "further rows: 400 { \"error\": \"Field :run_id is not a valid ID.\" }"
+        ]
+      },
+      "automation": "apps/api/src/export.int.test.ts::REQ-023-TC-023 refuses %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-024",
+      "title": "export_run ignores other query parameters and never pages",
+      "section": "Execution/Run reporting",
+      "persona": "PER-004",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC6"
+      ],
+      "technique": [
+        "Boundary",
+        "Error guessing"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "a run of all 251 cases of a project with sections A then B in tree order; the 125 cases of B were added first, so they have lower IDs than the 126 cases of A",
+          "rows: format=csv · format=csv&limit=10&offset=5&x=1 · format=junit&limit=10"
+        ],
+        "when": "PER-004 Viewer sends the row's export_run request",
+        "then": [
+          "every row: 200 with all 251 tests, in the case_id order of get_tests: all of A, then all of B (csv: 252 lines; junit: 251 testcases)"
+        ]
+      },
+      "automation": "apps/api/src/export.int.test.ts::REQ-023-TC-024 exports all 251 tests in run order for %s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-025",
+      "title": "An export changes nothing",
+      "section": "Execution/Run reporting",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC8"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "an open run with one Failed test, stored at clock 1000; clock now 2000",
+          "get_project, get_run, get_tests and get_results_for_case have been recorded"
+        ],
+        "when": "PER-002 Lead exports the run once as csv and once as junit",
+        "then": [
+          "the four requests return exactly what was recorded, last_activity_on 1000 included"
+        ]
+      },
+      "automation": "apps/api/src/export.int.test.ts::REQ-023-TC-025 changes nothing",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-026",
+      "title": "Run responses count each test by its latest status",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC9",
+        "REQ-023.AC2"
+      ],
+      "technique": [
+        "State transition",
+        "Equivalence"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "project \"Demo\" with open run R of 5 tests T1 to T5 and open run S of 2 tests, all Untested",
+          "in R, one at a time: T1 Failed (comment \"x\") then Passed; T2 Blocked (comment \"x\"); T3 Retest; and with add_results_for_cases T4 Failed (comment \"x\"); T5 has no result"
+        ],
+        "when": "get_run R, get_runs of Demo and then close_run R are requested by PER-002 Lead",
+        "then": [
+          "in all three, R has passed_count 1, blocked_count 1, untested_count 1, retest_count 1 and failed_count 1, as integers",
+          "in get_runs, S has untested_count 2 and the other four 0"
+        ]
+      },
+      "automation": "apps/api/src/export.int.test.ts::REQ-023-TC-026 count each test by its latest status",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-027",
+      "title": "An export shows the whole run as of one moment",
+      "section": "Execution/Run reporting",
+      "persona": "PER-003",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC6"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "The outcome depends on stored runs, tests, results and roles, and is visible through the API without the UI.",
+      "scenario": {
+        "given": [
+          "an open run with two tests, Failed with comments \"Broken 1\" and \"Broken 2\"; one add_results_for_cases request that records both as Passed with no comment commits while the export is being built (test hook)",
+          "rows: format=csv · format=junit"
+        ],
+        "when": "PER-004 Viewer sends the row's export_run request",
+        "then": [
+          "the file shows either both tests Failed with their comments or both Passed with no comment, never a mix"
+        ]
+      },
+      "automation": "apps/api/src/export.int.test.ts::REQ-023-TC-027 %s shows the run entirely before or after a write that commits meanwhile",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-028",
+      "title": "With 5,000 tests the run data and both exports are answered within 1 s (NFR-1)",
+      "section": "Execution/Run reporting",
+      "persona": "PER-002",
+      "layer": "L3",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC10"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Query cost at volume shows only with the real database and routes (as REQ-021-TC-041). Browser drawing time is not measured.",
+      "scenario": {
+        "given": [
+          "project \"Demo\" with one run of 5,000 tests, each with two results whose comments are 100 characters long (seed builder)",
+          "rows: get_runs/{Demo} · get_run/{run} · export_run format=csv · export_run format=junit"
+        ],
+        "when": "PER-002 Lead sends the row's request",
+        "then": [
+          "each row: 200 in under 1 s",
+          "csv has 5,001 lines and junit 5,000 testcases"
+        ]
+      },
+      "automation": "apps/api/src/export.int.test.ts::REQ-023-TC-028 answers %s within 1 s",
+      "status": "automated",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-023-TC-029",
+      "title": "Lead closes a run and reads its report (journey J5)",
+      "section": "Execution/Run reporting",
+      "persona": "PER-002",
+      "layer": "L4",
+      "journey": "J5",
+      "risk": "Standard",
+      "refs": [
+        "REQ-023",
+        "REQ-023.AC1",
+        "REQ-023.AC7",
+        "REQ-023.AC8",
+        "REQ-021.AC4"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "J5 is a critical journey (bindings §2); L1 and L3 cover the rules, this proves the UI path end to end.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead signed in",
+          "open run \"Sprint 12\" with four tests: two Passed, one Failed, one Untested"
+        ],
+        "when": "the Lead closes the run and exports it as CSV",
+        "then": [
+          "the closed run shows its figures, and the file run-<run_id>.csv is downloaded"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Run page of \"Sprint 12\"",
+          "expected": "The figures read \"Passed 2 (50%)\", \"Failed 1 (25%)\", \"Untested 1 (25%)\", \"Pass rate 50%\" and \"75% complete\"",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/runs/{{runId}}"
+            }
+          ],
+          "check": [
+            {
+              "op": "text",
+              "target": {
+                "testid": "run-count-passed"
+              },
+              "value": "Passed 2 (50%)"
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "run-count-failed"
+              },
+              "value": "Failed 1 (25%)"
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "run-count-untested"
+              },
+              "value": "Untested 1 (25%)"
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "run-pass-rate"
+              },
+              "value": "Pass rate 50%"
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "run-complete"
+              },
+              "value": "75% complete"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Close run\"",
+          "expected": "\"Close run Sprint 12? It becomes read-only and can not be reopened.\" is shown with Confirm and Cancel",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "run-close"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "run-close-confirm"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Click \"Confirm\"",
+          "expected": "The \"Closed\" badge is shown, \"Close run\" is gone and the figures are unchanged",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "run-close-confirm"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "run-closed-badge"
+              }
+            },
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "run-close"
+              }
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "run-pass-rate"
+              },
+              "value": "Pass rate 50%"
+            },
+            {
+              "op": "text",
+              "target": {
+                "testid": "run-complete"
+              },
+              "value": "75% complete"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Export CSV\"",
+          "expected": "The browser downloads run-<run_id>.csv with a header and 4 rows, and no alert is shown",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "run-export-csv"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "hidden",
+              "target": {
+                "testid": "run-export-alert"
+              }
+            }
+          ]
+        }
+      ],
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

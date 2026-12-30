@@ -1,0 +1,44 @@
+{
+  "run_id": "2026-12-29-REQ-023-1",
+  "executor": "claude-in-chrome",
+  "base_url": "http://localhost:5173",
+  "started": "2026-12-29T22:56:30Z",
+  "finished": "2026-12-29T22:58:04Z",
+  "results": [
+    {
+      "case_key": "REQ-023-TC-029",
+      "tcm_case_id": null,
+      "status_id": 1,
+      "steps": [
+        {
+          "status_id": 1,
+          "actual": "Page text: \"Passed 2 (50%)Failed 1 (25%)Blocked 0 (0%)Retest 0 (0%)Untested 1 (25%)\" / \"Pass rate 50%75% complete\"; progress bar drawn to about three quarters",
+          "evidence": "evidence/REQ-023-TC-029/step-01-passed.jpg"
+        },
+        {
+          "status_id": 1,
+          "actual": "Exact text shown with buttons \"Confirm\" and \"Cancel\"",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "\"Closed\" badge shown, no \"Close run\" button, figures identical to step 1; POST close_run/4 returned 200",
+          "evidence": null
+        },
+        {
+          "status_id": 1,
+          "actual": "GET export_run/4?format=csv returned 200; no alert; D:\\Downloads\\run-4.csv (389 bytes) has a UTF-8 BOM, the header and 4 rows (C27 Passed, C28 Passed, C29 Failed \"Failed in setup\", C30 Untested), CRLF on every row including the last",
+          "evidence": "evidence/REQ-023-TC-029/step-04-passed.jpg"
+        }
+      ],
+      "comment": "No console errors after console tracking started (it began after the first load).",
+      "elapsed": null,
+      "evidence": [
+        "evidence/_login-lead.jpg",
+        "evidence/REQ-023-TC-029/step-01-passed.jpg",
+        "evidence/REQ-023-TC-029/step-04-passed.jpg",
+        "evidence/REQ-023-TC-029/run-4.csv"
+      ]
+    }
+  ]
+}

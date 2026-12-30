@@ -15,7 +15,7 @@ Written as the Epic C intro in `requirements/tcm-requirements.md` (`node scripts
 REQ-021, REQ-022, REQ-023. REQ-024 (case picker filters) any time after REQ-021.
 
 ## Open questions
-- [ ] **Major** Q: Where do active runs appear, given there is no "Project overview" page? (A: project Runs page, recommended; B: new Overview page; C: projects dashboard) Ask with REQ-023.
+- [x] **Major** Q: Where do active runs appear, given there is no "Project overview" page? (A: project Runs page, recommended; B: new Overview page; C: projects dashboard) Ask with REQ-023. (answered 2026-12-29: the project Runs page, figures on every run, open or closed)
 - [x] **Major** Q: Where do Viewers read a test's history? (A: read-only Test page, recommended; B: expandable rows on the Run page) Ask with REQ-022. (answered 2026-12-28: read-only Test page)
 
 ## Assumptions
@@ -25,7 +25,7 @@ REQ-021, REQ-022, REQ-023. REQ-024 (case picker filters) any time after REQ-021.
 - [x] **Major** Assumption: "all cases" in a project with no cases is refused with "Select at least one test case"; cases added later do not join a run (differs from TestRail).
 - [x] **Major** Assumption: closing a run asks for confirmation ("Close run <name>? It becomes read-only and can not be reopened.").
 - [x] **Major** Assumption: assignee names sort case-insensitively, then by id; runs list open first, then closed, newest first; tests keep the section-tree order at creation.
-- [ ] **Major** Assumption: percentages are whole numbers, half up, each rounded on its own; zero tests gives 0%.
+- [x] **Major** Assumption: percentages are whole numbers, half up, each rounded on its own; zero tests gives 0%. (settled 2026-12-29 with a change: 100% only when exactly all, 0% only when exactly none, otherwise 99% / 1% at the edges; 0% for zero tests is a function guard)
 - [x] **Major** Assumption: speed with 5,000 cases is checked as server time only; browser drawing time is an unmeasured accepted risk (REQ-021 checklist and Run page, REQ-024).
 - [ ] **Major** Assumption: REQ-024 keeps hidden ticks, has no select-all and does not put filters in the URL. (Ask with REQ-024.)
 - [x] **Major** Assumption: the "Closed" badge uses the warning colour pair; "Add run" buttons are primary.
@@ -45,6 +45,13 @@ REQ-021, REQ-022, REQ-023. REQ-024 (case picker filters) any time after REQ-021.
 - 2026-12-28 Jeff Sewell: REQ-021 rules filled in by the author → "Confirm all".
 - 2026-12-28 Jeff Sewell: speed with 5,000 cases → server time only; browser drawing time is an accepted, unmeasured risk.
 - 2026-12-28 Jeff Sewell: signed-off cases REQ-041-TC-004, 005, 006, 014 and REQ-042-TC-021 → update to add Runs and remove Milestones.
+- 2026-12-29 Jeff Sewell (asked in REQ-023): active runs → the project Runs page; pass rate and % complete on every run. No Overview page.
+- 2026-12-29 Jeff Sewell (asked in REQ-023): rounding → 100% only when exactly all, 0% only when exactly none (changes *Figures*).
+- 2026-12-29 Jeff Sewell (asked in REQ-023): run responses carry status counts (changes *Run*); REQ-021-TC-022 may be updated.
+
+## Signed-off stories touched after sign-off
+- REQ-021: signed off again by Jeff Sewell on 2026-12-29. *Run* gained five count fields, and REQ-021-TC-022 was updated for them on 2026-12-29. Its requirement text is unchanged;
+- REQ-022: no new sign-off needed. It cites neither *Run* nor *Figures*, and its text and cases are unchanged.
 
 ## Findings log
 | Round | Finding | Author response |
