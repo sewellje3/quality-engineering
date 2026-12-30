@@ -1,0 +1,120 @@
+<!-- REQ-024 from requirements/tcm-requirements.md -->
+### REQ-024 Run case picker filters
+A Lead or Admin (PER-002, PER-001) narrows the "Selected cases" checklist of the Add run page
+(REQ-021.AC10) with the REQ-013 filters, to pick the cases of a run from a large project. It uses the
+`get_cases` query params of REQ-013.AC5 and adds no route and no action.
+- AC1 With "Selected cases", the checklist has the six REQ-013.AC1 controls with the same
+  `data-testid`s, options, "Clear filters" and 250-character limits; with "All cases" they are not
+  rendered.
+- AC2 With a filter set, the checklist shows exactly the cases `get_cases` returns for those params
+  (matching per REQ-013.AC3; the Section filter includes subsections, REQ-013.AC4), under their
+  section as in REQ-021.AC10, from all pages. With none matching it shows "No test cases match."
+  (`cases-no-match`). "Clear filters" shows all cases again.
+- AC3 Filtering never changes what is ticked: a ticked case that a filter hides stays ticked, stays in
+  the "<n> selected" count and is part of the run; showing it again shows it ticked.
+- AC4 While the filtered cases load the checklist shows `cases-loading`; a failed request shows "Could
+  not load test cases." (`cases-error`) and keeps the ticks and the filter values. A change of any
+  filter abandons the responses for earlier values (as REQ-013.AC7).
+- AC5 Select changes apply at once; the text inputs apply on Enter or 300 ms after the last keystroke
+  (as REQ-013.AC7). Enter in a filter input does not submit the run. The filters are not kept in the
+  URL.
+- AC6 In a project of 5,000 cases, the filtered `get_cases` pages for a filter that matches all of
+  them, and for one that matches none, are answered in under 1 s in total (NFR-1). The browser's
+  render time is not measured (accepted risk, as REQ-013).
+- Depends on: REQ-021, REQ-013 · Out of scope: select-all, saved filters, sort.
+
+<!-- EPIC-C from requirements/tcm-requirements.md -->
+## Epic C — Execution
+
+Rules shared by REQ-021 to REQ-024, and by REQ-031 where it writes results; the stories cite them by
+name (owner decisions 2026-12-28 in `artifacts/refinement/EPIC-C/epic.md`; its Assumptions list the
+rules not yet confirmed). The EPIC-B intro rules *Read-only*, *Identity and not found*, *Names* and
+*Cascade and history* apply here too; what follows only adds to them.
+- *Run*: belongs to one project. A run is open (is_completed false) until it is closed, and a closed
+  run is never reopened. Its name, assignee and cases can not be changed after it is created (owner
+  decision 2026-12-28). `include_all` records how the cases were chosen; the set of tests is fixed
+  when the run is created, so a case added to the project later does not join the run. A run is
+  `{ id, project_id, name, assignedto_id (integer or null), assignedto_name (string or null),
+  include_all, is_completed, completed_on (unix seconds or null), created_on (unix seconds),
+  passed_count, blocked_count, untested_count, retest_count, failed_count }`. Each count is the number
+  of the run's tests with that latest status (an integer, 0 or more); the five add up to the number of
+  tests (REQ-023.AC9; owner decision 2026-12-29).
+- *Run names*: per EPIC-B *Names* (trimmed, length counted after trimming), 1–250 characters, not
+  unique. Errors: blank, missing or a non-string name → "Name is required."; over 250 characters →
+  "Name must be at most 250 characters.".
+- *Test*: one case in one run: `{ id, run_id, case_id, status_id }` plus a snapshot, taken in the
+  `add_run` transaction, of the case's REQ-012 Fields (`title`, `template_id`, `priority_id`,
+  `type_id`, `refs`, `estimate`, `custom_preconds`, `custom_automation_type`, `custom_steps`,
+  `custom_expected`, `custom_steps_separated`) and its section's name (`section_name`). A case is in
+  a run at most once. The tests of a run are ordered as their cases were at creation: by section in
+  tree order (REQ-011.AC6), then case ID ascending. A later change to the case or its section does not
+  change the test.
+- *Run and test IDs*: per EPIC-B *Identity and not found*, run and test IDs are integers assigned
+  once and never reused. An unknown ID returns **400** "Field :run_id is not a valid ID." or "Field
+  :test_id is not a valid ID."; a page opened with one shows "Not found". In result routes and in
+  `import_junit`, `case_id` is looked up among the run's tests, not in the case table, so the test of
+  a case that has since been deleted still takes results (owner decision 2026-12-28). A `case_id`
+  with no test in the run returns **400** "Field :case_id is not a valid ID." in the result routes;
+  `import_junit` reports it as unmapped (REQ-031.AC2) and records the rest. Recording uses the
+  snapshot's template and steps.
+- *Assignee*: a run has at most one assignee, for the whole run (there is no per-test assignee in
+  v1). The assignee gets no rights from it (REQ-002 *Role*). The users who can be assigned are those
+  whose role has `record_results` (Admin, Lead, Tester; owner decision 2026-12-28).
+  `get_assignable_users` returns **200** `{ "users": [ { "id", "name" } ] }` with exactly those
+  users, ordered by name case-insensitively, then `id`; it returns no email and no role. An
+  `assignedto_id` that is not one of them returns **400** "Field :assignedto_id is not a valid ID.".
+  Run responses carry `assignedto_name`, so every role sees who is assigned. A later role change
+  leaves the assignment in place.
+- *Closed run*: `close_run`, `add_result_for_case`, `add_results_for_cases` and `import_junit` on a
+  closed run, by a role that has the action, return **400**
+  `{ "error": "This run is closed and is read-only." }` and change nothing (owner decision
+  2026-12-28). Checks run in the REQ-002 order (role **403**, then IDs and body **400**, then
+  resource state), and a completed project is checked before a closed run (EPIC-B *Read-only*). In
+  the UI a closed run shows a "Closed" badge (`run-closed-badge`) and no control that writes to it is
+  rendered for any role; a save that still gets this error shows the message in `readonly-alert` as
+  in EPIC-B *Read-only*. `close_run`, result writes and completing the project are serialised: a
+  write that commits after the state change gets that state's error.
+- *Statuses*: 1 Passed, 2 Blocked, 3 Untested, 4 Retest, 5 Failed. A status is always shown with its
+  label (EPIC-E *Status is never colour alone*).
+- *Result comment*: a Failed or Blocked result needs a comment that is not blank after trimming, in
+  the UI and in every API route (owner decision 2026-12-28). `import_junit` supplies it: the
+  testcase's failure or skip message, or "No message in the JUnit report." when there is none.
+- *Figures*: computed from each test's latest status. Status percentage = tests with that status /
+  all tests. Pass rate = Passed / all tests. % complete = (Passed + Failed + Blocked) / all tests;
+  Retest and Untested are not complete (owner decision 2026-12-28). Each figure is a whole percent,
+  rounded half up on its own, so the status percentages can add up to other than 100, except that a
+  figure is 100% only when it is exactly all the tests and 0% only when it is exactly none: from 99.5%
+  to under 100% shows 99%, and above 0% but under 0.5% shows 1% (owner decision 2026-12-29). A run
+  always has a test (REQ-021.AC3); given no tests the function returns 0% for every figure (a guard,
+  proven at L1 only). An *active run* is a run that is not closed. One pure function in
+  `packages/core` computes them.
+- *Last activity*: a successful `add_run`, `close_run`, `add_result_for_case`,
+  `add_results_for_cases` or `import_junit` that records at least one result sets the project's
+  `last_activity_on` (REQ-010.AC6) to now, once per request. A refused request does not.
+- *Routes and pages* (routes under `/api/v2`, each registered in the REQ-002 route registry with one
+  action ID; REQ-030 lists the same routes; REQ-024 adds none):
+
+  | Ships in | API routes (action) | Pages (action) |
+  |---|---|---|
+  | REQ-021 | `get_runs/{project_id}`, `get_run/{run_id}`, `get_tests/{run_id}` (`view`); `get_assignable_users`, `add_run/{project_id}`, `close_run/{run_id}` (`manage_milestones_runs`) | Runs `/projects/:project_id/runs` (`view`); Add run `/projects/:project_id/runs/new` (`manage_milestones_runs`); Run `/runs/:run_id` (`view`) |
+  | REQ-022 | `get_statuses`, `get_test/{test_id}`, `get_results_for_case/{run_id}/{case_id}` (`view`); `add_result_for_case/{run_id}/{case_id}`, `add_results_for_cases/{run_id}` (`record_results`) | Test `/tests/:test_id` (`view`: snapshot and history); Test execution panel `/tests/:test_id/execute` (`record_results`) |
+  | REQ-023 | `export_run/{run_id}?format=csv` or `junit` (`view`) | figures on Run and Runs; export buttons on Run |
+
+- *Page titles and navigation*: the run and test pages have a project context (EPIC-E *Project
+  context*) and follow EPIC-E *Page pattern*; "Runs" (`nav-runs`, to `/projects/:project_id/runs`)
+  is the active nav item on all of them. Each story ships its rows of this table, which extends the
+  REQ-042.AC2 table (REQ-042.AC6); every breadcrumb starts "Projects / <project name> / Runs":
+
+  | Page | Title (`page-title`) | Breadcrumb after "Runs" |
+  |---|---|---|
+  | Runs | "Runs" | none ("Runs" is the last item) |
+  | Add run | "Add run" | "Add run" |
+  | Run | the run's name | the run's name |
+  | Test | "Test T<test id>" | the run's name / "Test T<test id>" |
+  | Test execution panel | "Add result T<test id>" | the run's name / "Test T<test id>" / "Add result T<test id>" |
+
+  As on the case page (REQ-042.AC3), the Run and Test pages show "Loading" for a name until it has
+  loaded: besides the project name, the run's name can also be "Loading". A `run_id` or `test_id` URL
+  segment that `positiveInteger` (REQ-042.AC2) rejects shows "Page not found" with no data request,
+  after the page's role check.
+

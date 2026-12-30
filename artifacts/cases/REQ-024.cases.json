@@ -1,0 +1,849 @@
+{
+  "req": "REQ-024",
+  "generated": "2026-12-30",
+  "cases": [
+    {
+      "key": "REQ-024-TC-001",
+      "title": "The filter controls appear only once the first, unfiltered load has succeeded",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC1",
+        "REQ-024.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "rows, by the first get_cases answer: held back · 200 with all cases · 500"
+        ],
+        "when": "the Lead chooses \"Selected cases\"",
+        "then": [
+          "held back: cases-loading is shown, run-save is disabled and none of filter-priority, filter-type, filter-automation, filter-section, filter-refs, case-search, filter-clear is in the DOM",
+          "200: all seven are shown, above C1, C2 and C3, and run-save is enabled",
+          "500: \"Could not load the form.\" in run-load-error, run-save is disabled, no cases-error, and none of the seven is in the DOM"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-002",
+      "title": "The six controls have the REQ-013 labels, options and limits, and start unset",
+      "section": "Execution/Test runs",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin on /projects/7/runs/new; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B"
+        ],
+        "when": "the Admin chooses \"Selected cases\" and the list has loaded",
+        "then": [
+          "filter-priority (\"Priority\") offers Low, Medium, High, Critical; filter-type (\"Type\") offers Functional, Regression, Smoke, Security, Performance, Usability, Other; filter-automation (\"Automation status\") offers None, Planned, Automated",
+          "filter-section (\"Section\") offers \"All sections\", A, A1, A2, B, C in that order, A1 and A2 indented by depth",
+          "filter-refs (\"Refs\") and case-search (\"Search title or ID\") have maxlength 250; filter-clear reads \"Clear filters\"",
+          "nothing is selected in the multi-selects, filter-section is on \"All sections\" and both text inputs are empty"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-003",
+      "title": "Switching to \"All cases\" and back keeps applied filters and ticks and drops text not yet applied",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC1"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "C1 and C3 ticked; search \"sign\" applied, so C1 and C2 are listed",
+          "\"sign out\" typed in case-search less than 300 ms ago and not applied"
+        ],
+        "when": "the Lead chooses \"All cases\", waits 300 ms, and chooses \"Selected cases\" again",
+        "then": [
+          "while \"All cases\" is chosen none of the filter controls is in the DOM",
+          "no get_cases request with filter=sign out was sent",
+          "afterwards case-search reads \"sign\", exactly C1 and C2 are listed, C1 is ticked and run-selected-count reads \"2 selected (1 hidden by filters)\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-004",
+      "title": "A run added with \"All cases\" ignores the filters and the ticks",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC1"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "name \"R\", C1 ticked, search \"sign\" applied, then \"All cases\" chosen"
+        ],
+        "when": "the Lead clicks \"Add run\"",
+        "then": [
+          "one add_run request is sent, with include_all true and no case_ids"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-005",
+      "title": "The set filters go out together as the REQ-013 get_cases params",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC2",
+        "REQ-024.AC6"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "The page builds the request; what the params match and how fast is proven on the API by REQ-013 (speed: REQ-013-TC-035).",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "Priority High and Critical, Type Smoke, Automation status Automated, Section A and Refs \"A-1\" already applied"
+        ],
+        "when": "the Lead types \"sign\" in case-search and presses Enter",
+        "then": [
+          "the next get_cases/7 request has exactly these filter params: priority_id 3,4; type_id 3; custom_automation_type 2; subtree_section_id = the ID of A; refs A-1; filter sign",
+          "it has no section_id"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-006",
+      "title": "A filtered checklist has headings only for sections with a match and their ancestors",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC2"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "rows, by the cases the stubbed filtered get_cases returns: C2 · C1 · C2 and C3 · none"
+        ],
+        "when": "a filter is applied and the list has loaded",
+        "then": [
+          "C2: headings A, A1, A2 at depths 0, 1, 2 in that order, \"C2 Sign out\" with a checkbox under A2, no other heading or case",
+          "C1: heading A only, with \"C1 Sign in\" under it",
+          "C2 and C3: headings A, A1, A2, B in that order, C2 under A2 and C3 under B",
+          "none: no section heading and no run-case-checkbox"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-007",
+      "title": "The filtered checklist lists and counts the matches of every page",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC2"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done",
+          "rows, by number of matches: 0 · 1 · 250 (one page) · 251 (two pages, 250 and 1)"
+        ],
+        "when": "a filter is applied and all its pages have loaded",
+        "then": [
+          "cases-count reads \"0 cases\" · \"1 case\" · \"250 cases\" · \"251 cases\"",
+          "the number of run-case-checkbox is 0 · 1 · 250 · 251",
+          "row 0 also shows \"No test cases match.\" in cases-no-match; the other rows do not render it"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-008",
+      "title": "\"Clear filters\" empties all six controls, lists every case again and keeps the ticks",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC2",
+        "REQ-024.AC3"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "C1 and C3 ticked before any filter was set; then all six filters set and applied, with no match: cases-count reads \"0 cases\" and cases-no-match is shown"
+        ],
+        "when": "the Lead clicks \"Clear filters\" and the list has loaded",
+        "then": [
+          "the multi-selects have nothing selected, filter-section is on \"All sections\", filter-refs and case-search are empty",
+          "the get_cases request had none of the six filter params",
+          "C1, C2 and C3 are listed once each and the headings A, A1, A2, B, C are all shown, C without a case",
+          "C1 and C3 are ticked, C2 is not, and run-selected-count reads \"2 selected\"",
+          "cases-count and cases-no-match are not in the DOM"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-009",
+      "title": "The selected count says how many ticked cases the filter hides",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC3"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "rows, by ticked cases and filtered list: none ticked, C1 listed · C1 ticked, C1 listed · C1 and C3 ticked, C1 listed · C1 and C3 ticked, C2 listed · C1 and C3 ticked, none listed"
+        ],
+        "when": "the filter is applied and the list has loaded",
+        "then": [
+          "run-selected-count reads, by row: \"0 selected\" · \"1 selected\" · \"2 selected (1 hidden by filters)\" · \"2 selected (2 hidden by filters)\" · \"2 selected (2 hidden by filters)\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-010",
+      "title": "A case ticked under one filter is still ticked when a later filter shows it again",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC3"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "C1 ticked under search \"sign\"; then search \"reset\" applied and C3 ticked"
+        ],
+        "when": "the Lead applies search \"sign\" again",
+        "then": [
+          "C1 is ticked and C2 is not",
+          "run-selected-count reads \"2 selected (1 hidden by filters)\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-011",
+      "title": "\"Add run\" sends every ticked case, hidden ones included, in every list state",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC3",
+        "REQ-024.AC4"
+      ],
+      "technique": [
+        "Decision table",
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "name \"R\", C1 and C3 ticked",
+          "rows, by state of the list: loaded with only C1 · loaded with no match · still loading · failed with 500 · \"Clear filters\" reload with no filter set, still loading · the same reload failed with 500"
+        ],
+        "when": "the Lead clicks \"Add run\"",
+        "then": [
+          "every row: run-save was enabled and one add_run request is sent, with include_all false and case_ids [1, 3]",
+          "every row: the Run page of the new run opens"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-012",
+      "title": "Only an unfiltered load removes the tick of a case deleted meanwhile",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC3"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "C1 and C3 ticked; search \"sign\" applied; C3 has since been deleted, so no get_cases answer holds it",
+          "rows, by next load: filtered (search \"sign in\", returns C1) · unfiltered (\"Clear filters\", returns C1 and C2)"
+        ],
+        "when": "the load completes",
+        "then": [
+          "filtered: run-selected-count reads \"2 selected (1 hidden by filters)\"",
+          "unfiltered: run-selected-count reads \"1 selected\", C1 is ticked, C2 is not, and no alert is shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-013",
+      "title": "While a later load is pending, filtered or not, the controls, ticks and count stay",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC3",
+        "REQ-024.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "C1 and C3 ticked",
+          "the next get_cases answer is held back",
+          "rows, by filter applied, count shown and action: search \"sign\", \"2 selected (1 hidden by filters)\", select Priority High · search \"sign\", \"2 selected (1 hidden by filters)\", click \"Clear filters\" · none, \"2 selected\", click \"Clear filters\""
+        ],
+        "when": "the Lead does the action of the row",
+        "then": [
+          "every row: cases-loading is shown and no run-case-checkbox, cases-count, cases-no-match or run-load-error is in the DOM",
+          "row 1: case-search reads \"sign\" and filter-priority has High selected; rows 2 and 3: all six controls are shown and unset",
+          "every row: run-selected-count reads \"2 selected\" and run-save is enabled"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-014",
+      "title": "A failed later load, filtered or not, shows its own error and keeps the controls, ticks and count",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC3",
+        "REQ-024.AC4"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "C1 and C3 ticked, no filter set",
+          "Section A rows (select Section A), by failure: get_cases 500 · get_cases 400 · get_cases 403 · get_cases network error · get_cases page 1 returns 250 cases and page 2 returns 500 · get_sections 500 while get_cases returns 200",
+          "Clear rows (click \"Clear filters\"), by failure: get_cases 500 · get_cases page 1 returns 250 cases and page 2 returns 500"
+        ],
+        "when": "the Lead does the action of the row and the load has failed",
+        "then": [
+          "every row: \"Could not load test cases.\" in cases-error (role=\"alert\"); no run-load-error, cases-loading or run-case-checkbox is in the DOM",
+          "every row: run-selected-count reads \"2 selected\" and run-save is enabled",
+          "every row: filter-section still offers \"All sections\", A, A1, A2, B, C; it is on A in the Section A rows and on \"All sections\" in the Clear rows"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-015",
+      "title": "A 401 on a filtered load is a sign-in matter, not a list failure",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC4"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done",
+          "the next get_cases answer is 401 { \"error\": \"Session expired\" }"
+        ],
+        "when": "the Lead selects Priority High",
+        "then": [
+          "the Sign in page opens (REQ-009) and cases-error is not shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-016",
+      "title": "After a failed load the next filter change or \"Clear filters\" loads the list again",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "rows, by state and action: Priority High failed, then Priority Low selected as well · Priority High failed, then \"Clear filters\" · a \"Clear filters\" load with no filter set failed, then \"Clear filters\" again",
+          "the retried requests return 200"
+        ],
+        "when": "the Lead does the action of the row",
+        "then": [
+          "every row: a new get_cases request is sent, with priority_id 1,3 in row 1 and no filter param in rows 2 and 3",
+          "every row: cases-error is gone and the returned cases are listed"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-017",
+      "title": "\"Clear filters\" with no filter set reads the cases and the sections again",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC4"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done and no filter set; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "since then section D with case C4 \"Export\" was added"
+        ],
+        "when": "the Lead clicks \"Clear filters\" and the list has loaded",
+        "then": [
+          "one new get_cases request without filter params and one new get_sections request were sent",
+          "heading D with \"C4 Export\", unticked, is listed, and filter-section offers D"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-018",
+      "title": "The section options change only when both the sections and the cases have loaded",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "section D has since been added; the Lead has selected Priority High",
+          "rows 1 and 2: Section B was applied before and B has since been deleted; get_sections has answered with A, A1, A2, C, D, and get_cases is, by row, held back · answered with 400 \"Field :subtree_section_id is not a valid ID.\"",
+          "row 3: no Section applied; get_cases has answered 200 with C1 and get_sections is held back"
+        ],
+        "when": "the row's state is reached",
+        "then": [
+          "every row: filter-section offers \"All sections\", A, A1, A2, B, C, without D; it is on B in rows 1 and 2 and on \"All sections\" in row 3",
+          "rows 1 and 3: cases-loading is shown and no run-case-checkbox is in the DOM",
+          "row 2: cases-error is shown"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-019",
+      "title": "An answer for earlier filter values is never shown",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "search \"sign\" sent and held back; then search \"reset\" sent and answered with C3",
+          "rows, by late answer for \"sign\": 200 with C1 and C2 · 500 · 200 with page 1 of 2"
+        ],
+        "when": "the late answer arrives",
+        "then": [
+          "every row: only C3 is listed, cases-count reads \"1 case\" and no cases-error is shown",
+          "row 3: page 2 of \"sign\" is not requested"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-020",
+      "title": "A failed save keeps the filters, the filtered list and the ticks",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC4"
+      ],
+      "technique": [
+        "Decision table"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; the messages themselves are REQ-021-TC-009.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "name \"R\", C1 and C3 ticked, search \"sign\" applied",
+          "rows, by add_run answer: 400 \"Field :case_ids is not a valid ID.\" · 403 · 500 · network error"
+        ],
+        "when": "the Lead clicks \"Add run\"",
+        "then": [
+          "every row: case-search reads \"sign\", C1 and C2 are listed, C1 is ticked and run-selected-count reads \"2 selected (1 hidden by filters)\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-021",
+      "title": "Selects apply at once; text applies on Enter or 300 ms after the last keystroke",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC5"
+      ],
+      "technique": [
+        "Boundary"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done and no filter set",
+          "text rows run for case-search with \"sign\" (param filter) and for filter-refs with \"A-1\" (param refs)",
+          "rows: select Priority High, 0 ms · type the text and press Enter, 0 ms · the same, 300 ms after Enter · type the text, 299 ms after the last keystroke · type the text, 300 ms after · type all but the last character, wait 200 ms, type the last one, 299 ms after it"
+        ],
+        "when": "the row's input is done and its time has passed",
+        "then": [
+          "row 1: one new get_cases request, with priority_id 3",
+          "rows 2, 3 and 5: exactly one new get_cases request, with the full text in the param of that input",
+          "rows 4 and 6: no new get_cases request"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-022",
+      "title": "Neither Enter in a filter input nor \"Clear filters\" submits the run",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; name \"R\" and C1 ticked, so the form could be saved",
+          "rows: Enter in case-search after typing \"sign\" · Enter in case-search with its text already applied · Enter in filter-refs after typing \"A-1\" · click \"Clear filters\""
+        ],
+        "when": "the Lead does the action of the row",
+        "then": [
+          "every row: no add_run request is sent",
+          "every row: the Add run page stays open with name \"R\" and \"1 selected\" at the start of run-selected-count"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-023",
+      "title": "The filters are neither written to the URL nor read from it",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "rows: page opened at /projects/7/runs/new, then Priority High and search \"sign\" applied · page opened at /projects/7/runs/new?priority_id=3&filter=sign"
+        ],
+        "when": "\"Selected cases\" is chosen and the list of the row has loaded",
+        "then": [
+          "row 1: the URL is still /projects/7/runs/new, with no query",
+          "row 2: all six controls are unset, the get_cases request had no filter param and C1, C2 and C3 are listed"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-024",
+      "title": "No filter controls and no get_cases request for Tester and Viewer, or in a completed project",
+      "section": "Execution/Test runs",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "High: permissions (bindings §4)",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC7"
+      ],
+      "technique": [
+        "Permission matrix"
+      ],
+      "why_layer": "The page decides from the role and project state before it renders the form; the forbidden page and read-only alert are REQ-021-TC-012.",
+      "scenario": {
+        "given": [
+          "rows: PER-003 Tester and PER-004 Viewer on /projects/7/runs/new, project 7 open · PER-002 Lead and PER-001 Admin on /projects/8/runs/new, project 8 completed"
+        ],
+        "when": "the page of the row has settled",
+        "then": [
+          "every row: none of filter-priority, filter-type, filter-automation, filter-section, filter-refs, case-search, filter-clear is in the DOM",
+          "every row: run-form and run-selection-specific are not in the DOM, so the controls can not be reached",
+          "every row: no get_cases request was sent"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-025",
+      "title": "The checklist is filtered exactly when one of the six filters has a value",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC2"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done and no filter set; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "set rows, each filter alone, get_cases returning C3: Priority High · Type Smoke · Automation status None · Section B · Refs \"A-1\" and Enter · search \"reset\" and Enter",
+          "not-set rows: three spaces and Enter in case-search · three spaces and Enter in filter-refs · Priority High selected and loaded, then deselected"
+        ],
+        "when": "the input of the row is done and any load has completed",
+        "then": [
+          "set rows: cases-count reads \"1 case\", the only heading is B with C3 under it, and the request has only that filter's param: priority_id 3 · type_id 3 · custom_automation_type 0 · subtree_section_id = the ID of B · refs A-1 · filter reset",
+          "not-set rows: cases-count is not in the DOM, the headings A, A1, A2, B, C and the cases C1, C2, C3 are shown, and any request sent by the last action has no filter param"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-026",
+      "title": "A late filtered answer after \"Clear filters\" changes neither the list nor the ticks",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC3",
+        "REQ-024.AC4"
+      ],
+      "technique": [
+        "State transition"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "C1 and C3 ticked; search \"sign\" sent and held back; then \"Clear filters\" clicked and answered with C1, C2 and C3"
+        ],
+        "when": "the answer for \"sign\" arrives: 200 with C1 and C2",
+        "then": [
+          "C1, C2 and C3 are listed and cases-count is not in the DOM",
+          "C1 and C3 are ticked, C2 is not, and run-selected-count reads \"2 selected\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-024-TC-027",
+      "title": "\"Clear filters\" drops text still waiting to be applied",
+      "section": "Execution/Test runs",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-024",
+        "REQ-024.AC4",
+        "REQ-024.AC5"
+      ],
+      "technique": [
+        "Error guessing"
+      ],
+      "why_layer": "Page behaviour with the API stubbed; a component test sees it and no server is needed.",
+      "scenario": {
+        "given": [
+          "PER-002 Lead on /projects/7/runs/new with \"Selected cases\" chosen and the first, unfiltered load done and no filter set; project 7 with the section tree A > A1 > A2, then B, then C (C has no case); cases C1 \"Sign in\" in A, C2 \"Sign out\" in A2, C3 \"Reset password\" in B",
+          "\"sign\" typed in case-search less than 300 ms ago and not applied"
+        ],
+        "when": "the Lead clicks \"Clear filters\" and 300 ms pass",
+        "then": [
+          "case-search is empty",
+          "exactly one new get_cases request was sent, without filter params; none has filter=sign",
+          "C1, C2 and C3 are listed"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

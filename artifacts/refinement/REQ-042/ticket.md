@@ -1,7 +1,7 @@
 ---
 req: REQ-042
 title: Page title pattern
-status: ready
+status: done
 round: 3
 signoff_by: Jeff Sewell
 signoff_at: 2026-12-28T17:46:38.617Z

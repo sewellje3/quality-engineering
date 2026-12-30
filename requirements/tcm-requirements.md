@@ -1729,26 +1729,49 @@ pages*.
 ### REQ-024 Run case picker filters
 A Lead or Admin (PER-002, PER-001) narrows the "Selected cases" checklist of the Add run page
 (REQ-021.AC10) with the REQ-013 filters, to pick the cases of a run from a large project. It uses the
-`get_cases` query params of REQ-013.AC5 and adds no route and no action.
-- AC1 With "Selected cases", the checklist has the six REQ-013.AC1 controls with the same
-  `data-testid`s, options, "Clear filters" and 250-character limits; with "All cases" they are not
-  rendered.
+`get_cases` query params of REQ-013.AC5 and adds no route and no action. "Set" and "no filter" are as
+in REQ-013.
+- AC1 With "Selected cases", once the first, unfiltered load has succeeded, the page shows the six
+  REQ-013.AC1 controls with the same `data-testid`s, options, "Clear filters" and 250-character
+  limits; with "All cases" they are not rendered. Switching to "All cases" and back keeps the applied
+  filter values and the ticks, and the list matches the controls; text not yet applied is dropped. A
+  run added with "All cases" has every case of the project, whatever the filters were.
 - AC2 With a filter set, the checklist shows exactly the cases `get_cases` returns for those params
-  (matching per REQ-013.AC3; the Section filter includes subsections, REQ-013.AC4), under their
-  section as in REQ-021.AC10, from all pages. With none matching it shows "No test cases match."
-  (`cases-no-match`). "Clear filters" shows all cases again.
-- AC3 Filtering never changes what is ticked: a ticked case that a filter hides stays ticked, stays in
-  the "<n> selected" count and is part of the run; showing it again shows it ticked.
-- AC4 While the filtered cases load the checklist shows `cases-loading`; a failed request shows "Could
-  not load test cases." (`cases-error`) and keeps the ticks and the filter values. A change of any
-  filter abandons the responses for earlier values (as REQ-013.AC7).
+  (matching per REQ-013.AC3; the Section filter includes subsections, REQ-013.AC4), from all pages,
+  each as in REQ-021.AC10. Only sections that contain a match, and their ancestors, have a heading, in
+  tree order at their own depth; with no match there is no heading. The page also shows `cases-count`
+  as in REQ-013.AC2 and, with none matching, "No test cases match." (`cases-no-match`). With no
+  filter set, neither of the two is rendered, and "Clear filters" shows all cases again. This replaces
+  the REQ-021.AC10 rule "lists every case of the project once" only while a filter is set; the rest of
+  REQ-021.AC10 is unchanged.
+- AC3 Applying a filter never changes what is ticked: a ticked case that a filter hides stays ticked
+  and is part of the run, and showing it again shows it ticked. `run-selected-count` counts every
+  ticked case. When a filter hides m ticked cases (m of 1 or more: ticked cases not in the loaded
+  filtered list) it reads "<n> selected (<m> hidden by filters)"; with none hidden, and while a load
+  is pending or has failed, it reads "<n> selected". When an unfiltered load completes (the first one
+  or a later one, such as after "Clear filters"), ticks of cases that are not in it are removed and
+  the count follows. A filtered load never removes a tick.
+- AC4 The first, unfiltered load is REQ-021.AC10 unchanged (`cases-loading`, `run-load-error`,
+  `run-save` disabled). After it has succeeded, each filter change and each click on "Clear filters"
+  sends a new request, also when no filter is set; each such request reads the sections as well as the
+  cases. The section options and headings change only when both the sections and the cases have
+  loaded; after a failure the controls keep their options and values. While it is pending,
+  `cases-loading` replaces the checklist; if it fails with any status other than 401, or with a network error, "Could not load test cases." (`role="alert"`,
+  `cases-error`) replaces it, and `run-load-error` is not shown for it. In both states the controls
+  with their values, the ticks and `run-selected-count` stay, and neither state disables `run-save`:
+  "Add run" sends every ticked case. The next filter change or click on "Clear filters" sends the
+  request again. A change of any filter abandons the responses for earlier values (as REQ-013.AC7).
+  A save that fails (REQ-021.AC10) keeps the filter values as well as the ticks.
 - AC5 Select changes apply at once; the text inputs apply on Enter or 300 ms after the last keystroke
-  (as REQ-013.AC7). Enter in a filter input does not submit the run. The filters are not kept in the
-  URL.
-- AC6 In a project of 5,000 cases, the filtered `get_cases` pages for a filter that matches all of
-  them, and for one that matches none, are answered in under 1 s in total (NFR-1). The browser's
-  render time is not measured (accepted risk, as REQ-013).
-- Depends on: REQ-021, REQ-013 · Out of scope: select-all, saved filters, sort.
+  (as REQ-013.AC7). Neither Enter in a filter input nor "Clear filters" submits the run. The filters
+  are not kept in the URL.
+- AC6 Speed is REQ-013.AC6 (NFR-1), proven by REQ-013-TC-035 on the same `get_cases` params; this REQ
+  adds no speed test. The browser's drawing time is not measured (accepted risk, as REQ-021.AC10).
+- AC7 Tester and Viewer get the forbidden page (REQ-021.AC6), and in a completed project the page
+  shows no form (REQ-021.AC7): no filter controls are rendered and no `get_cases` request is sent.
+- Depends on: REQ-021, REQ-013 · Out of scope: select-all, saved filters, sort, filters in the URL,
+  restoring the Add run form after a new sign-in (REQ-008 ships and proves it; the ticks are restored,
+  the filters are not).
 
 ## Epic D — API & automation
 
