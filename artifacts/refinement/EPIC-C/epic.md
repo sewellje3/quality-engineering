@@ -27,7 +27,7 @@ REQ-021, REQ-022, REQ-023. REQ-024 (case picker filters) any time after REQ-021.
 - [x] **Major** Assumption: assignee names sort case-insensitively, then by id; runs list open first, then closed, newest first; tests keep the section-tree order at creation.
 - [x] **Major** Assumption: percentages are whole numbers, half up, each rounded on its own; zero tests gives 0%. (settled 2026-12-29 with a change: 100% only when exactly all, 0% only when exactly none, otherwise 99% / 1% at the edges; 0% for zero tests is a function guard)
 - [x] **Major** Assumption: speed with 5,000 cases is checked as server time only; browser drawing time is an unmeasured accepted risk (REQ-021 checklist and Run page, REQ-024).
-- [ ] **Major** Assumption: REQ-024 keeps hidden ticks, has no select-all and does not put filters in the URL. (Ask with REQ-024.)
+- [x] **Major** Assumption: REQ-024 keeps hidden ticks, has no select-all and does not put filters in the URL. (Ask with REQ-024.) (answered 2026-12-30, Jeff Sewell, decisions in the REQ-024 ticket)
 - [x] **Major** Assumption: the "Closed" badge uses the warning colour pair; "Add run" buttons are primary.
 - [ ] **Major** Assumption: a Playwright result that is Failed or Blocked with no message is sent with "No message in the Playwright run." (REQ-132.AC3).
 - [x] **Major** Assumption: REQ-021 stays one story with 14 ACs (above the author skill's guide of about 8); only the filters were split off, as decided.
