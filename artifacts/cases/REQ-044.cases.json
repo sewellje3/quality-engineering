@@ -1,0 +1,1768 @@
+{
+  "req": "REQ-044",
+  "generated": "2026-12-31",
+  "cases": [
+    {
+      "key": "REQ-044-TC-001",
+      "title": "The token file defines the heading size and the body line height",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The rule is text in a stylesheet; a Vitest test reads it (intro *Verification*). No API or layout engine is involved.",
+      "scenario": {
+        "given": [
+          "the token file, read with the token reader of REQ-040.AC2"
+        ],
+        "when": "the test reads the two new tokens",
+        "then": [
+          "--font-size-heading is 20px",
+          "--line-height-body is 1.5"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-002",
+      "title": "Body text, h2 and h3, and the page title declare their type rules",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC1"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule is text in a stylesheet; a Vitest test reads it (intro *Verification*). No API or layout engine is involved.",
+      "scenario": {
+        "given": [
+          "the app stylesheets",
+          "one row per rule: body · h2 · h3 · .page-title"
+        ],
+        "when": "the test reads the rule of each row",
+        "then": [
+          "body declares line-height: var(--line-height-body)",
+          "h2 and h3 declare font-size: var(--font-size-heading), font-weight: 600 and margin: 0",
+          ".page-title declares line-height: 1.25"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-003",
+      "title": "Headings, body text and the page title render at the new sizes",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC1"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed sizes, colours and positions need a real layout engine; jsdom has none and does not resolve var(). Browser-run case under the Epic E deviation: layer L4, no journey, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester signed in",
+          "a case with at least one history entry, created through the API",
+          "Chrome at 1024 px and at 1440 px wide"
+        ],
+        "when": "the agent reads the computed type styles on the case page",
+        "then": [
+          "the \"History\" h2 is 20px at weight 600",
+          "body line height is 24px",
+          "the page-title line height is 35px"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-003's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-003.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-003's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-003.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open the case page (/cases/<id>) of the prepared case at 1024 px",
+          "expected": "The case page is shown with the \"History\" heading"
+        },
+        {
+          "action": "Read getComputedStyle of the \"History\" h2, body and [data-testid=page-title]",
+          "expected": "20px and weight 600; body line-height 24px; page-title line-height 35px"
+        },
+        {
+          "action": "Set the viewport to 1440 px and read the same values again",
+          "expected": "The same values"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-004",
+      "title": "The content area and its title band declare the new padding, and the no-shell column keeps its own",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The rule is text in a stylesheet; a Vitest test reads it (intro *Verification*). No API or layout engine is involved.",
+      "scenario": {
+        "given": [
+          "shell.css and titleBand.css"
+        ],
+        "when": "the test reads the padding rules",
+        "then": [
+          ".app-content declares padding: var(--space-6)",
+          ".app-content .title-band has padding with side value var(--space-6), and top and side margins calc(-1 * var(--space-6))",
+          ".app-content-plain declares padding: var(--space-5)",
+          ".title-band declares margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-5) and padding: var(--space-4) var(--space-5)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-005",
+      "title": "The page body is a column whose gap alone spaces its blocks",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The rule is text in a stylesheet; a Vitest test reads it (intro *Verification*). No API or layout engine is involved.",
+      "scenario": {
+        "given": [
+          "the app stylesheets"
+        ],
+        "when": "the test reads the page-body and filter bar rules",
+        "then": [
+          ".page-body is a flex or grid column with gap var(--space-5)",
+          "the direct children of .page-body have margin 0",
+          ".filter-bar declares no margin-block, and no later rule gives a direct child of .page-body a margin"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-006",
+      "title": "A form or labelled section in the page body spaces its own content",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The rule is text in a stylesheet; a Vitest test reads it (intro *Verification*). No API or layout engine is involved.",
+      "scenario": {
+        "given": [
+          "the app stylesheets"
+        ],
+        "when": "the test reads the rules for form and section[aria-label] children of .page-body",
+        "then": [
+          "each is a column with gap var(--space-4)",
+          "their direct children have margin 0"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-007",
+      "title": "Every page under the shell has exactly one page-body with its blocks as direct children",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin is the known user",
+          "one row per page route of PAGE_ROUTES except /signin, with its data stubbed; expected root data-testid per row: projects-dashboard (/projects), repository-page, case-editor (Add case, Edit case), case-page, runs-page, add-run-page, run-page, test-page, execute-page, admin-users"
+        ],
+        "when": "the app renders each row after its data has loaded",
+        "then": [
+          "exactly one element has class page-body",
+          "the element with class page-body has the data-testid given for the row",
+          "every heading, paragraph, list, form, table or its table-scroll wrapper, alert, panel, dialog, actions group, filter bar, run figures and labelled section below the title band is its direct child, or is inside one of those blocks"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-008",
+      "title": "Error, loading and failed states under the shell have one page-body",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "one row per state: \"Page not found\" · \"Not allowed\" (PER-003 on /admin/users) · \"Something went wrong\" with a known user",
+          "loading, one row per page: Case page (PER-003) · Add case (PER-002) · Edit case (PER-002) · Test page (PER-003) · Add result (PER-003) · Users (PER-001)",
+          "load failed, one row for each of the same six pages",
+          "Edit case (PER-002) in a completed project, which shows the read-only alert (data-testid=\"readonly-alert\")"
+        ],
+        "when": "the app renders each row",
+        "then": [
+          "exactly one element has class page-body",
+          "in the loading, load failed and read-only rows, the message of the state is a direct child of page-body"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-009",
+      "title": "States without the shell have no page-body",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-005",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "one row per state: first /api/auth/me pending (\"Loading\") · Sign in · load error with no known user"
+        ],
+        "when": "the app renders each row",
+        "then": [
+          "no element has class page-body"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-010",
+      "title": "The Results heading on the Test page is a direct child of the page body",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "PER-003 Tester is the known user",
+          "a test with one result, stubbed"
+        ],
+        "when": "the app renders /tests/:test_id",
+        "then": [
+          "the h2 \"Results\" is a direct child of the element with class page-body"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-011",
+      "title": "No button or link sits directly in the page body or in a column inside it",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "one row per control: \"Add project\" (project-add) · \"Add section\" (section-add) · \"Add case\" (case-add) · \"Close run\" (run-close) · load-error \"Retry\" (app-load-retry) · the link on \"Not found\" · the link on \"Not allowed\"",
+          "the role and state that show each control"
+        ],
+        "when": "the app renders each row",
+        "then": [
+          "the control is shown",
+          "no button or link is a direct child of page-body, or of a form or labelled section that is a direct child of page-body"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-012",
+      "title": "Content padding is 32 px and the title band reaches the edges of the content area",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-001",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed sizes, colours and positions need a real layout engine; jsdom has none and does not resolve var(). Browser-run case under the Epic E deviation: layer L4, no journey, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in",
+          "Chrome at 1024 px and at 1440 px wide, scrolled to the top"
+        ],
+        "when": "the agent measures /projects and /admin/users",
+        "then": [
+          "app-content padding around the page body is 32px",
+          "title-band left, right and top edges equal those of the client area of app-content (scrollbar excluded)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "At 1024 px, read the padding of app-content and the bounding boxes of app-content and title-band on /projects",
+          "expected": "padding 32px; left, right and top edges equal (client area)"
+        },
+        {
+          "action": "Open /admin/users and repeat",
+          "expected": "The same results",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/admin/users"
+            }
+          ]
+        },
+        {
+          "action": "Set the viewport to 1440 px and repeat both pages",
+          "expected": "The same results"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-013",
+      "title": "The Sign in title band still spans the no-shell column",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-005",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed sizes, colours and positions need a real layout engine; jsdom has none and does not resolve var(). Browser-run case under the Epic E deviation: layer L4, no journey, Chrome only.",
+      "scenario": {
+        "given": [
+          "no live session",
+          "Chrome at 1024 px and at 1440 px wide"
+        ],
+        "when": "the agent measures /signin",
+        "then": [
+          "title-band left and right edges equal those of app-content-plain"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page at 1024 px",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ]
+        },
+        {
+          "action": "Read the bounding boxes of title-band and app-content-plain",
+          "expected": "Left and right edges are equal"
+        },
+        {
+          "action": "Set the viewport to 1440 px and repeat",
+          "expected": "Left and right edges are equal"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-014",
+      "title": "\"Add project\" keeps its own width",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-001",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed sizes, colours and positions need a real layout engine; jsdom has none and does not resolve var(). Browser-run case under the Epic E deviation: layer L4, no journey, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in",
+          "Chrome at 1024 px and at 1440 px wide"
+        ],
+        "when": "the agent measures the \"Add project\" button on /projects",
+        "then": [
+          "its width is less than 200px"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "At 1024 px, read the bounding box of [data-testid=project-add]",
+          "expected": "width < 200px"
+        },
+        {
+          "action": "Set the viewport to 1440 px and repeat",
+          "expected": "width < 200px"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-015",
+      "title": "The Test page has 24 px above the Results heading",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-001",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed sizes, colours and positions need a real layout engine; jsdom has none and does not resolve var(). Browser-run case under the Epic E deviation: layer L4, no journey, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in",
+          "a run with one test that has one result, created through the API",
+          "Chrome at 1024 px and at 1440 px wide"
+        ],
+        "when": "the agent measures the space above \"Results\" on the Test page",
+        "then": [
+          "the distance from the bottom of the block before the heading to the top of the h2 \"Results\" is 24px"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open the prepared test (/tests/<id>) at 1024 px",
+          "expected": "The Test page shows the \"Results\" heading"
+        },
+        {
+          "action": "Read the bounding boxes of the h2 \"Results\" and its previous sibling",
+          "expected": "top of h2 minus bottom of sibling is 24px"
+        },
+        {
+          "action": "Set the viewport to 1440 px and repeat",
+          "expected": "24px"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-016",
+      "title": "A Viewer sees 16 px between the Cases heading and the case list",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-004",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed sizes, colours and positions need a real layout engine; jsdom has none and does not resolve var(). Browser-run case under the Epic E deviation: layer L4, no journey, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-004 Viewer signed in",
+          "a project with a section holding two cases, created through the API",
+          "Chrome at 1024 px and at 1440 px wide"
+        ],
+        "when": "the agent measures the Cases area of the repository page",
+        "then": [
+          "the space between the \"Cases in …\" heading and the case list below it is 16px"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-004's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-004.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-004's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-004.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open the prepared project (/projects/<id>) at 1024 px and select the section",
+          "expected": "The heading \"Cases in <section>\" and two case rows are shown"
+        },
+        {
+          "action": "Read the bounding boxes of that h2 and the list below it",
+          "expected": "top of list minus bottom of h2 is 16px"
+        },
+        {
+          "action": "Set the viewport to 1440 px and repeat",
+          "expected": "16px"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-017",
+      "title": "A group of controls wraps as whole controls, 8 px apart",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC3"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The rule is text in a stylesheet; a Vitest test reads it (intro *Verification*). No API or layout engine is involved.",
+      "scenario": {
+        "given": [
+          "the app stylesheets"
+        ],
+        "when": "the test reads the .actions, .btn and .btn-primary rules",
+        "then": [
+          ".actions declares display: flex, flex-wrap: wrap and gap: var(--space-2)",
+          ".btn and .btn-primary declare white-space: nowrap"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-018",
+      "title": "Panel renders its children inside one panel element",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC4"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "a Panel with two paragraphs as children"
+        ],
+        "when": "the test renders it",
+        "then": [
+          "one element with class panel holds both paragraphs as direct children, in order"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-019",
+      "title": "The panel declares its border, radius, padding, gap and child margins",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC4"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The rule is text in a stylesheet; a Vitest test reads it (intro *Verification*). No API or layout engine is involved.",
+      "scenario": {
+        "given": [
+          "the app stylesheets"
+        ],
+        "when": "the test reads the .panel rules",
+        "then": [
+          "a column with border 1px solid var(--color-band-border), border-radius var(--radius-md), padding var(--space-5) and gap var(--space-4)",
+          "direct children of .panel have margin 0"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-020",
+      "title": "DataTable renders column headers inside a named, focusable scroll region",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "a DataTable named \"Fixture\" with two columns and two rows"
+        ],
+        "when": "the test renders it",
+        "then": [
+          "the table has class data-table and its headers are th with scope=\"col\"",
+          "its wrapper has class table-scroll, data-testid=\"table-scroll\", tabindex=\"0\", role=\"region\" and aria-label \"Fixture\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-021",
+      "title": "Two tables on a page share the testid and differ by name",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "two DataTables named \"Open\" and \"Closed\" on one fixture page"
+        ],
+        "when": "the test renders them",
+        "then": [
+          "two elements have data-testid=\"table-scroll\", with accessible names \"Open\" and \"Closed\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-022",
+      "title": "The data table declares its layout, header colours, cell padding, row height and row lines",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The rule is text in a stylesheet; a Vitest test reads it (intro *Verification*). No API or layout engine is involved.",
+      "scenario": {
+        "given": [
+          "the app stylesheets"
+        ],
+        "when": "the test reads the .data-table and .table-scroll rules",
+        "then": [
+          "width: 100% and border-collapse: collapse",
+          "th is left-aligned on var(--color-band-bg) in var(--color-text-secondary)",
+          "cells have padding var(--space-2) var(--space-4)",
+          "body rows are at least 48px high",
+          "rows are separated by a 1px solid var(--color-band-border) line",
+          ".table-scroll declares overflow-x: auto"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-023",
+      "title": "Users table rows are at least 48 px high and headers use the band colours",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-001",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed sizes, colours and positions need a real layout engine; jsdom has none and does not resolve var(). Browser-run case under the Epic E deviation: layer L4, no journey, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in, seeded users",
+          "Chrome at 1024 px and at 1440 px wide"
+        ],
+        "when": "the agent reads the table styles on /admin/users",
+        "then": [
+          "every body row is at least 48px high",
+          "header cells have background rgb(243, 248, 253), text rgb(79, 109, 138) and are left-aligned",
+          "the line between rows is 1px rgb(201, 221, 242)"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open /admin/users at 1024 px",
+          "expected": "The \"Users\" table is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/admin/users"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "table-scroll"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Read the height of each admin-users-row, the computed style of the th cells and the row border",
+          "expected": "At least 48px; rgb(243, 248, 253), rgb(79, 109, 138), left; 1px rgb(201, 221, 242)"
+        },
+        {
+          "action": "Set the viewport to 1440 px and repeat",
+          "expected": "The same results"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-024",
+      "title": "Arrow keys scroll a wide table inside its wrapper, not the content area",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-001",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC5"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed sizes, colours and positions need a real layout engine; jsdom has none and does not resolve var(). Browser-run case under the Epic E deviation: layer L4, no journey, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in, seeded users",
+          "Chrome at 1024 px and at 1440 px wide"
+        ],
+        "when": "the agent presses the right arrow key with the widened table wrapper focused",
+        "then": [
+          "the wrapper's scrollLeft increases",
+          "app-content.scrollLeft stays 0"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open /admin/users at 1024 px",
+          "expected": "The \"Users\" table is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/admin/users"
+            }
+          ]
+        },
+        {
+          "action": "With a script, add a 2000 px wide element to the first body cell",
+          "expected": "The wrapper's scrollWidth is greater than its clientWidth"
+        },
+        {
+          "action": "Focus [data-testid=table-scroll] with Tab and press ArrowRight three times",
+          "expected": "The wrapper has a focus ring and its scrollLeft is greater than 0; app-content.scrollLeft is 0"
+        },
+        {
+          "action": "Reload, set the viewport to 1440 px and repeat",
+          "expected": "The same results"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-025",
+      "title": "FormField puts a named label above its control",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "a FormField with label \"Name\" and a text input, no error"
+        ],
+        "when": "the test renders it",
+        "then": [
+          "the element has class form-field",
+          "getByLabelText(\"Name\") finds the input",
+          "the label comes before the input",
+          "no field-error element is rendered",
+          "the input has no aria-describedby"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-026",
+      "title": "A FormField error sits below the control, is linked to it and is a field-error, not an alert",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "a FormField with label \"Name\", error \"Name is required\" and data-testid \"name-error\", one row per error role: role=\"alert\" · no role"
+        ],
+        "when": "the test renders it",
+        "then": [
+          "\"Name is required\" directly follows the input",
+          "the input's aria-describedby is the error's id",
+          "the error has class field-error and not class alert",
+          "its data-testid and text are as given; it has role=\"alert\" in the first row and no role attribute in the second"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-027",
+      "title": "Text-like inputs and single selects in a form field are at least 40 px high",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC6"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "The rule is text in a stylesheet; a Vitest test reads it (intro *Verification*). No API or layout engine is involved.",
+      "scenario": {
+        "given": [
+          "the app stylesheets",
+          "one row per control: input type text · email · password · input without type · select without multiple"
+        ],
+        "when": "the test reads the form-field rules",
+        "then": [
+          "each row is matched by a rule with min-height 40px (or a height of at least 40px)"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-028",
+      "title": "Other controls in a form field are not given the 40 px height",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC6"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "The rule is text in a stylesheet; a Vitest test reads it (intro *Verification*). No API or layout engine is involved.",
+      "scenario": {
+        "given": [
+          "the app stylesheets",
+          "one row per control: checkbox · radio · select multiple · textarea"
+        ],
+        "when": "the test reads the form-field rules",
+        "then": [
+          "no rule that sets the 40px height matches the control"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-029",
+      "title": "Title band actions come last, after the title and badges",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-002",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC7"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "a TitleBand with a title, a badge and one row per list: [Edit] · [Edit, Copy, Delete] · [Edit, false, Delete]"
+        ],
+        "when": "the test renders each row",
+        "then": [
+          "one data-testid=\"page-actions\" with class page-actions is the last child of the title band",
+          "it holds only the controls, in the given order (for [Edit, false, Delete]: exactly Edit then Delete)",
+          "Tab reaches them after any focusable content of the title and badges"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-030",
+      "title": "No page-actions is rendered when there is no control to show",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-004",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC7"
+      ],
+      "technique": [
+        "Equivalence",
+        "Boundary"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "one row per actions value: undefined · [] · [false, null] (every control hidden by role)"
+        ],
+        "when": "the test renders a TitleBand with each value",
+        "then": [
+          "no element has data-testid=\"page-actions\""
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-031",
+      "title": "The Users page shows the users in a data table named \"Users\"",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC8"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin is the known user",
+          "GET /api/users returns two users"
+        ],
+        "when": "the app renders /admin/users",
+        "then": [
+          "a DataTable named \"Users\" is a direct child of page-body",
+          "its columns are \"Name\", \"Email\" and \"Role\"",
+          "each user is one data-testid=\"admin-users-row\" in the order returned"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-032",
+      "title": "The Users page keeps its loading and error texts",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC8"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin is the known user",
+          "one row per GET /api/users outcome: pending · 500"
+        ],
+        "when": "the app renders /admin/users",
+        "then": [
+          "pending shows \"Loading…\" and 500 shows \"Could not load the users.\", each inside page-body with no table"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-033",
+      "title": "A long name and email scroll inside the table, not the page",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-001",
+      "layer": "L4",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC8"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "Computed sizes, colours and positions need a real layout engine; jsdom has none and does not resolve var(). Browser-run case under the Epic E deviation: layer L4, no journey, Chrome only.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin signed in, seeded users",
+          "Chrome at 1024 px and at 1440 px wide"
+        ],
+        "when": "the agent replaces a name with 80 characters and an email with 254 characters, without spaces",
+        "then": [
+          "document.documentElement.scrollWidth is at most its clientWidth",
+          "app-content.scrollWidth is at most its clientWidth",
+          "the table-scroll wrapper's scrollWidth is greater than its clientWidth"
+        ]
+      },
+      "steps": [
+        {
+          "action": "Open the Sign in page (/signin)",
+          "expected": "The Sign in form is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/signin"
+            }
+          ],
+          "check": [
+            {
+              "op": "visible",
+              "target": {
+                "testid": "signin-email"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's email in \"Email\"",
+          "expected": "\"Email\" shows the email",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-email"
+              },
+              "value": "{{PER-001.email}}"
+            }
+          ]
+        },
+        {
+          "action": "Enter PER-001's password in \"Password\"",
+          "expected": "\"Password\" shows masked characters",
+          "do": [
+            {
+              "op": "fill",
+              "target": {
+                "testid": "signin-password"
+              },
+              "value": "{{PER-001.password}}"
+            }
+          ]
+        },
+        {
+          "action": "Click \"Sign in\"",
+          "expected": "The Projects dashboard (/projects) is shown inside the app shell",
+          "do": [
+            {
+              "op": "click",
+              "target": {
+                "testid": "signin-submit"
+              }
+            }
+          ],
+          "check": [
+            {
+              "op": "url",
+              "value": "/projects"
+            },
+            {
+              "op": "visible",
+              "target": {
+                "testid": "side-nav"
+              }
+            }
+          ]
+        },
+        {
+          "action": "Open /admin/users at 1024 px",
+          "expected": "The \"Users\" table is shown",
+          "do": [
+            {
+              "op": "goto",
+              "path": "/admin/users"
+            }
+          ]
+        },
+        {
+          "action": "With a script, set the text of the first name cell to 80 \"a\" characters and of the first email cell to 254 \"a\" characters",
+          "expected": "The cells show the long text"
+        },
+        {
+          "action": "Read scrollWidth and clientWidth of the document, app-content and table-scroll",
+          "expected": "document and app-content do not overflow; the wrapper does"
+        },
+        {
+          "action": "Reload, set the viewport to 1440 px and repeat",
+          "expected": "The same results"
+        }
+      ],
+      "automation": "browser-run",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-034",
+      "title": "Form buttons are grouped in actions and keep their own width",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-001",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC2",
+        "REQ-044.AC3"
+      ],
+      "technique": [
+        "Equivalence"
+      ],
+      "why_layer": "DOM structure and attributes are React component logic; a component test with stubbed fetch sees them without the API or a layout engine.",
+      "scenario": {
+        "given": [
+          "PER-001 Admin is the known user, data stubbed",
+          "one row per form: Add project (project-save, project-cancel) · Add section, top level (section-save, section-cancel) · Add run (run-save, run-cancel) · Edit case (case-save, case-cancel) · Add result (result-save, result-pass-next, result-cancel)"
+        ],
+        "when": "the app renders each row with its form open",
+        "then": [
+          "the form's buttons and its Cancel share one parent with class actions",
+          "none of them is a direct child of the form"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    },
+    {
+      "key": "REQ-044-TC-035",
+      "title": "A form field spaces its label, control and error with the set gap, weight and margins",
+      "section": "Look and feel/Layout parts",
+      "persona": "PER-003",
+      "layer": "L1",
+      "risk": "Standard",
+      "refs": [
+        "REQ-044",
+        "REQ-044.AC6"
+      ],
+      "technique": [
+        "Single"
+      ],
+      "why_layer": "The rule is text in a stylesheet; a Vitest test reads it (intro *Verification*). No API or layout engine is involved.",
+      "scenario": {
+        "given": [
+          "the app stylesheets"
+        ],
+        "when": "the test reads the .form-field rules",
+        "then": [
+          ".form-field has a gap of var(--space-1)",
+          "its label has font-weight 600",
+          "its direct children have margin 0"
+        ]
+      },
+      "automation": "planned",
+      "status": "draft",
+      "tcm_id": null
+    }
+  ]
+}

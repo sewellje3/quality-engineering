@@ -1792,7 +1792,7 @@ Base path `/api/v2`. Endpoints: the Epic B routes listed in EPIC-B intro *Routes
 
 ## Epic E — Look and feel
 
-Rules shared by REQ-040 to REQ-043; the stories cite them by name (owner decisions 2026-12-21, soft
+Rules shared by REQ-040 to REQ-049; the stories cite them by name (owner decisions 2026-12-21, soft
 blue theme and layout "option B", in `artifacts/refinement/EPIC-E/epic.md`). Values marked "assumed"
 are listed in its Assumptions and not yet confirmed.
 - *Theme*: a soft blue theme. Every colour value is a token in the token file (REQ-040.AC1), and
@@ -1829,8 +1829,10 @@ are listed in its Assumptions and not yet confirmed.
   | Known user, a page of REQ-042.AC2 | yes | that page's title |
   | Known user, forbidden page (REQ-002.AC3) | yes | "Not allowed" (assumed) |
   | Known user, "Not found" (EPIC-B intro) | yes | "Page not found" (assumed) |
-  | Known user, a page's own data failed to load (REQ-042.AC9: "Could not load the sections.", "Could not load the case.") | yes | "Something went wrong" |
-  | Load error, known user (REQ-009.AC9 raised by an AC8 re-check) | yes, "Projects" and (Admin) "Users" only | "Something went wrong" |
+   | Known user, a page's own data failed to load (REQ-042.AC9: "Could not load the sections.", "Could
+  not load the case.") | yes | "Something went wrong" |
+   | Load error, known user (REQ-009.AC9 raised by an AC8 re-check) | yes, "Projects" and (Admin)
+  "Users" only | "Something went wrong" |
   | Load error, no known user (REQ-009.AC9 at app load) | no | "Something went wrong" |
 
   A row other than "a page of REQ-042.AC2" overrides *Project context*, also on a project route (for
@@ -1842,7 +1844,8 @@ are listed in its Assumptions and not yet confirmed.
   case (`/cases/:case_id` and `/cases/:case_id/edit`; the project is the case's project, known once the
   case has loaded), or when it shows a run or a test (EPIC-C *Routes and pages*; known once that has
   loaded). On such a page the side nav shows the project items "Cases" and "Runs", the active item is
-  "Runs" on the run and test pages (EPIC-C *Page titles and navigation*) and "Cases" on the others, and the breadcrumb starts "Projects / <project name>".
+   "Runs" on the run and test pages (EPIC-C *Page titles and navigation*) and "Cases" on the others,
+  and the breadcrumb starts "Projects / <project name>".
   A page with no project context shows only "Projects" and, for an Admin, "Users".
 - *Header wording* (owner decision 2026-12-21): in REQ-001, REQ-002, REQ-006 and REQ-009 the words
   "the header" and "header link" mean the app shell: the display name, "Sign out" and the nav links
@@ -1851,8 +1854,10 @@ are listed in its Assumptions and not yet confirmed.
   off again; their `data-testid`s stay, except `nav-home` (REQ-041.AC2).
 - *Source scan*: a scan reads `apps/web/src/**/*.{css,ts,tsx}` except `*.test.*` files, the token file
   and the scanner itself (`apps/web/src/theme/scan.ts`, path assumed). It is a pure function
-  `scan(path, text)` of the file text, so L1 tests it with strings. REQ-042 creates and tests the file walker and the heading rule
-  (REQ-042.AC7); REQ-043 adds the colour rules to the same file and reuses the walker (REQ-043.AC2). In `.css` files it checks declaration values: a declaration ends at
+   `scan(path, text)` of the file text, so L1 tests it with strings. REQ-042 creates and tests the
+  file walker and the heading rule
+   (REQ-042.AC7); REQ-043 adds the colour rules to the same file and reuses the walker (REQ-043.AC2).
+  In `.css` files it checks declaration values: a declaration ends at
   `;` or `}`, comments and strings are skipped, selectors such as `a:hover` are not declarations, and
   the text inside `url(...)` is skipped. In `.ts` and `.tsx` files it checks the values of properties
   in a `style={{ }}` or `style: { }` object and in `css` and `style` template literals, and the JSX
@@ -1876,12 +1881,21 @@ are listed in its Assumptions and not yet confirmed.
   decision 2026-12-21); every `role="alert"` error uses the danger pair (REQ-043.AC4).
 - *Supported widths* (owner decision 2026-12-21): the layout is verified at viewport widths of 1024 px
   and 1440 px, in Google Chrome, and has no horizontal page scroll at either. WebKit (NFR-4) layout
-  is not verified in v1 (accepted risk, see *Verification*). Narrower viewports are not supported in v1. The stories cite this rule.
+   is not verified in v1 (accepted risk, see *Verification*). Narrower viewports are not supported in
+  v1. For REQ-044 to REQ-049, "no horizontal page scroll" also requires `app-content.scrollWidth`
+  (`app-content-plain` on a state without the shell) to be at most its `clientWidth`, because the
+  content area scrolls on its own. The stories cite this rule.
 - *`data-testid`s* (NFR-3): `app-shell`, `side-nav`, `side-nav-user`, `skip-to-content`,
   `nav-projects`, `nav-cases`, `nav-runs`, `nav-admin-users` (REQ-002.AC1),
   `app-content`, `app-content-plain`, `title-band`, `breadcrumb`, `breadcrumb-item` (one per item),
-  `page-title`. Existing page roots and controls keep their `data-testid`s, except `nav-home` (the
+   `page-title`, `page-actions`, `table-scroll`. Existing page roots and controls keep their
+  `data-testid`s, except `nav-home` (the
   app-name link in `Layout.tsx`), which is removed (owner decision 2026-12-21; no case or test uses it).
+- *Layout* (REQ-044 to REQ-049; mockup https://claude.ai/artifact/A42RKWTnzaRoVJMgps3Xzw, where
+  the mockup and a story differ the story wins): a page is built from the shared parts of REQ-044. It
+  keeps every field, column, text, `data-testid`, role rule and state its earlier REQ gives it, unless
+  a layout story names the change. The *Theme*, *Contrast*, *Supported widths*, *Screen states* and
+  *Verification* rules bind the layout stories: no new colour token, and Delete buttons stay `btn`.
 - Not in v1 for any story: a dark theme (owner decision 2026-12-21), a user-selectable theme, a
   collapsing or mobile navigation, a logo or branding, animations.
 
@@ -2177,6 +2191,201 @@ scan (owner decision 2026-12-21). Layers per *Verification*. The role classes ar
 - Depends on: REQ-040, REQ-041 (shell), REQ-042 (title band and the scan's file walker) · Out of scope:
   a scan for spacing, type size or radius, colours held in variables or constants, new pages (they
   follow the scan and the role classes).
+
+### REQ-044 Layout parts and the Users page
+A signed-in user (PER-001 to PER-004) reads pages with the same spacing, heading sizes and places for
+actions. Delivers the shared parts that REQ-045 to REQ-049 use, and puts them on the Users page first.
+Layers per *Verification*. A browser-run part runs at 1024 and 1440 px. Where no page of this REQ uses a
+part, the REQ named in that AC runs the check.
+- AC1 Type. The token file also defines `--font-size-heading` 20px and `--line-height-body` 1.5.
+  `body` uses `var(--line-height-body)`; every `h2` and `h3` on a page uses
+  `var(--font-size-heading)`, weight 600 and margin 0; `.page-title` has line height 1.25. L1 part: a
+  test of this REQ checks the two new tokens and values with the token reader of REQ-040.AC2, and a
+  stylesheet-text test finds the three rules. Browser-run part (PER-003): on a case page the "History"
+  heading is 20px at weight 600, `body` line height is 24px and `page-title` line height is 35px.
+- AC2 Spacing. `.app-content` has padding `--space-6`. In `app-content` the title band stays full
+  width, flush with the top, with side padding `--space-6` (`.app-content .title-band`);
+  `.app-content-plain` and its title band are unchanged. Every page and state under the shell has one
+  element with class `page-body`, a column with a gap of `--space-5`. It is the page's existing root
+  element (for example `admin-users`, `case-page`, `not-found`), which keeps its `data-testid`; a
+  state with no single root gets one around its blocks. Its children are the blocks below the band
+  (headings, paragraphs, lists, forms, tables, alerts, panels, dialogs, `actions` groups, the filter
+  bar, the run figures and a `section` with an `aria-label`), with no other wrapper between it and
+  them. Its direct children have margin 0 and `.filter-bar` loses its `margin-block`, so the gap alone
+  spaces them. A button or link that is a direct child of `page-body`, or of a form or
+  `section` that this AC makes a column, is wrapped in `actions`, also when it is the only one, so it
+  keeps its own width. A form or a
+  `section` with an `aria-label` that is a direct child of `page-body` is itself a column with a gap of
+  `--space-4`, and its direct children have margin 0. L1 part: a stylesheet-text test of these rules; the
+  render test of each page, and of the "Not found", "Not allowed", loading, load-failed and known-user
+  "Something went wrong" states, finds one `page-body`; a state without the shell has none; on the
+  Test page the "Results" `h2` is a direct child of it. Browser-run part (PER-001, scrolled to the
+  top): on `/projects` and `/admin/users` the content padding is 32px and the title band's left, right
+  and top edges are those of the client area of `app-content` (scrollbar excluded); on `/signin` the
+  band's left and right edges are those of `app-content-plain`; on `/projects` "Add project" is
+  narrower than 200px; on a Test page the space above the "Results" heading is 24px; as PER-004, on a Repository page whose
+  selected section has cases, the space between the "Cases in …" heading and the case list below it
+  is 16px.
+- AC3 Side-by-side controls. A group of them is wrapped in an element with class `actions` (flex, wrap,
+  gap `--space-2`); `.btn` and `.btn-primary` declare `white-space: nowrap`, so a group wraps as whole
+  controls. L1 part: a stylesheet-text test of the two rules. Browser-run part: two controls in one
+  group are 8px apart (run by REQ-045).
+- AC4 Panel. A component `Panel` renders its children in an element with class `panel`: a column with
+  a 1px `--color-band-border` border, radius `--radius-md`, padding `--space-5` and a gap of
+  `--space-4` between children. Its direct children have margin 0. A form goes around the panel, not
+  inside it, so that its fields are the panel's children. A button or link alone in a panel is wrapped
+  in `actions`, unless a story gives it a width (REQ-045.AC4). L1 part: a render test with two children and a stylesheet-text test of these rules.
+  Browser-run part: the measured border, padding and gap (run by REQ-045).
+- AC5 Data table. A component `DataTable` renders a table (class `data-table`, width 100%,
+  `border-collapse: collapse`) with left-aligned `th scope="col"` headers on `--color-band-bg` in
+  `--color-text-secondary`, cell padding `--space-2` by `--space-4`, body rows at least 48px high (the
+  header row is not counted) and a 1px `--color-band-border` line between rows. Its wrapper has class
+  `table-scroll`, `data-testid="table-scroll"`, `overflow-x: auto`, `tabindex="0"`, `role="region"`
+  and an `aria-label` naming the table; a page with two tables repeats the `data-testid` and tells
+  them apart by that name. L1 part: a render test of the attributes and a stylesheet-text test of
+  these rules. Browser-run part (PER-001, Users page): row height, header colours, and, after the test
+  adds a 2000px wide element to one cell in the page, the arrow keys change the focused wrapper's
+  `scrollLeft` while `app-content.scrollLeft` stays 0.
+- AC6 Form field. A component `FormField` (class `form-field`) shows its label, weight 600, above the
+  control with a gap of `--space-1`, and its error directly below the control, linked by
+  `aria-describedby`. The label names the control, and the direct children of `form-field` have margin
+  0. Every error a `FormField` shows has class `field-error`, not `alert`, which extends the list of
+  REQ-043.AC4; its `data-testid`, text and `role="alert"` (where it has one today) are unchanged. A
+  text, email or password input (an input with no `type` counts as text) and a select without
+  `multiple` inside it are at least 40px high; check boxes, radios, list boxes and textareas are
+  unchanged. L1 part: a render test with and without an error that finds the control by its label, and
+  a stylesheet-text test. Browser-run part: the measured input height (run by REQ-045) and select
+  height (run by REQ-048).
+- AC7 Page actions. `TitleBand` takes an optional `actions` value, a list of controls (not a fragment)
+  in which `false` and `null` entries are dropped, and renders it as its last child in `page-actions`
+  (also its `data-testid`), aligned right on the title's line, or on a line of its own when it does
+  not fit; its controls come after the title and badges in DOM and Tab order. When there is no control
+  to show, also when every control is hidden by role, no `page-actions` is rendered. This replaces
+  "page actions in the band" under REQ-042 *Out of scope*. L1 part: render tests with 1 and 3
+  controls, and with `undefined`, an empty list and `[false, null]`. Browser-run part: the position
+  beside a short title (run by REQ-045) and an 80-character title (run by REQ-046).
+- AC8 Users page. An Admin (PER-001) sees `/admin/users` as a `DataTable` named "Users" inside
+  `page-body`, with the columns "Name", "Email" and "Role", each user in an `admin-users-row`; order,
+  loading text, error text and role rules are unchanged. L1 part: a render test of the columns and rows.
+  Browser-run part: after the test replaces one name cell's text in the page with 80 characters and one
+   email cell's with 254, without spaces, the page has no horizontal scroll (*Supported widths*) and
+  the `table-scroll` wrapper's `scrollWidth` is greater than its `clientWidth`.
+- Depends on: REQ-040 to REQ-043 · Out of scope: new colours, fonts, icons, dark theme, widths below
+  1024 px, and the layout of the REQ-007 user controls, which use these parts when REQ-007 is built.
+
+### REQ-045 Projects, Runs, sign-in and error states layout
+Every role (PER-001 to PER-004) scans the Projects and Runs lists and recovers from error pages
+without hunting for controls. Layers per *Verification*.
+- AC1 Projects and Runs show their rows in a data table (REQ-044.AC5) with the columns,
+  order, badges and empty texts of REQ-010.AC2, REQ-021.AC11 and REQ-023.AC2. A column that
+  holds only a "Closed" badge on the Runs page has the header "State"; an open run's cell is empty.
+- AC2 "Add project" (`project-add`) and "Add run" (`run-add`) are in `page-actions`. The Add project
+  form is a panel above the table with one form field each for "Name" and "Announcement (optional)".
+- AC3 The "Complete project" button stays in its row's "Actions" cell on one line; its confirmation
+  (REQ-010.AC5) stays in that cell and its text wraps inside the table.
+- AC4 Sign in: the title band is unchanged (REQ-042), and the form is a panel in the centred column of
+  REQ-041.AC7 with the two form fields and a "Sign in" button as wide as the panel's content and at
+  least 44px high. The session-expired line and the alert are above the panel.
+- AC5 The "Not found" and "Not allowed" states show their existing text and link in one panel.
+- AC6 At the *Supported widths*, `/signin`, `/projects` and
+  `/projects/:project_id/runs` cause no horizontal page scroll with a 250-character project name,
+  announcement and run name.
+- AC7 The browser-run cases of this REQ also carry out the checks that REQ-044 assigns to it: AC3 on
+   the Add project form's "Save" and "Cancel", which are one `actions` group, AC4 and AC6 on that
+  form, AC7 on `/projects`, and AC2's check that "Add project", now in `page-actions`, is narrower
+  than 200px.
+- Depends on: REQ-044 · Out of scope: sorting, searching or paging these tables.
+
+### REQ-046 Repository page layout
+A user with `view` (PER-001 to PER-004) reads the sections and cases as two clearly separated blocks;
+a user with `edit_cases_sections` (PER-001, PER-002) finds each section action in the same place on
+every row. Layers per *Verification*.
+- AC1 The page shows, top to bottom and each the full width of the content: a panel headed "Sections"
+  with the section tree, the filter bar (REQ-047), and the case list. At the *Supported widths* it has
+  no horizontal scroll.
+- AC2 "Add case" (`case-add`) is in `page-actions` and is for the selected section, as REQ-012.AC11.
+  "Add section" (`section-add`) is at the right of the "Sections" heading with class `btn`; this
+  replaces its `btn-primary` row in REQ-043.AC4.
+- AC3 The tree keeps its order and shows depth by indent. The selected section's row has the
+  `--color-nav-bg` background, weight 600 and `aria-current="true"` on its link.
+- AC4 Each section row has the name at the left and, for those who see them today, "Add child", "Edit",
+  "Move up", "Move down" and "Delete" at the right, all visible without a click, with a gap of
+  `--space-2`. A 1px `--color-band-border` line separates the rows. A move that REQ-011.AC3 does not
+  offer leaves its place empty, so the same action lines up on every row.
+- AC5 A long section name wraps and the buttons stay whole. Drag-and-drop, the keyboard drag, the
+  section forms and the delete confirmation keep their behaviour; a form or confirmation opens directly
+  below its row.
+- AC6 The cases are a data table with the columns: tick box (only where REQ-015.AC5 and AC7 show it),
+  "ID", "Title", "Priority", "Type" and, while a filter is set, "Section". "Priority" and "Type" show the
+  REQ-012 labels. Rows keep `case-row`, their order and their links.
+- AC7 The heading "Cases in <section name>" (or "Matching cases") has "Copy to…" and "Move to…" on its
+  line, at the right. Their dialog keeps its behaviour and is shown as a panel.
+- AC8 With a project name of 80 characters, the browser-run case finds `page-actions` with "Add case"
+  inside the title band and the page has no horizontal scroll (REQ-044.AC7).
+- Depends on: REQ-044; REQ-011, REQ-012, REQ-015 · Out of scope: menus, collapsing sections, a
+  side-by-side tree, sorting the table.
+
+### REQ-047 Case filter bar layout
+A user with `view` (PER-001 to PER-004) reads the case filters as one evenly spaced group. It restyles
+the controls of REQ-013.AC1, on the repository page and the Add run page (REQ-024.AC1); it changes no
+control and no matching. Layers per *Verification*.
+- AC1 The six controls and "Clear filters" are all visible without a click, in today's order: Priority,
+  Type, Automation status, Section, Refs, Search title or ID, Clear filters.
+- AC2 The bar is a panel. Each control is a form field (REQ-044.AC6); fields have a gap of `--space-3`
+  and wrap to a new line as whole fields.
+- AC3 Priority, Type and Automation status stay multi-select list boxes that show every option without
+  scrolling.
+- AC4 Fields on the same line have level labels and level control tops, and "Clear filters", when on
+  that line, is level with the control tops.
+- AC5 At the *Supported widths* the bar causes no horizontal page scroll, also with a 250-character
+  section name.
+- AC6 The options, the matching, the count, the empty texts, URL parameters and request timing of
+  REQ-013 and REQ-024 are unchanged.
+- Depends on: REQ-044; REQ-013, REQ-024 · Out of scope: check box menus, hiding filters, new filters.
+
+### REQ-048 Case pages layout
+A user with `view` (PER-001 to PER-004) reads a case at a glance; a user with `edit_cases_sections`
+(PER-001, PER-002) edits it in a grouped form. Layers per *Verification*.
+- AC1 On the case page "Edit" (`case-edit`, a link styled as `btn`) and "Delete" (`case-delete`) are in
+  `page-actions`. "Back to the section" stays above the case heading.
+- AC2 Template, Priority, Type, Refs, Estimate, Automation status and Preconditions are label and value
+  pairs in one panel, the label above the value; an empty value is "-". Line breaks in values show.
+- AC3 For the Steps template the steps are a data table with the columns "#", "Step" and "Expected
+  Result"; rows keep `case-step-row`. For the Text template "Steps" and "Expected Result" are label and
+  value pairs in the panel.
+- AC4 "History" is a panel with one block per entry (`case-history-row`), newest first as today.
+- AC5 Add case and Edit case use form fields. "Title" is full width; "Template", "Priority" and "Type"
+  share a row; "Refs", "Estimate" and "Automation status" share the next; a row wraps when it does not
+  fit.
+- AC6 Each step is a panel headed by its number, with "Step" and "Expected Result" side by side and
+  "Move up", "Move down" and "Remove" at its top right. "Add step" is below the last one.
+- AC7 "Save" then "Cancel" are below the form. Validation messages, the template switch confirmation,
+  and the Tab order of the fields are unchanged.
+- AC8 The browser-run case on Edit case finds the "Priority" select at least 40px high (REQ-044.AC6).
+- Depends on: REQ-044; REQ-012, REQ-014; REQ-043.AC4 (its `field-error` list is extended by
+  REQ-044.AC6; the role-class test helper is updated here) · Out of scope: rich text, autosave, a sticky Save bar.
+
+### REQ-049 Run pages layout
+A user with `view` (PER-001 to PER-004) reads a run's progress and results; a user with
+`record_results` (PER-001 to PER-003) records results in a clear form. Layers per *Verification*.
+- AC1 On the Run page "Export CSV", "Export JUnit" and "Close run" are in `page-actions`; the close
+  confirmation and the export and close alerts are at the top of the content.
+- AC2 The five status figures of REQ-023.AC1 are five tiles in one wrapping row, in the same order and
+  with the same plain text, followed by the pass rate, the complete text and the progress bar.
+- AC3 The tests are a data table with "ID", "Title" and "Status"; the status stays the REQ-022.AC16
+  badge.
+- AC4 The Add run form is a panel: "Name" and "Assignee" share a row; the "Cases" radios follow; the
+  checklist and its filters (REQ-024) are below them. "Add run" then "Cancel" are below the panel.
+- AC5 On the Test page "Add result" (`result-add`) is in `page-actions`. "Section" and "Status" are
+  label and value pairs under the case heading, the case fields follow REQ-048.AC2 and AC3, and each
+  result (`result-row`) is a panel with its status badge, author and time on the first line.
+- AC6 On Add result each step is a panel with its text and its "Step <n> status" select; "Status",
+  "Comment", "Elapsed", "Defects" and "Version" are form fields in one panel; "Add result", "Pass &
+  Next" and "Cancel" are below it, in that order.
+- AC7 At the *Supported widths* none of the four pages has horizontal page scroll with 250-character
+  titles, names and comments without spaces.
+- Depends on: REQ-044, REQ-047, REQ-048; REQ-021 to REQ-024 · Out of scope: charts, a split view of
+  list and test, keyboard shortcuts.
 
 ## Non-functional
 - NFR-1 Pages load < 1 s with 5,000 cases (local SQLite).
