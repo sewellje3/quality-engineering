@@ -27,8 +27,8 @@
           "--line-height-body is 1.5"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/layout.test.ts::REQ-044-TC-001 the token file defines %s as %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -58,8 +58,8 @@
           ".page-title declares line-height: 1.25"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/layout.test.ts::REQ-044-TC-002 %s declares its type rules",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -203,8 +203,8 @@
           ".title-band declares margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-5) and padding: var(--space-4) var(--space-5)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/layout.test.ts::REQ-044-TC-004 %s declares its padding",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -233,8 +233,8 @@
           ".filter-bar declares no margin-block, and no later rule gives a direct child of .page-body a margin"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/layout.test.ts::REQ-044-TC-005 %s spaces the blocks by the gap alone",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -262,8 +262,8 @@
           "their direct children have margin 0"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/layout.test.ts::REQ-044-TC-006 %s spaces its own content",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -293,8 +293,8 @@
           "every heading, paragraph, list, form, table or its table-scroll wrapper, alert, panel, dialog, actions group, filter bar, run figures and labelled section below the title band is its direct child, or is inside one of those blocks"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/page-body.test.tsx::REQ-044-TC-007 %s has one page-body, its %s",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -325,8 +325,8 @@
           "in the loading, load failed and read-only rows, the message of the state is a direct child of page-body"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/page-body.test.tsx::REQ-044-TC-008 \"%s\" has one page-body",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -353,8 +353,8 @@
           "no element has class page-body"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/page-body.test.tsx::REQ-044-TC-009 %s without the shell has no page-body",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -382,8 +382,8 @@
           "the h2 \"Results\" is a direct child of the element with class page-body"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/page-body.test.tsx::REQ-044-TC-010 the Results heading is a direct child of page-body",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -412,8 +412,8 @@
           "no button or link is a direct child of page-body, or of a form or labelled section that is a direct child of page-body"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/page-body.test.tsx::REQ-044-TC-011 %s does not sit directly in a column",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -939,8 +939,8 @@
           ".btn and .btn-primary declare white-space: nowrap"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/layout.test.ts::REQ-044-TC-017 %s keeps controls whole",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -967,8 +967,8 @@
           "one element with class panel holds both paragraphs as direct children, in order"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/layout-parts.test.tsx::REQ-044-TC-018 Panel holds its children directly, in order",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -996,8 +996,8 @@
           "direct children of .panel have margin 0"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/layout.test.ts::REQ-044-TC-019 %s declares its box",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1025,8 +1025,8 @@
           "its wrapper has class table-scroll, data-testid=\"table-scroll\", tabindex=\"0\", role=\"region\" and aria-label \"Fixture\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/layout-parts.test.tsx::REQ-044-TC-020 has column headers inside a named, focusable scroll region",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1053,8 +1053,8 @@
           "two elements have data-testid=\"table-scroll\", with accessible names \"Open\" and \"Closed\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/layout-parts.test.tsx::REQ-044-TC-021 two tables share the testid and differ by name",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1086,8 +1086,8 @@
           ".table-scroll declares overflow-x: auto"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/layout.test.ts::REQ-044-TC-022 %s declares its layout",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1367,8 +1367,8 @@
           "the input has no aria-describedby"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/layout-parts.test.tsx::REQ-044-TC-025 puts a named label above its control",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1398,8 +1398,8 @@
           "its data-testid and text are as given; it has role=\"alert\" in the first row and no role attribute in the second"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/layout-parts.test.tsx::REQ-044-TC-026 links an error with role %s below the control",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1428,8 +1428,8 @@
           "each row is matched by a rule with min-height 40px (or a height of at least 40px)"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/layout.test.ts::REQ-044-TC-027 %s is at least 40px high",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1457,8 +1457,8 @@
           "no rule that sets the 40px height matches the control"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/layout.test.ts::REQ-044-TC-028 %s keeps its height",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1487,8 +1487,8 @@
           "Tab reaches them after any focusable content of the title and badges"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/layout-parts.test.tsx::REQ-044-TC-029 are the last child of the band: %#",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1516,8 +1516,8 @@
           "no element has data-testid=\"page-actions\""
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/components/layout-parts.test.tsx::REQ-044-TC-030 renders no group for %j",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1547,8 +1547,8 @@
           "each user is one data-testid=\"admin-users-row\" in the order returned"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/admin/UsersPage.test.tsx::REQ-044-TC-031 shows the users in a data table named \"Users\"",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1576,8 +1576,8 @@
           "pending shows \"Loading…\" and 500 shows \"Could not load the users.\", each inside page-body with no table"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/admin/UsersPage.test.tsx::REQ-044-TC-032 shows \"%s\" in page-body with no table",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1730,8 +1730,8 @@
           "none of them is a direct child of the form"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/page-body.test.tsx::REQ-044-TC-034 %s groups its buttons in actions",
+      "status": "automated",
       "tcm_id": null
     },
     {
@@ -1760,8 +1760,8 @@
           "its direct children have margin 0"
         ]
       },
-      "automation": "planned",
-      "status": "draft",
+      "automation": "apps/web/src/theme/layout.test.ts::REQ-044-TC-035 %s spaces the field",
+      "status": "automated",
       "tcm_id": null
     }
   ]
