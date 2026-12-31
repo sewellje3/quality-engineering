@@ -31,7 +31,7 @@ the lowest suitable layer. 10. Tests are written with the code.
 - **Doubles (TP §3.2):** stub what you don't own; contract tests keep stubs honest; lower-environment
   tests via a harness (here: a throwaway local TCM, bindings §9), few, in their own stage; env failure ≠ defect.
 - Claude in Chrome runs are agent-executed checks of written cases, not exploratory testing.
-- Deviation (owner 2026-12-21): Epic E visual checks (REQ-040 to REQ-043) may be browser-run cases outside J1 to J5 (`layer` "L4", no journey, `automation` "browser-run", Chrome only; WebKit layout not verified in v1). Nothing else may.
+- Deviation (owner 2026-12-21): Epic E visual checks (REQ-040 to REQ-049, extended 2026-12-31) may be browser-run cases outside J1 to J5 (`layer` "L4", no journey, `automation` "browser-run", Chrome only; WebKit layout not verified in v1). Nothing else may.
 
 ## Pairwise (TP §4, bindings §4–5)
 - Use when **3+ independent parameters** with several meaningful values. Not for one parameter
